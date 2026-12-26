@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ReelyQuick" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Big reveals. Zero editing. Turn Before &amp; After photos into punchy Reels, Stories, and TikToks in under 30 seconds." />
+  <link rel="canonical" href="https://reelyquickapp.com/app" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://reelyquickapp.com" />
+  <meta property="og:title" content="ReelyQuick — Big reveals. Zero editing." />
+  <meta property="og:description" content="AI Before &amp; After Reel Maker. Drop in your shots, time your sound effect, and export ready-to-post videos with zero credits." />
+  <meta property="og:site_name" content="ReelyQuick" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
+  <title>ReelyQuick — Big reveals. Zero editing.</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #11131a;
+      --surface-2: #171a24;
+      --surface-3: #202432;
+      --border: #252938;
+      --text: #f4f6fb;
+      --text-muted: #8f98ac;
+      --accent: #06b6d4;
+      --accent-soft: rgba(6, 182, 212, 0.14);
+      --accent-glow: rgba(6, 182, 212, 0.32);
+      --sfx: #10b981;
+      --sfx-soft: rgba(16, 185, 129, 0.16);
+      --pro: #f59e0b;
+      --pro-soft: rgba(245, 158, 11, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(800px 420px at 10% -10%, rgba(255,255,255,0.03), transparent 60%),
+        radial-gradient(640px 380px at 90% 0%, var(--accent-soft), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    /* Minimal Clean Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 4px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #0b0d14 140%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .pricing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.11);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .pricing-pill:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.65); }
+
+    .help-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+    .help-circle-btn:hover, .help-circle-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Compact Header ? Menu */
+    .help-menu {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: 196px;
+      background: #161923;
+      border: 1px solid #32384c;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 250;
+    }
+    .help-menu.open { display: flex; animation: fadeUp 0.14s ease; }
+    .help-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .help-menu-item:hover { background: var(--surface-3); }
+    .help-menu-state {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+    .btn:hover { background: var(--surface-3); border-color: #3a4158; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #07080c;
+      font-weight: 750;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { padding: 7px 9px; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); padding: 6px 10px; font-size: 12px; }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
+
+    /* Main Studio Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Column: Clean Prominent Video Preview + Timeline & Draggable SFX Marker */
+    .stage-col {
+      position: sticky;
+      top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-frame-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-frame {
+      position: relative;
+      height: min(56vh, 520px);
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #040508;
+      border: 1px solid #2b3145;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      cursor: pointer;
+      transition: aspect-ratio 0.2s ease, height 0.2s ease;
+    }
+    .phone-frame.ratio-4x5 { height: min(50vh, 430px); }
+    .phone-frame.ratio-1x1 { height: min(44vh, 360px); }
+    .phone-frame.ratio-16x9 { width: 100%; height: auto; }
+
+    #previewCanvas { width: 100%; height: 100%; display: block; }
+
+    .rec-badge {
+      position: absolute; top: 12px; left: 12px;
+      display: none; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(220, 38, 38, 0.92); color: #fff;
+      font-size: 11px; font-weight: 700; z-index: 4;
+    }
+    .rec-badge.active { display: inline-flex; }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 0.9s infinite alternate; }
+    @keyframes pulse { from { opacity: 1; } to { opacity: 0.3; } }
+
+    /* Platform Safe Zone Overlay */
+    .safe-zone { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+    .safe-zone.visible { opacity: 1; }
+    .sz-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 13%;
+      background: rgba(239, 68, 68, 0.14); border-bottom: 1.5px dashed rgba(255,255,255,0.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.9);
+    }
+    .sz-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 22%;
+      background: rgba(239, 68, 68, 0.14); border-top: 1.5px dashed rgba(255,255,255,0.6);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 54px 12px 12px; gap: 4px;
+    }
+    .sz-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.4); }
+    .sz-right { position: absolute; right: 8px; bottom: 24%; width: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .sz-icon { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45); }
+    .sz-center-guide { position: absolute; top: 13%; bottom: 22%; left: 4%; right: 16%; border: 1px dashed rgba(16, 185, 129, 0.72); border-radius: 10px; }
+    .safe-zone.platform-tiktok .sz-bottom { height: 25%; }
+    .safe-zone.platform-tiktok .sz-center-guide { bottom: 25%; right: 17%; }
+    .safe-zone.platform-shorts .sz-top { height: 11%; }
+    .safe-zone.platform-shorts .sz-bottom { height: 20%; }
+    .safe-zone.platform-shorts .sz-center-guide { top: 11%; bottom: 20%; }
+    .safe-zone.platform-feed .sz-top, .safe-zone.platform-feed .sz-right { display: none; }
+    .safe-zone.platform-feed .sz-bottom { height: 10%; background: rgba(16,185,129,0.08); }
+    .safe-zone.platform-feed .sz-center-guide { top: 4%; bottom: 10%; left: 4%; right: 4%; }
+
+    /* Transport + Draggable SFX Marker Timeline */
+    .transport {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-area {
+      position: relative;
+      padding-top: 24px;
+      padding-bottom: 4px;
+    }
+
+    .timeline-track-wrap {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .reveal-marker {
+      position: absolute;
+      top: 50%;
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--accent);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.7;
+    }
+
+    /* Draggable SFX Marker Handle */
+    .sfx-marker {
+      position: absolute;
+      top: -22px;
+      left: 28%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      z-index: 5;
+      touch-action: none;
+      user-select: none;
+    }
+    .sfx-marker:active, .sfx-marker.dragging { cursor: grabbing; }
+    .sfx-marker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sfx);
+      color: #041b13;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.45);
+      transition: transform 0.12s ease;
+    }
+    .sfx-marker:hover .sfx-marker-pill, .sfx-marker.dragging .sfx-marker-pill {
+      transform: scale(1.06);
+    }
+    .sfx-marker-stem {
+      width: 2px;
+      height: 16px;
+      background: var(--sfx);
+      border-radius: 2px;
+    }
+    .sfx-marker.muted { opacity: 0.4; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--accent);
+      cursor: pointer;
+    }
+    #sfxTimeSlider::-webkit-slider-thumb {
+      border-color: var(--sfx);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .time-readout {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Right Column: Clean 3-Tab Wizard */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .tab-bar-wrap {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .step-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 8px 13px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .step-tab:hover { color: var(--text); }
+    .step-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Panels (open, airy, minimal nested borders) */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      padding: 4px 2px 8px;
+    }
+    .panel.active {
+      display: flex;
+      animation: fadeUp 0.18s ease;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .block-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .label-with-tip { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Compact Upload Buttons */
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .upload-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px dashed #353c52;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .upload-slot:hover, .upload-slot.dragover { border-color: var(--accent); }
+    .upload-slot input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-thumb {
+      width: 44px; height: 52px; border-radius: 8px;
+      object-fit: cover; object-position: center 52%;
+      background: #0a0c12; flex-shrink: 0;
+    }
+    .upload-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .upload-title { font-size: 12px; font-weight: 750; }
+    .upload-title.after { color: var(--accent); }
+    .upload-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Single-Row Niche Starter Pills */
+    .niche-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .niche-row::-webkit-scrollbar { display: none; }
+    .starter-pill {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .starter-pill:hover { color: var(--text); border-color: #3f4760; }
+    .starter-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* Transition Dropdown + Arrows */
+    .picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .arrow-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .arrow-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .select-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 650;
+      outline: none;
+      cursor: pointer;
+    }
+    .select-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .select-input optgroup { background: #141722; color: var(--text-muted); }
+    .select-input option { background: #0d0f16; color: var(--text); }
+
+    /* Pill Rows for Size / Accent / Pacing */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .choice-pill {
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .choice-pill:hover { color: var(--text); border-color: #3f4760; }
+    .choice-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Quiet Collapsible "More options" */
+    details.quiet-drawer {
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+    details.quiet-drawer > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 2px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    details.quiet-drawer > summary::-webkit-details-marker { display: none; }
+    details.quiet-drawer > summary:hover { color: var(--text); }
+    .drawer-chev { font-size: 10px; transition: transform 0.16s ease; }
+    details.quiet-drawer[open] .drawer-chev { transform: rotate(180deg); color: var(--accent); }
+    .drawer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 10px 0 4px;
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .text-input:focus, .textarea-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .textarea-input { min-height: 92px; resize: vertical; line-height: 1.48; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: #46506b; }
+
+    .panel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    /* Clean Sound Controls Card */
+    .soft-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .switch {
+      position: relative;
+      width: 38px; height: 22px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid #3c435a;
+      transition: all 0.16s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #cbd5e1;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    input.sr-only { position: absolute; opacity: 0; pointer-events: none; }
+    input:checked + .switch { background: var(--accent); border-color: var(--accent); }
+    input:checked + .switch::after { transform: translateX(16px); background: #07080c; }
+
+    /* Export Progress */
+    .progress-bar { width: 100%; height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: none; }
+    .progress-bar.active { display: block; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #fff); transition: width 0.08s linear; }
+
+    /* Contextual ? Tips */
+    .tip-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 1px solid #3c435a; background: rgba(32, 36, 50, 0.9);
+      color: var(--text-muted); font-size: 10px; font-weight: 800; line-height: 1;
+      cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .tip-btn:hover, .tip-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    body.tips-hidden .tip-btn { display: none !important; }
+
+    .tip-popover {
+      position: fixed; z-index: 350;
+      width: min(275px, calc(100vw - 24px));
+      padding: 12px 14px; border-radius: 12px;
+      background: #171a24; border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.68);
+      opacity: 0; pointer-events: none; transform: translateY(5px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .tip-popover.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .tip-popover-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .tip-popover-title { font-size: 12px; font-weight: 750; color: var(--accent); }
+    .tip-popover-close { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-muted); cursor: pointer; display: grid; place-items: center; }
+    .tip-popover-body { font-size: 12px; line-height: 1.45; color: #d6dce8; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 400;
+      background: rgba(5, 6, 10, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 430px;
+      background: var(--surface); border: 1px solid #30364a;
+      border-radius: 20px; padding: 22px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.72);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .pricing-modal-card { max-width: 620px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .price-card {
+      padding: 14px 12px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .price-card.featured { border-color: var(--accent); background: var(--accent-soft); }
+    .price-tier { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .price-card.featured .price-tier { color: var(--accent); }
+    .price-val { font-size: 22px; font-weight: 800; color: #fff; }
+    .price-sub { font-size: 11px; color: var(--text-muted); }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11.5px; color: #d6dce8; }
+    .price-list li::before { content: "✓ "; color: var(--sfx); font-weight: 800; }
+    .badge-pro {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      background: var(--pro-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4);
+    }
+
+    .tour-icon-box { width: 52px; height: 52px; border-radius: 15px; background: var(--accent-soft); border: 1px solid var(--accent); display: grid; place-items: center; color: var(--accent); margin: 2px auto 0; }
+    .tour-step-label { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    .tour-title { text-align: center; font-size: 20px; font-weight: 800; }
+    .tour-desc { text-align: center; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+    .tour-dots { display: flex; justify-content: center; gap: 7px; }
+    .tour-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-3); transition: all 0.2s ease; }
+    .tour-dot.active { width: 22px; border-radius: 999px; background: var(--accent); }
+    .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Beta v1 Badge & Feedback Controls */
+    .beta-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(217, 70, 239, 0.45);
+      color: #f0abfc;
+      vertical-align: middle;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+    .feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .feedback-pill:hover {
+      color: var(--text);
+      border-color: #d946ef;
+      background: rgba(217, 70, 239, 0.12);
+    }
+    .star-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .star-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #4b5563;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.14s ease;
+    }
+    .star-btn.active, .star-btn:hover {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .fb-status {
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+    .fb-status.show { display: block; }
+    .fb-status.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .fb-status.err {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #171a24; color: #fff; border: 1px solid var(--accent);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 650;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 500; max-width: calc(100vw - 24px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive Mobile First */
+    @media (max-width: 820px) {
+      .studio-grid { grid-template-columns: 1fr; gap: 16px; }
+      .stage-col { position: static; }
+      .phone-frame { height: min(40vh, 340px); }
+      .phone-frame.ratio-4x5 { height: min(36vh, 300px); }
+      .phone-frame.ratio-1x1 { height: min(32vh, 270px); }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .app { padding: 10px 12px 28px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .pricing-pill { font-size: 11px; padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Minimal Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" style="background:linear-gradient(135deg,#d946ef,#8b5cf6 52%,#06b6d4); box-shadow:0 0 18px rgba(217,70,239,0.38);" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <path d="M9 6L24 16L9 26V6Z" stroke="#090b10" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M17.5 9L12.5 17H16.2L14.5 23L19.8 14.8H16.1L17.5 9Z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center;"><div class="brand-title">ReelyQuick</div><span class="beta-badge">Beta v1</span></div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Big reveals. Zero editing.</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="feedback-pill" id="feedbackBtn" title="Send beta feedback or request a sound/transition">Feedback</button>
+        <button type="button" class="pricing-pill" id="pricingBtn" title="Free forever · View optional PRO pricing">
+          Free &middot; $0
+        </button>
+        <button type="button" class="help-circle-btn" id="helpMenuBtn" aria-label="Help menu" aria-expanded="false">?</button>
+        <div class="help-menu" id="helpMenu" role="menu">
+          <button type="button" class="help-menu-item" id="tourBtn" role="menuitem">
+            <span>Take quick tour</span>
+            <span style="color:var(--text-muted); font-size:11px;">3 cards</span>
+          </button>
+          <button type="button" class="help-menu-item" id="tipsToggleBtn" role="menuitem">
+            <span>Field tips (?)</span>
+            <span class="help-menu-state" id="tipsStateLabel">ON</span>
+          </button>
+          <button type="button" class="help-menu-item" id="menuPricingBtn" role="menuitem">
+            <span>Compare plans</span>
+            <span style="color:var(--text-muted); font-size:11px;">$0 / $4.99</span>
+          </button>
+          <button type="button" class="help-menu-item" id="menuFeedbackBtn" role="menuitem">
+            <span>Beta feedback</span>
+            <span style="color:#f0abfc; font-size:11px;">Live</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-grid">
+      <!-- ==================== LEFT: VIDEO PREVIEW + DRAGGABLE SFX TIMELINE ==================== -->
+      <aside class="stage-col" aria-label="Live Video Preview">
+        <div class="stage-frame-wrap">
+          <div class="phone-frame" id="phoneFrame" title="Tap to Play / Pause">
+            <div class="rec-badge" id="recBadge"><span class="rec-dot"></span>REC <span id="recPct">0%</span></div>
+            <canvas id="previewCanvas" width="720" height="1280"></canvas>
+            <div class="safe-zone platform-reels" id="safeZoneOverlay" aria-hidden="true">
+              <div class="sz-top" id="szTopLabel">Reels Top UI</div>
+              <div class="sz-center-guide"></div>
+              <div class="sz-right">
+                <div class="sz-icon"></div>
+                <div class="sz-icon"></div>
+                <div class="sz-icon"></div>
+              </div>
+              <div class="sz-bottom">
+                <div class="sz-bar" style="width:45%;"></div>
+                <div class="sz-bar" style="width:80%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Timeline with Draggable SFX Marker -->
+          <div class="transport">
+            <div class="timeline-area">
+              <div class="sfx-marker" id="sfxMarker" role="slider" aria-label="Drag to adjust sound effect timing" tabindex="0">
+                <span class="sfx-marker-pill" id="sfxMarkerLabel">&#9889; SFX 2.2s</span>
+                <span class="sfx-marker-stem"></span>
+              </div>
+              <div class="timeline-track-wrap" id="timelineTrackWrap">
+                <div class="reveal-marker" id="revealMarker" title="Transition reveal start"></div>
+                <input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Playback scrubber" />
+              </div>
+            </div>
+
+            <div class="transport-row">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="playPauseBtn">
+                  <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  <span id="playPauseLabel">Play</span>
+                </button>
+                <button type="button" class="btn btn-icon btn-sm" id="restartBtn" title="Replay from 0.0s" aria-label="Replay">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+              </div>
+              <span class="time-readout" id="timeReadout">0.0s / 8.0s</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== RIGHT: CLEAN 3-TAB CREATOR FLOW ==================== -->
+      <div class="controls-col">
+        <div class="tab-bar-wrap">
+          <nav class="tab-bar" role="tablist" aria-label="Creator steps">
+            <button type="button" class="step-tab active" data-step="1" role="tab" aria-selected="true">1. Look</button>
+            <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">2. Sound</button>
+            <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">3. Post</button>
+          </nav>
+        </div>
+
+        <!-- ========== 1. LOOK ========== -->
+        <section class="panel active" id="panel-1" role="tabpanel">
+          <!-- Niche Starters -->
+          <div class="field-block">
+            <div class="block-label">
+              <span class="label-with-tip">Quick starter<button type="button" class="tip-btn" data-tip-title="One-Tap Starter" data-tip="Tap your craft to instantly load matching demo photos (unless you uploaded your own), transition, color, pacing, sound, and captions." aria-label="Starter info">?</button></span>
+            </div>
+            <div class="niche-row" id="nicheStarterRow">
+              <button type="button" class="starter-pill" data-starter="tattoo">Tattoo Studio</button>
+              <button type="button" class="starter-pill" data-starter="barber">Barber / Hair</button>
+              <button type="button" class="starter-pill active" data-starter="auto">Auto Detail</button>
+              <button type="button" class="starter-pill" data-starter="home">Home &amp; DIY</button>
+              <button type="button" class="starter-pill" data-starter="beauty">Beauty / Nails</button>
+            </div>
+          </div>
+
+          <!-- Compact Before / After Photos -->
+          <div class="field-block">
+            <div class="block-label">
+              <span class="label-with-tip">Before &amp; After photos<button type="button" class="tip-btn" data-tip-title="Photos" data-tip="Tap either box to pick a photo from your device. Use Swap if they are reversed, or Fit to avoid cropping." aria-label="Photos info">?</button></span>
+              <span style="display:flex; gap:4px;">
+                <button type="button" class="btn-ghost" id="fitModeBtn">Crop: Cover</button>
+                <button type="button" class="btn-ghost" id="swapPhotosBtn">Swap &harr;</button>
+              </span>
+            </div>
+            <div class="upload-row">
+              <label class="upload-slot" id="beforeDrop">
+                <img class="upload-thumb" id="beforeThumb" alt="Before preview" />
+                <div class="upload-text">
+                  <span class="upload-title">Before</span>
+                  <span class="upload-sub">Upload photo</span>
+                </div>
+                <input type="file" id="beforeInput" accept="image/*" aria-label="Upload Before photo" />
+              </label>
+              <label class="upload-slot" id="afterDrop">
+                <img class="upload-thumb" id="afterThumb" alt="After preview" />
+                <div class="upload-text">
+                  <span class="upload-title after">After</span>
+                  <span class="upload-sub">Upload photo</span>
+                </div>
+                <input type="file" id="afterInput" accept="image/*" aria-label="Upload After photo" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Transition Dropdown + Quick Arrows -->
+          <div class="field-block">
+            <div class="block-label">
+              <span class="label-with-tip">Transition<button type="button" class="tip-btn" data-tip-title="Transitions" data-tip="Pick a Free effect or tap ‹ / › to cycle rapidly while watching the preview. PRO effects include a Try Preview option." aria-label="Transitions info">?</button></span>
+            </div>
+            <div class="picker-row">
+              <button type="button" class="arrow-btn" id="prevFxBtn" aria-label="Previous transition">&lsaquo;</button>
+              <select class="select-input" id="transitionSelect" aria-label="Transition effect"></select>
+              <button type="button" class="arrow-btn" id="nextFxBtn" aria-label="Next transition">&rsaquo;</button>
+            </div>
+          </div>
+
+          <!-- Video Size -->
+          <div class="field-block">
+            <div class="block-label">
+              <span class="label-with-tip">Video size<button type="button" class="tip-btn" data-tip-title="Aspect Ratio" data-tip="Changes the live video frame and exported file dimensions immediately." aria-label="Video size info">?</button></span>
+            </div>
+            <div class="grid-4" id="ratioGrid">
+              <button type="button" class="choice-pill ratio-btn active" data-ratio="9:16">9:16</button>
+              <button type="button" class="choice-pill ratio-btn" data-ratio="4:5">4:5</button>
+              <button type="button" class="choice-pill ratio-btn" data-ratio="1:1">1:1</button>
+              <button type="button" class="choice-pill ratio-btn" data-ratio="16:9">16:9</button>
+            </div>
+          </div>
+
+          <!-- Accent Color + Pacing -->
+          <div class="grid-2">
+            <div class="field-block">
+              <div class="block-label"><span class="label-with-tip">Accent<button type="button" class="tip-btn" data-tip-title="Accent Color" data-tip="Sets the highlight color inside the video effect itself—liquid pour tint, lightning/electric arcs, swipe glow, badge border, and text accents." aria-label="Accent color info">?</button></span></div>
+              <div class="grid-4" id="swatchRow">
+                <button type="button" class="choice-pill swatch-btn" data-accent="#f59e0b" data-name="Gold" title="Gold"><span class="swatch-dot" style="background:#f59e0b;"></span></button>
+                <button type="button" class="choice-pill swatch-btn" data-accent="#ef4444" data-name="Crimson" title="Crimson"><span class="swatch-dot" style="background:#ef4444;"></span></button>
+                <button type="button" class="choice-pill swatch-btn active" data-accent="#06b6d4" data-name="Cyan" title="Cyan"><span class="swatch-dot" style="background:#06b6d4;"></span></button>
+                <button type="button" class="choice-pill swatch-btn" data-accent="#10b981" data-name="Emerald" title="Emerald"><span class="swatch-dot" style="background:#10b981;"></span></button>
+              </div>
+            </div>
+            <div class="field-block">
+              <div class="block-label">Pacing</div>
+              <div class="grid-3" id="pacingGroup">
+                <button type="button" class="choice-pill seg-btn" data-duration="5">5s</button>
+                <button type="button" class="choice-pill seg-btn active" data-duration="8">8s</button>
+                <button type="button" class="choice-pill seg-btn" data-duration="10">10s</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single Quiet "More options" Collapsible Drawer (Custom Prompt + Hook/Brand) -->
+          <details class="quiet-drawer">
+            <summary>
+              <span>More options (Custom prompt, hook &amp; badge)</span>
+              <span class="drawer-chev">&#9660;</span>
+            </summary>
+            <div class="drawer-inner">
+              <div class="field-block">
+                <div class="block-label">
+                  <span class="label-with-tip">Custom prompt<button type="button" class="tip-btn" data-tip-title="Custom Prompt" data-tip="Live AI video API coming in next beta update — currently maps keywords to instant built-in presets." aria-label="Custom prompt info">?</button></span>
+                </div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:-2px;">Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets.</div>
+                <textarea class="textarea-input" id="customPromptInput" style="min-height:68px;" placeholder='e.g. shatter glass cyan fast 5s, or pink nails asmr taps, "WAIT FOR IT"'></textarea>
+                <div class="chip-row">
+                  <button type="button" class="chip prompt-chip" data-prompt='gold lightning zap, slow 10s reveal with bass drop'>Gold lightning 10s</button>
+                  <button type="button" class="chip prompt-chip" data-prompt='crimson liquid pour, fast 5s, "WATCH THIS"'>Crimson pour 5s</button>
+                  <button type="button" class="chip prompt-chip" data-prompt='shatter glass cyan, 5s, zoom punch'>Shatter glass 5s</button>
+                  <button type="button" class="chip prompt-chip" data-prompt='beauty nails asmr taps, crimson, 5s'>Nail taps 5s</button>
+                  <button type="button" class="chip prompt-chip" data-prompt='emerald zoom punch, 5s, silent'>Emerald zoom silent</button>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="applyPromptBtn">Apply Prompt</button>
+                  <button type="button" class="btn btn-sm" id="clearPromptBtn">Clear</button>
+                </div>
+                <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-block">
+                  <div class="block-label">
+                    <span>Hook text</span>
+                    <label style="font-size:11px; text-transform:none; cursor:pointer;"><input type="checkbox" id="showHookToggle" checked /> Show</label>
+                  </div>
+                  <input type="text" class="text-input" id="hookInput" value="BEFORE → AFTER" maxlength="42" />
+                </div>
+                <div class="field-block">
+                  <div class="block-label">
+                    <span>Brand badge</span>
+                    <label style="font-size:11px; text-transform:none; cursor:pointer;"><input type="checkbox" id="showBrandToggle" checked /> Show</label>
+                  </div>
+                  <input type="text" class="text-input" id="brandInput" value="@APEX.DETAIL" maxlength="28" />
+                </div>
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="showPhaseToggle" checked /> Show "BEFORE / AFTER" pill
+              </label>
+            </div>
+          </details>
+
+          <div class="panel-nav">
+            <span></span>
+            <button type="button" class="btn btn-primary" data-goto="2">Next: Sound &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ========== 2. SOUND ========== -->
+        <section class="panel" id="panel-2" role="tabpanel">
+          <div class="soft-box">
+            <div class="block-label">
+              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO packs ($4.99 single / $9.99/mo) can be tested live with Try Preview." aria-label="Sound info">?</button></span>
+            </div>
+            <div class="picker-row">
+              <select class="select-input" id="soundSelect" aria-label="Select sound effect"></select>
+              <button type="button" class="btn btn-sm" id="auditionSoundBtn" style="height:40px;">&#9654; Hear</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+              <label class="switch-label">
+                <input type="checkbox" class="sr-only" id="muteToggle" />
+                <span class="switch"></span>
+                <span id="muteLabel">Sound on</span>
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="playSyncedBtn">&#9654; Play Video + Sound</button>
+            </div>
+          </div>
+
+          <div class="soft-box">
+            <div class="block-label">
+              <span class="label-with-tip">SFX timing<button type="button" class="tip-btn" data-tip-title="Custom SFX Timing" data-tip="Slide here or drag the green SFX marker directly along the video timeline on the left so the sound hits exactly when your transition peaks." aria-label="SFX timing info">?</button></span>
+              <strong id="sfxTimeReadout" style="color:var(--sfx); font-variant-numeric:tabular-nums;">2.2s</strong>
+            </div>
+            <input type="range" id="sfxTimeSlider" min="0" max="8" step="0.1" value="2.2" aria-label="Sound effect timing in seconds" />
+            <span style="font-size:12px; color:var(--text-muted);">Tip: You can also drag the <strong style="color:var(--sfx);">SFX</strong> handle directly on the timeline under the video.</span>
+          </div>
+
+          <div class="soft-box">
+            <div class="block-label">
+              <span>Volume</span>
+              <strong id="volumeReadout" style="color:var(--accent);">80%</strong>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Master volume" />
+          </div>
+
+          <div class="panel-nav">
+            <button type="button" class="btn" data-goto="1">&larr; Look</button>
+            <button type="button" class="btn btn-primary" data-goto="3">Next: Post &rarr;</button>
+          </div>
+        </section>
+
+        <!-- ========== 3. POST ========== -->
+        <section class="panel" id="panel-3" role="tabpanel">
+          <!-- Export Video -->
+          <div class="soft-box">
+            <div class="block-label">
+              <span>Export</span>
+              <span id="compatBadge" style="color:#6ee7b7; text-transform:none; font-size:11.5px;">Free &middot; WebM Ready</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-muted);" id="exportMeta">720 &times; 1280 (9:16) &bull; 8s &bull; Pour Whoosh</div>
+            <div class="progress-bar" id="exportProgressBar"><div class="progress-fill" id="exportProgressFill"></div></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="exportVideoBtn" style="flex:1; min-width:160px;">Export Video (.webm)</button>
+              <button type="button" class="btn" id="cancelExportBtn" style="display:none;">Cancel</button>
+              <button type="button" class="btn" id="exportPngBtn">Save PNG</button>
+            </div>
+            <div id="lastExportWrap" style="display:none; font-size:12px; color:#6ee7b7; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span id="lastExportText">Ready!</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-primary" id="shareVideoBtn" style="display:none;">Share to IG / TikTok</button>
+                <a id="lastExportLink" class="btn btn-sm" style="text-decoration:none; border-color:var(--sfx); color:#6ee7b7;" download="reelyquick-reel.mp4">Download Again</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Platform + Safe Zone -->
+          <div class="field-block">
+            <div class="block-label">
+              <span class="label-with-tip">Platform &amp; safe zone<button type="button" class="tip-btn" data-tip-title="Platform Guide" data-tip="Shows the matching app UI overlay on the preview so text never gets covered. Never baked into exported videos." aria-label="Platform info">?</button></span>
+              <label style="font-size:11.5px; text-transform:none; cursor:pointer; color:var(--text);"><input type="checkbox" id="safeZoneCheckbox" /> Show guide</label>
+            </div>
+            <div class="grid-4" id="platformGrid">
+              <button type="button" class="choice-pill platform-btn active" data-platform="reels">Reels</button>
+              <button type="button" class="choice-pill platform-btn" data-platform="tiktok">TikTok</button>
+              <button type="button" class="choice-pill platform-btn" data-platform="shorts">Shorts</button>
+              <button type="button" class="choice-pill platform-btn" data-platform="feed">Feed</button>
+            </div>
+          </div>
+
+          <!-- Caption & Hashtags -->
+          <div class="field-block">
+            <div class="block-label">
+              <span>Caption &amp; hashtags</span>
+              <span style="display:flex; align-items:center; gap:8px;">
+                <span id="captionCharCount" style="font-weight:500; text-transform:none;">0 chars</span>
+                <button type="button" class="btn-ghost" id="shuffleCaptionBtn">Shuffle</button>
+              </span>
+            </div>
+            <textarea class="textarea-input" id="captionOutput" aria-label="Caption and hashtags"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="platformTipText" style="font-size:11.5px; color:var(--text-muted);">Hook in line 1 before "...more".</span>
+              <button type="button" class="btn btn-sm btn-primary" id="copyCaptionBtn">Copy Caption</button>
+            </div>
+          </div>
+
+          <!-- Quiet Collapsible Reusable Prompt -->
+          <details class="quiet-drawer">
+            <summary>
+              <span>Reusable AI prompt</span>
+              <span class="drawer-chev">&#9660;</span>
+            </summary>
+            <div class="drawer-inner">
+              <textarea class="textarea-input" id="reusablePromptOutput" style="min-height:70px; font-size:12px;" readonly></textarea>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-sm" id="copyPromptBtn">Copy Prompt</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="panel-nav">
+            <button type="button" class="btn" data-goto="2">&larr; Sound</button>
+            <button type="button" class="btn" id="replayFromPostBtn">Replay Preview</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 3-Card Walkthrough Modal -->
+  <div class="modal-backdrop" id="tourModal" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="modal-card">
+      <div class="tour-icon-box" id="tourIcon"></div>
+      <div class="tour-step-label" id="tourStepLabel">Step 1 of 3</div>
+      <h2 class="tour-title" id="tourTitle">Pick photos &amp; transition</h2>
+      <p class="tour-desc" id="tourDesc">Upload Before &amp; After photos (or tap a niche starter), then cycle transitions right beside the live preview.</p>
+      <div class="tour-dots" id="tourDots">
+        <span class="tour-dot active"></span>
+        <span class="tour-dot"></span>
+        <span class="tour-dot"></span>
+      </div>
+      <div class="tour-actions">
+        <button type="button" class="btn btn-sm" id="tourSkipBtn">Skip</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-sm" id="tourBackBtn" style="display:none;">Back</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tourNextBtn">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transparent Pricing & Mock PRO Unlock Modal -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-card pricing-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="badge-pro" id="proModalBadge">ReelyQuick &middot; AI Before &amp; After Reel Maker</span>
+        <button type="button" class="tip-popover-close" id="proCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div>
+        <h2 style="font-size:20px; font-weight:800;" id="proModalTitle">No credits. No login wall.</h2>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade only for optional PRO packs. <strong>Mock checkout only</strong> — no real billing.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Free</div>
+          <div class="price-val">$0</div>
+          <div class="price-sub">Forever &bull; No credits</div>
+          <ul class="price-list">
+            <li>Unlimited WebM/PNG exports</li>
+            <li>Core transitions &amp; SFX</li>
+            <li>All 4 aspect ratios</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Single Pack</div>
+          <div class="price-val">$4.99</div>
+          <div class="price-sub">One-time unlock</div>
+          <ul class="price-list">
+            <li>Keep 1 PRO effect forever</li>
+            <li>Clean export (no tag)</li>
+            <li>Instant unlock</li>
+          </ul>
+        </div>
+        <div class="price-card featured">
+          <div class="price-tier">Pro All-Access</div>
+          <div class="price-val">$9.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-sub">Cancel anytime</div>
+          <ul class="price-list">
+            <li>All PRO transitions &amp; FX</li>
+            <li>All PRO sound packs</li>
+            <li>Priority niche templates</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn" id="proTryBtn">Try Preview</button>
+        <button type="button" class="btn btn-primary" id="proUnlockBtn">Unlock (Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip Popover -->
+  <div class="tip-popover" id="tipPopover" role="tooltip" aria-hidden="true">
+    <div class="tip-popover-head">
+      <span class="tip-popover-title" id="tipPopoverTitle">Tip</span>
+      <button type="button" class="tip-popover-close" id="tipPopoverClose" aria-label="Close tip">&times;</button>
+    </div>
+    <div class="tip-popover-body" id="tipPopoverBody"></div>
+  </div>
+
+  <!-- Beta v1 Feedback & Sound Request Modal (Live Formspree) -->
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="beta-badge" style="margin-left:0;">Beta v1 Feedback</span>
+        <button type="button" class="tip-popover-close" id="feedbackCloseBtn" aria-label="Close feedback">&times;</button>
+      </div>
+      <div>
+        <h2 style="font-size:19px; font-weight:800;" id="feedbackTitle">Help shape ReelyQuick</h2>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:3px; line-height:1.45;">Tell us what felt clunky, slow, or request a new transition or sound effect. Goes straight to our team.</p>
+      </div>
+      <form id="feedbackForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field-block" style="gap:6px;">
+          <div class="block-label" style="font-size:11px;">Rate your experience</div>
+          <div class="star-row" id="fbStarRow" role="group" aria-label="Rate 1 to 5 stars">
+            <button type="button" class="star-btn active" data-star="1" aria-label="1 star">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="2" aria-label="2 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="3" aria-label="3 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="4" aria-label="4 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="5" aria-label="5 stars">&#9733;</button>
+            <span id="fbRatingLabel" style="font-size:12px; font-weight:700; color:#fbbf24; margin-left:4px;">5 / 5</span>
+          </div>
+        </div>
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="fbCategory" style="font-size:11px;">Topic</label>
+          <select class="select-input" id="fbCategory" style="height:38px; font-size:13px;">
+            <option value="Feedback / UX">What felt clunky or slow</option>
+            <option value="New Sound Request">Request a sound effect</option>
+            <option value="New Transition Request">Request a transition</option>
+            <option value="Bug / Export Issue">Bug or export issue</option>
+            <option value="General Love">Love it / Shoutout</option>
+          </select>
+        </div>
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="fbMessage" style="font-size:11px;">Your note</label>
+          <textarea class="textarea-input" id="fbMessage" style="min-height:80px;" placeholder="e.g. Would love a tattoo buzz sound or faster export on iPhone..." required></textarea>
+        </div>
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="fbContact" style="font-size:11px;">Email or @handle (optional)</label>
+          <input type="text" class="text-input" id="fbContact" placeholder="you@example.com or @yourstudio" />
+        </div>
+        <div class="fb-status" id="fbStatus" role="status"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-sm" id="fbCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="fbSubmitBtn">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const RATIOS = {
+        "9:16": { w: 720, h: 1280, label: "9:16", cls: "" },
+        "4:5":  { w: 864, h: 1080, label: "4:5", cls: "ratio-4x5" },
+        "1:1":  { w: 1080, h: 1080, label: "1:1", cls: "ratio-1x1" },
+        "16:9": { w: 1280, h: 720, label: "16:9", cls: "ratio-16x9" }
+      };
+
+      const TRANSITIONS = [
+        { id: "liquid",   cat: "Clean & Fast (Free)",    name: "Liquid Pour Wipe",    pro: false },
+        { id: "slice",    cat: "Clean & Fast (Free)",    name: "Diagonal Slice",      pro: false },
+        { id: "fade",     cat: "Clean & Fast (Free)",    name: "Clean Fade",          pro: false },
+        { id: "electric", cat: "High Energy (Free)",     name: "Electric Arc Reveal", pro: false },
+        { id: "zoom",     cat: "High Energy (Free)",     name: "Zoom Punch",          pro: false },
+        { id: "ink",      cat: "PRO Pack ($4.99 / $9.99mo)", name: "Ink Splash Reveal",   pro: true },
+        { id: "shimmer",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Gold Shimmer Sweep",  pro: true },
+        { id: "glitch",   cat: "PRO Pack ($4.99 / $9.99mo)", name: "Cyber Glitch Tear",   pro: true },
+        { id: "shatter",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Shatter Glass Burst", pro: true }
+      ];
+
+      const SOUNDS = [
+        { id: "whoosh", cat: "Free Sounds",                   name: "Pour Whoosh",           pro: false },
+        { id: "zap",    cat: "Free Sounds",                   name: "Crackling Electric Arc", pro: false },
+        { id: "bass",   cat: "Free Sounds",                   name: "Bass Drop",             pro: false },
+        { id: "snap",   cat: "Free Sounds",                   name: "Camera Snap",           pro: false },
+        { id: "swoosh", cat: "Free Sounds",                   name: "Clean Swoosh",          pro: false },
+        { id: "squeak", cat: "Free Sounds",                   name: "Wipe Squeak",           pro: false },
+        { id: "nailtaps", cat: "Free Sounds",                 name: "ASMR Nail Taps",        pro: false },
+        { id: "silent", cat: "Free Sounds",                   name: "Silent (No SFX)",       pro: false },
+        { id: "boom",   cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Demonic Sub-Bass Boom", pro: true },
+        { id: "riser",  cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Cinema Riser & Slam",   pro: true },
+        { id: "glitch", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Neon Glitch Pack",      pro: true },
+        { id: "luxury", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Luxury Studio Hit",     pro: true }
+      ];
+
+      const PLATFORMS = {
+        reels:  { label: "Reels Top UI", tip: "Hook in line 1 before \"...more\" · 8–12 tags." },
+        tiktok: { label: "TikTok Top UI", tip: "Keep captions under 150 chars · 3–5 niche tags." },
+        shorts: { label: "Shorts Top UI", tip: "Bold title-style hook · under 5 hashtags." },
+        feed:   { label: "Feed Post",     tip: "Clear benefit + booking call-to-action." }
+      };
+
+      const CAPTION_TEMPLATES = {
+        auto: [
+          (b, h) => `${h}. Swirl marks & oxidation gone—deep mirror gloss locked in with ceramic protection.\n\nDM or tap bio to book (${b}).\n\n#AutoDetailing #PaintCorrection #CeramicCoating #BeforeAndAfter #CarDetailer`,
+          (b, h) => `Same ride. Completely different energy. Fresh paint correction brought the depth right back — ${b}.\n\n#CarDetailing #OddlySatisfying #DetailersOfInstagram #ShowCarShine`
+        ],
+        barber: [
+          (b, h) => `${h}. Clean skin fade, crisp lineup, sculpted beard—confidence restored in one chair session.\n\nTap bio to book at ${b}.\n\n#BarberLife #SkinFade #BeforeAndAfter #FreshCut #HairTransformation`,
+          (b, h) => `Never underestimate a sharp fade and clean proportions. Tag someone overdue for a cut! ${b}\n\n#FadeGame #GroomingStudio #CleanCut #HaircutTransformation`
+        ],
+        tattoo: [
+          (b, h) => `${h}. Faded older ink transformed into crisp linework, shading, and bold contrast built to last.\n\nDM "BOOK" for consults — ${b}.\n\n#TattooCoverUp #TattooTransformation #InkReveal #TattooArtist #BeforeAndAfter`,
+          (b, h) => `Fresh life over old work. Built with high contrast so it reads cleanly from across the room — ${b}.\n\n#CoverUpTattoo #Blackwork #InkStudio #BeforeAfter`
+        ],
+        home: [
+          (b, h) => `${h}. Stripped, sanded, and sealed to a warm satin finish that transforms the whole space.\n\nDM for a quote — ${b}.\n\n#HomeRenovation #DIYTransformation #BeforeAndAfter #CabinetRefinishing`,
+          (b, h) => `Don't replace it—restore it. Save this for your next weekend project! ${b}\n\n#HomeMakeover #DIYProject #WoodRefinishing #BeforeAfter`
+        ],
+        beauty: [
+          (b, h) => `${h}. Clean cuticle prep, crisp structure, and mirror-gloss salon shine built to last.\n\nTap bio to book with ${b}.\n\n#NailTransformation #BeforeAndAfter #SalonGlam #GlossyNails #FreshSet`,
+          (b, h) => `Prep makes the set. From bare matte nails to clean sculpted perfection — ${b}.\n\n#NailTech #BeautyTransformation #FreshManicure #BeforeAfter`
+        ]
+      };
+
+      const TOUR_STEPS = [
+        {
+          step: "ReelyQuick · AI Before & After Reel Maker",
+          title: "Drop in your shots",
+          desc: "Upload your Before & After photos (or tap a niche starter), then choose a preset or prompt your transition right beside the live preview.",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+        },
+        {
+          step: "Step 2 of 3 · Sound",
+          title: "Time your sound effect",
+          desc: "Pick a Free or PRO sound (including Wipe Squeak & ASMR Nail Taps), then drag the green SFX marker right on the timeline to match your reveal.",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
+        },
+        {
+          step: "Step 3 of 3 · Post",
+          title: "Export & post in under 30s",
+          desc: "Big reveals. Zero editing. Check your safe zone, copy tailored captions & hashtags, and download your reel or comparison PNG with zero credits.",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+        }
+      ];
+
+      const state = {
+        step: 1,
+        ratio: "9:16",
+        beforeImg: null,
+        afterImg: null,
+        activeSample: "auto",
+        hasCustomPhoto: false,
+        fitMode: "cover",
+        preset: "liquid",
+        presetIsPreview: false,
+        soundId: "whoosh",
+        soundMuted: false,
+        sfxTime: 2.2,
+        volume: 0.8,
+        accent: "#06b6d4",
+        accentName: "Cyan",
+        duration: 8,
+        hookText: "BEFORE → AFTER",
+        brandText: "@APEX.DETAIL",
+        showHook: true,
+        showBrand: true,
+        showPhase: true,
+        platform: "reels",
+        safeZone: false,
+        niche: "auto",
+        captionIndex: 0,
+        customPrompt: "",
+        unlockedPro: new Set(),
+        playing: false,
+        currentTime: 0,
+        lastTs: 0,
+        rafId: null,
+        sfxTriggeredInCycle: false,
+        exporting: false,
+        mediaRecorder: null,
+        exportUrl: null,
+        cancelExportFlag: false
+      };
+
+      // ---------- DOM Refs ----------
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d");
+      const phoneFrame = document.getElementById("phoneFrame");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const revealMarker = document.getElementById("revealMarker");
+      const sfxMarker = document.getElementById("sfxMarker");
+      const sfxMarkerLabel = document.getElementById("sfxMarkerLabel");
+      const timelineTrackWrap = document.getElementById("timelineTrackWrap");
+      const sfxTimeSlider = document.getElementById("sfxTimeSlider");
+      const sfxTimeReadout = document.getElementById("sfxTimeReadout");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const playPauseLabel = document.getElementById("playPauseLabel");
+      const playIcon = document.getElementById("playIcon");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const restartBtn = document.getElementById("restartBtn");
+      const safeZoneOverlay = document.getElementById("safeZoneOverlay");
+      const safeZoneCheckbox = document.getElementById("safeZoneCheckbox");
+      const szTopLabel = document.getElementById("szTopLabel");
+      const beforeInput = document.getElementById("beforeInput");
+      const afterInput = document.getElementById("afterInput");
+      const beforeThumb = document.getElementById("beforeThumb");
+      const afterThumb = document.getElementById("afterThumb");
+      const beforeDrop = document.getElementById("beforeDrop");
+      const afterDrop = document.getElementById("afterDrop");
+      const swapPhotosBtn = document.getElementById("swapPhotosBtn");
+      const fitModeBtn = document.getElementById("fitModeBtn");
+      const transitionSelect = document.getElementById("transitionSelect");
+      const soundSelect = document.getElementById("soundSelect");
+      const muteToggle = document.getElementById("muteToggle");
+      const muteLabel = document.getElementById("muteLabel");
+      const volumeSlider = document.getElementById("volumeSlider");
+      const volumeReadout = document.getElementById("volumeReadout");
+      const hookInput = document.getElementById("hookInput");
+      const brandInput = document.getElementById("brandInput");
+      const showHookToggle = document.getElementById("showHookToggle");
+      const showBrandToggle = document.getElementById("showBrandToggle");
+      const showPhaseToggle = document.getElementById("showPhaseToggle");
+      const customPromptInput = document.getElementById("customPromptInput");
+      const promptResult = document.getElementById("promptResult");
+      const reusablePromptOutput = document.getElementById("reusablePromptOutput");
+      const captionOutput = document.getElementById("captionOutput");
+      const captionCharCount = document.getElementById("captionCharCount");
+      const platformTipText = document.getElementById("platformTipText");
+      const exportVideoBtn = document.getElementById("exportVideoBtn");
+      const cancelExportBtn = document.getElementById("cancelExportBtn");
+      const exportPngBtn = document.getElementById("exportPngBtn");
+      const exportProgressBar = document.getElementById("exportProgressBar");
+      const exportProgressFill = document.getElementById("exportProgressFill");
+      const compatBadge = document.getElementById("compatBadge");
+      const exportMeta = document.getElementById("exportMeta");
+      const lastExportWrap = document.getElementById("lastExportWrap");
+      const lastExportText = document.getElementById("lastExportText");
+      const lastExportLink = document.getElementById("lastExportLink");
+      const recBadge = document.getElementById("recBadge");
+      const recPct = document.getElementById("recPct");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg; toastEl.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      // ---------- Math & Helpers ----------
+      function getCanvasDims() { const r = RATIOS[state.ratio] || RATIOS["9:16"]; return { w: r.w, h: r.h }; }
+      function getRevealWindow(dur) { const start = dur * 0.28, span = Math.max(0.95, dur * 0.17); return { start, end: start + span, span }; }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+      function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+      function hexToRgba(hex, a) { const n = parseInt(hex.replace("#", ""), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
+
+      // ---------- SFX Timing Marker Sync ----------
+      function setSfxTime(sec, clamp = true) {
+        const val = clamp ? Math.max(0, Math.min(state.duration, sec)) : sec;
+        state.sfxTime = Math.round(val * 10) / 10;
+        const pct = (state.sfxTime / state.duration) * 100;
+        sfxMarker.style.left = `${pct}%`;
+        sfxMarkerLabel.textContent = state.soundMuted || state.soundId === "silent" ? "SFX OFF" : `⚡ SFX ${state.sfxTime.toFixed(1)}s`;
+        sfxMarker.classList.toggle("muted", state.soundMuted || state.soundId === "silent");
+        sfxTimeSlider.max = String(state.duration);
+        sfxTimeSlider.value = String(state.sfxTime);
+        sfxTimeReadout.textContent = `${state.sfxTime.toFixed(1)}s`;
+        updateReusablePrompt();
+      }
+
+      // Draggable SFX marker on timeline (mouse + touch)
+      let draggingSfx = false;
+      function pointerToSfxTime(clientX) {
+        const rect = timelineTrackWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        return ratio * state.duration;
+      }
+      sfxMarker.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        draggingSfx = true;
+        sfxMarker.classList.add("dragging");
+        sfxMarker.setPointerCapture(e.pointerId);
+        setSfxTime(pointerToSfxTime(e.clientX));
+      });
+      sfxMarker.addEventListener("pointermove", (e) => {
+        if (!draggingSfx) return;
+        setSfxTime(pointerToSfxTime(e.clientX));
+      });
+      const endSfxDrag = () => {
+        if (!draggingSfx) return;
+        draggingSfx = false;
+        sfxMarker.classList.remove("dragging");
+        state.sfxTriggeredInCycle = state.currentTime > state.sfxTime;
+        showToast(`SFX set at ${state.sfxTime.toFixed(1)}s`);
+      };
+      sfxMarker.addEventListener("pointerup", endSfxDrag);
+      sfxMarker.addEventListener("pointercancel", endSfxDrag);
+      sfxMarker.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); setSfxTime(state.sfxTime - 0.1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); setSfxTime(state.sfxTime + 0.1); }
+      });
+
+      sfxTimeSlider.addEventListener("input", (e) => {
+        setSfxTime(Number(e.target.value));
+        state.sfxTriggeredInCycle = state.currentTime > state.sfxTime;
+      });
+
+      // ---------- Web Audio API Synth ----------
+      let audioCtx = null, audioDest = null;
+      // Real user-supplied audio clips (trimmed, normalized mono 32kHz MP3, base64-embedded)
+      const REAL_SFX_DATA = {
+        zap: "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",
+        nailtaps: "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k4ZE8dSiVz2j59uCJjKFEkwYCNWZuqWyrGb9WY+qu3/GpVmqqTH+pfmKUsxjPm/QrUMZ6obzGMXmNKUz/yl+b5SsUptH5f//1aUSyb0FN+MN6Cgr/O6DBQUqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqoAJbRDDn/yMj5ZZczWWA0dFZQQOA4DwLCwkDwCCQsJDYSFhb///WKzAqKiqX///+oWFkAIWFm////7WMSrg87luRAMoGvJdC5hQPGJufmAqKipkCioqIzAVFRUMgUVFRGYCorVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMShg8nEZoLggGyAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==",
+        squeak: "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hCS08Gpv43duDoQ3GJfAjzMRS+QmoMpkLDskeeEJmAYkCPQvHONNMTUkiSNAjLz+aNKKLZ2dnZrzc///2WejTij4uNzf9ypo04SBmP/7WMTzA9H80xYt5SXCHZaZgcw9mB419bTUVFCT/gIXZ+oX4sK//WKf//ZVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMS2A87k3JCs4MlAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMR6A8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=="
+      };
+      const decodedSfxBuffers = {};
+      const decodingSfxPromises = {};
+
+      function b64ToArrayBuffer(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function preloadRealSfx(id) {
+        if (!REAL_SFX_DATA[id] || !audioCtx) return null;
+        if (decodedSfxBuffers[id]) return Promise.resolve(decodedSfxBuffers[id]);
+        if (decodingSfxPromises[id]) return decodingSfxPromises[id];
+        try {
+          const ab = b64ToArrayBuffer(REAL_SFX_DATA[id]);
+          const p = audioCtx.decodeAudioData(ab).then(buf => {
+            decodedSfxBuffers[id] = buf;
+            return buf;
+          }).catch(() => null);
+          decodingSfxPromises[id] = p;
+          return p;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          if (audioCtx.createMediaStreamDestination) audioDest = audioCtx.createMediaStreamDestination();
+          // Pre-decode embedded real audio clips as soon as AudioContext exists
+          Object.keys(REAL_SFX_DATA).forEach(preloadRealSfx);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playSound(overrideId, forcePlay = false) {
+        const id = overrideId || state.soundId;
+        if ((!forcePlay && state.soundMuted) || id === "silent" || state.volume <= 0.005) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(state.volume, now);
+        master.connect(ac.destination);
+        if (audioDest) master.connect(audioDest);
+
+        // Play embedded real audio clip if available (routed through master + MediaStreamDestination)
+        if (REAL_SFX_DATA[id]) {
+          if (decodedSfxBuffers[id]) {
+            const src = ac.createBufferSource();
+            src.buffer = decodedSfxBuffers[id];
+            src.connect(master);
+            src.start(now);
+            return;
+          }
+          const p = preloadRealSfx(id);
+          if (p) {
+            p.then(buf => {
+              if (!buf || !audioCtx) return;
+              const src = audioCtx.createBufferSource();
+              src.buffer = buf;
+              src.connect(master);
+              src.start(audioCtx.currentTime);
+            }).catch(() => {});
+            return;
+          }
+        }
+
+        const noise = (dur) => {
+          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const src = ac.createBufferSource(); src.buffer = buf; return src;
+        };
+
+        if (id === "whoosh") {
+          const n = noise(0.85), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "bandpass"; f.Q.value = 2.6; f.frequency.setValueAtTime(220, now); f.frequency.exponentialRampToValueAtTime(1450, now + 0.38); f.frequency.exponentialRampToValueAtTime(300, now + 0.85);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.32, now + 0.25); g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.86);
+        } else if (id === "zap") {
+          // Realistic high-voltage crackling electric arc (~1.35s):
+          // sustained sizzling AC buzz + sharp random spark crackles + subtle 60Hz sub-hum
+          const dur = 1.35;
+
+          // A) Subtle low 60Hz transformer sub-hum
+          const sub = ac.createOscillator(), subG = ac.createGain();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(58, now);
+          sub.frequency.linearRampToValueAtTime(63, now + 0.45);
+          sub.frequency.linearRampToValueAtTime(54, now + dur);
+          subG.gain.setValueAtTime(0.001, now);
+          subG.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
+          subG.gain.setValueAtTime(0.15, now + dur * 0.72);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          sub.connect(subG); subG.connect(master);
+          sub.start(now); sub.stop(now + dur + 0.03);
+
+          // B) Sustained sizzling electric buzz (detuned sawtooth + square through bandpass with jittery flutter)
+          const buzz1 = ac.createOscillator(), buzz2 = ac.createOscillator();
+          const buzzFilter = ac.createBiquadFilter(), buzzG = ac.createGain();
+          buzz1.type = "sawtooth"; buzz2.type = "square";
+          buzz1.frequency.setValueAtTime(118, now);
+          buzz2.frequency.setValueAtTime(241, now);
+          buzz1.frequency.linearRampToValueAtTime(132, now + 0.35);
+          buzz2.frequency.linearRampToValueAtTime(215, now + 0.75);
+          buzz1.frequency.linearRampToValueAtTime(108, now + dur);
+
+          buzzFilter.type = "bandpass";
+          buzzFilter.frequency.setValueAtTime(1450, now);
+          buzzFilter.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
+          buzzFilter.frequency.exponentialRampToValueAtTime(1150, now + dur);
+          buzzFilter.Q.value = 1.9;
+
+          buzzG.gain.setValueAtTime(0.001, now);
+          buzzG.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+          // Rapid irregular high-voltage arc flutter
+          const steps = 28;
+          for (let i = 1; i < steps; i++) {
+            const st = now + (i / steps) * (dur - 0.12);
+            const env = i > steps * 0.78 ? 0.55 : 1.0;
+            const val = (0.045 + Math.random() * 0.12) * env;
+            buzzG.gain.linearRampToValueAtTime(val, st);
+          }
+          buzzG.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          buzz1.connect(buzzFilter); buzz2.connect(buzzFilter);
+          buzzFilter.connect(buzzG); buzzG.connect(master);
+          buzz1.start(now); buzz2.start(now);
+          buzz1.stop(now + dur + 0.03); buzz2.stop(now + dur + 0.03);
+
+          // C) High-frequency continuous sizzle bed
+          const sizzle = noise(dur), sizBP = ac.createBiquadFilter(), sizG = ac.createGain();
+          sizBP.type = "highpass"; sizBP.frequency.value = 2600;
+          sizG.gain.setValueAtTime(0.001, now);
+          sizG.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
+          sizG.gain.setValueAtTime(0.08, now + dur * 0.65);
+          sizG.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          sizzle.connect(sizBP); sizBP.connect(sizG); sizG.connect(master);
+          sizzle.start(now); sizzle.stop(now + dur + 0.02);
+
+          // D) Sharp random spark crackles across the arc
+          const crackleCount = 24;
+          for (let i = 0; i < crackleCount; i++) {
+            const ct = now + Math.random() * (dur - 0.05);
+            const cd = 0.009 + Math.random() * 0.022;
+            const pop = noise(cd), pBP = ac.createBiquadFilter(), pG = ac.createGain();
+            pBP.type = "bandpass";
+            pBP.frequency.value = 2100 + Math.random() * 3800;
+            pBP.Q.value = 1.6 + Math.random() * 2.5;
+            const amp = 0.22 + Math.random() * 0.28;
+            pG.gain.setValueAtTime(amp, ct);
+            pG.gain.exponentialRampToValueAtTime(0.001, ct + cd);
+            pop.connect(pBP); pBP.connect(pG); pG.connect(master);
+            pop.start(ct); pop.stop(ct + cd + 0.005);
+          }
+        } else if (id === "bass") {
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle";
+          o.frequency.setValueAtTime(165, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+          g.gain.setValueAtTime(0.55, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.66);
+        } else if (id === "snap") {
+          const n = noise(0.06), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "highpass"; f.frequency.value = 1800; g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.07);
+        } else if (id === "swoosh") {
+          const n = noise(0.42), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "bandpass"; f.Q.value = 1.8; f.frequency.setValueAtTime(1900, now); f.frequency.exponentialRampToValueAtTime(420, now + 0.4);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.32, now + 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.43);
+        } else if (id === "boom") {
+          const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.95);
+          o2.type = "sawtooth"; o2.frequency.setValueAtTime(60, now); o2.frequency.exponentialRampToValueAtTime(24, now + 0.8);
+          lp.type = "lowpass"; lp.frequency.value = 180; g.gain.setValueAtTime(0.7, now); g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+          o.connect(g); o2.connect(lp); lp.connect(g); g.connect(master); o.start(now); o2.start(now); o.stop(now + 1.06); o2.stop(now + 1.06);
+        } else if (id === "riser") {
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth";
+          o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.52);
+          g.gain.setValueAtTime(0.02, now); g.gain.exponentialRampToValueAtTime(0.28, now + 0.5); g.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+          o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.56);
+          const s = ac.createOscillator(), sg = ac.createGain(); s.type = "triangle";
+          s.frequency.setValueAtTime(140, now + 0.5); s.frequency.exponentialRampToValueAtTime(34, now + 1.0);
+          sg.gain.setValueAtTime(0.001, now); sg.gain.setValueAtTime(0.6, now + 0.5); sg.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+          s.connect(sg); sg.connect(master); s.start(now); s.stop(now + 1.06);
+        } else if (id === "glitch") {
+          [0, 0.08, 0.16, 0.25].forEach((off, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(); o.type = "square";
+            o.frequency.setValueAtTime([920, 420, 1480, 260][i], now + off);
+            g.gain.setValueAtTime(0.18, now + off); g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.07);
+            o.connect(g); g.connect(master); o.start(now + off); o.stop(now + off + 0.08);
+          });
+        } else if (id === "squeak") {
+          // Glass / window wipe squeak (3 rhythmic high-pitched friction sweeps)
+          const chirps = [
+            { t: 0.00, f1: 2150, f2: 3350, d: 0.14, v: 0.24 },
+            { t: 0.20, f1: 2950, f2: 1850, d: 0.15, v: 0.22 },
+            { t: 0.42, f1: 2300, f2: 3650, d: 0.13, v: 0.20 }
+          ];
+          chirps.forEach(c => {
+            const o = ac.createOscillator(), o2 = ac.createOscillator();
+            const bp = ac.createBiquadFilter(), g = ac.createGain();
+            o.type = "sine"; o2.type = "triangle";
+            o.frequency.setValueAtTime(c.f1, now + c.t);
+            o.frequency.exponentialRampToValueAtTime(c.f2, now + c.t + c.d);
+            o2.frequency.setValueAtTime(c.f1 * 1.03, now + c.t);
+            o2.frequency.exponentialRampToValueAtTime(c.f2 * 1.01, now + c.t + c.d);
+            bp.type = "bandpass"; bp.frequency.setValueAtTime((c.f1 + c.f2) * 0.5, now + c.t); bp.Q.value = 6.5;
+            g.gain.setValueAtTime(0.001, now + c.t);
+            g.gain.exponentialRampToValueAtTime(c.v, now + c.t + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.001, now + c.t + c.d);
+            o.connect(bp); o2.connect(bp); bp.connect(g); g.connect(master);
+            o.start(now + c.t); o2.start(now + c.t);
+            o.stop(now + c.t + c.d + 0.02); o2.stop(now + c.t + c.d + 0.02);
+            // Subtle cloth/rubber friction noise under each squeak
+            const n = noise(c.d), nf = ac.createBiquadFilter(), ng = ac.createGain();
+            nf.type = "highpass"; nf.frequency.value = 3200;
+            ng.gain.setValueAtTime(0.001, now + c.t);
+            ng.gain.exponentialRampToValueAtTime(0.06, now + c.t + 0.02);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + c.t + c.d);
+            n.connect(nf); nf.connect(ng); ng.connect(master);
+            n.start(now + c.t); n.stop(now + c.t + c.d + 0.01);
+          });
+        } else if (id === "nailtaps") {
+          // Crisp ASMR acrylic nail taps on a hard glass/tabletop surface
+          const taps = [
+            { t: 0.00, f: 2450, v: 0.38 },
+            { t: 0.11, f: 2820, v: 0.28 },
+            { t: 0.21, f: 2600, v: 0.35 },
+            { t: 0.34, f: 3100, v: 0.42 },
+            { t: 0.44, f: 2520, v: 0.27 },
+            { t: 0.56, f: 2950, v: 0.36 },
+            { t: 0.67, f: 2700, v: 0.32 }
+          ];
+          taps.forEach(tp => {
+            // Dry click transient
+            const n = noise(0.024), bp = ac.createBiquadFilter(), ng = ac.createGain();
+            bp.type = "bandpass"; bp.frequency.setValueAtTime(tp.f, now + tp.t); bp.Q.value = 4.2;
+            ng.gain.setValueAtTime(tp.v, now + tp.t);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + tp.t + 0.022);
+            n.connect(bp); bp.connect(ng); ng.connect(master);
+            n.start(now + tp.t); n.stop(now + tp.t + 0.025);
+            // Hollow nail/glass ping resonance
+            const o = ac.createOscillator(), og = ac.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(tp.f * 0.62, now + tp.t);
+            o.frequency.exponentialRampToValueAtTime(tp.f * 0.48, now + tp.t + 0.032);
+            og.gain.setValueAtTime(tp.v * 0.38, now + tp.t);
+            og.gain.exponentialRampToValueAtTime(0.001, now + tp.t + 0.035);
+            o.connect(og); og.connect(master);
+            o.start(now + tp.t); o.stop(now + tp.t + 0.04);
+          });
+        } else if (id === "luxury") {
+          [261.6, 329.6, 392.0, 493.8].forEach((freq, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? "triangle" : "sine"; o.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.14, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+            o.connect(g); g.connect(master); o.start(now); o.stop(now + 1.08);
+          });
+        }
+      }
+
+      // ---------- Procedural Samples (All 5 Niches) ----------
+      function makeOffscreen(w = 720, h = 1280) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+      function drawAutoSample(isAfter) {
+        const c = makeOffscreen(), g = c.getContext("2d");
+        const bg = g.createLinearGradient(0, 0, 0, 1280);
+        bg.addColorStop(0, isAfter ? "#101624" : "#242420"); bg.addColorStop(1, isAfter ? "#050609" : "#121210");
+        g.fillStyle = bg; g.fillRect(0, 0, 720, 1280);
+        if (isAfter) { g.save(); g.fillStyle = "rgba(255,255,255,0.88)"; g.shadowColor = "#38bdf8"; g.shadowBlur = 40; g.fillRect(100, 315, 520, 14); g.fillRect(150, 360, 420, 9); g.restore(); }
+        else { g.fillStyle = "rgba(200,190,165,0.18)"; g.fillRect(100, 315, 520, 16); g.fillRect(150, 360, 420, 10); }
+        g.fillStyle = isAfter ? "#1a2234" : "#22211d"; g.fillRect(0, 820, 720, 460);
+        g.fillStyle = "rgba(0,0,0,0.75)"; g.beginPath(); g.ellipse(360, 855, 310, 48, 0, 0, Math.PI * 2); g.fill();
+        const body = g.createLinearGradient(80, 520, 640, 840);
+        if (isAfter) { body.addColorStop(0, "#1c283e"); body.addColorStop(0.5, "#2563eb"); body.addColorStop(1, "#020617"); }
+        else { body.addColorStop(0, "#4a4842"); body.addColorStop(1, "#22211e"); }
+        g.fillStyle = body; g.beginPath(); g.moveTo(82, 740); g.quadraticCurveTo(92, 625, 195, 590); g.lineTo(275, 480); g.quadraticCurveTo(360, 442, 465, 478); g.lineTo(548, 590); g.quadraticCurveTo(648, 620, 650, 748); g.lineTo(632, 822); g.lineTo(96, 822); g.closePath(); g.fill();
+        g.fillStyle = isAfter ? "#0f172a" : "#3a3a34"; g.beginPath(); g.moveTo(222, 588); g.lineTo(286, 495); g.quadraticCurveTo(365, 468, 452, 495); g.lineTo(516, 588); g.closePath(); g.fill();
+        if (isAfter) {
+          [[240, 635], [470, 645], [330, 540], [560, 710]].forEach(([x, y]) => {
+            g.save(); g.translate(x, y); g.fillStyle = "#fff"; g.shadowColor = "#38bdf8"; g.shadowBlur = 18;
+            g.beginPath(); g.moveTo(0, -16); g.lineTo(4, -4); g.lineTo(16, 0); g.lineTo(4, 4); g.lineTo(0, 16); g.lineTo(-4, 4); g.lineTo(-16, 0); g.lineTo(-4, -4); g.closePath(); g.fill(); g.restore();
+          });
+        } else {
+          g.strokeStyle = "rgba(185,175,145,0.22)"; g.lineWidth = 2;
+          for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(180 + ((i * 57) % 360), 620 + ((i * 31) % 130), 22 + (i % 4) * 10, 0.2, 2.2); g.stroke(); }
+        }
+        g.fillStyle = isAfter ? "#05070c" : "#1f1e1b"; g.beginPath(); g.roundRect(225, 718, 270, 62, 16); g.fill();
+        g.strokeStyle = isAfter ? "#60a5fa" : "#524f46"; g.lineWidth = 3; g.stroke();
+        const lamp = (x, dir) => { g.save(); g.fillStyle = isAfter ? "#e0f2fe" : "#787568"; if (isAfter) { g.shadowColor = "#38bdf8"; g.shadowBlur = 32; } g.beginPath(); g.moveTo(x, 678); g.lineTo(x + dir * 92, 695); g.lineTo(x + dir * 78, 725); g.lineTo(x - dir * 6, 706); g.closePath(); g.fill(); g.restore(); };
+        lamp(126, 1); lamp(594, -1);
+        return c;
+      }
+
+      function drawBarberSample(isAfter) {
+        const c = makeOffscreen(), g = c.getContext("2d");
+        const bg = g.createRadialGradient(360, 480, 60, 360, 600, 760);
+        bg.addColorStop(0, isAfter ? "#2c241b" : "#2b2a29"); bg.addColorStop(1, isAfter ? "#06070a" : "#141414");
+        g.fillStyle = bg; g.fillRect(0, 0, 720, 1280);
+        if (isAfter) { g.save(); g.strokeStyle = "rgba(245,158,11,0.55)"; g.lineWidth = 8; g.shadowColor = "#f59e0b"; g.shadowBlur = 45; g.beginPath(); g.arc(360, 540, 265, 0, Math.PI * 2); g.stroke(); g.restore(); }
+        g.fillStyle = isAfter ? "#0e1118" : "#2d2d2f"; g.beginPath(); g.moveTo(100, 1280); g.quadraticCurveTo(140, 860, 360, 825); g.quadraticCurveTo(580, 860, 620, 1280); g.closePath(); g.fill();
+        g.fillStyle = isAfter ? "#b98562" : "#a87e64"; g.fillRect(298, 710, 124, 150);
+        g.fillStyle = isAfter ? "#c99068" : "#a68068"; g.beginPath(); g.ellipse(360, 545, 148, 196, 0, 0, Math.PI * 2); g.fill();
+        if (isAfter) {
+          g.fillStyle = "#0e0f13"; g.beginPath(); g.roundRect(218, 320, 284, 96, 36); g.fill();
+          g.strokeStyle = "#f59e0b"; g.lineWidth = 3; g.beginPath(); g.moveTo(240, 416); g.lineTo(480, 416); g.stroke();
+          g.fillStyle = "#111216"; g.beginPath(); g.moveTo(216, 560); g.quadraticCurveTo(222, 742, 360, 758); g.quadraticCurveTo(498, 742, 504, 560); g.lineTo(476, 560); g.quadraticCurveTo(465, 678, 360, 692); g.quadraticCurveTo(255, 678, 244, 560); g.closePath(); g.fill();
+        } else {
+          g.fillStyle = "#2b2826"; g.beginPath(); g.ellipse(360, 420, 186, 146, -0.05, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(360, 692, 162, 128, 0, 0, Math.PI); g.fill();
+        }
+        g.strokeStyle = isAfter ? "rgba(245,158,11,0.85)" : "rgba(180,175,165,0.4)"; g.lineWidth = 4;
+        g.beginPath(); g.roundRect(262, 524, 82, 52, 14); g.roundRect(376, 524, 82, 52, 14); g.moveTo(344, 548); g.lineTo(376, 548); g.stroke();
+        return c;
+      }
+
+      function drawTattooSample(isAfter) {
+        const c = makeOffscreen(), g = c.getContext("2d");
+        const bg = g.createRadialGradient(360, 620, 60, 360, 640, 740);
+        bg.addColorStop(0, isAfter ? "#d4a682" : "#b99c85"); bg.addColorStop(1, isAfter ? "#3b2416" : "#41342b");
+        g.fillStyle = bg; g.fillRect(0, 0, 720, 1280);
+        g.fillStyle = "rgba(10,8,6,0.52)"; g.fillRect(0, 0, 120, 1280); g.fillRect(600, 0, 120, 1280);
+        if (!isAfter) {
+          g.save(); g.filter = "blur(2.5px)"; g.globalAlpha = 0.48; g.strokeStyle = "#3c4b47"; g.lineWidth = 22; g.lineCap = "round";
+          g.beginPath(); g.moveTo(240, 780); g.quadraticCurveTo(220, 620, 360, 460); g.quadraticCurveTo(500, 620, 470, 770); g.stroke(); g.restore();
+        } else {
+          g.save(); g.translate(360, 620); g.strokeStyle = "#0b0c10"; g.lineWidth = 8;
+          g.beginPath(); g.moveTo(0, -245); g.lineTo(170, 0); g.lineTo(0, 245); g.lineTo(-170, 0); g.closePath(); g.stroke();
+          for (let i = 0; i < 12; i++) {
+            g.save(); g.rotate((i / 12) * Math.PI * 2);
+            const p = g.createLinearGradient(0, -128, 0, -22);
+            p.addColorStop(0, "#0b0c10"); p.addColorStop(0.6, "#1f2430"); p.addColorStop(1, i % 2 === 0 ? "#ef4444" : "#f8fafc");
+            g.fillStyle = p; g.strokeStyle = "#090a0f"; g.lineWidth = 4;
+            g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(38, -76, 0, -134); g.quadraticCurveTo(-38, -76, 0, -20); g.closePath(); g.fill(); g.stroke(); g.restore();
+          }
+          g.fillStyle = "#0b0c10"; g.beginPath(); g.arc(0, 0, 34, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#ef4444"; g.beginPath(); g.arc(0, 0, 15, 0, Math.PI * 2); g.fill(); g.restore();
+        }
+        return c;
+      }
+
+      function drawHomeSample(isAfter) {
+        const c = makeOffscreen(), g = c.getContext("2d");
+        g.fillStyle = isAfter ? "#1a1410" : "#252320"; g.fillRect(0, 0, 720, 1280);
+        g.fillStyle = isAfter ? "#6b4226" : "#786f64"; g.beginPath(); g.roundRect(110, 340, 500, 620, 22); g.fill();
+        g.strokeStyle = isAfter ? "#f59e0b" : "#544e47"; g.lineWidth = isAfter ? 6 : 4; g.stroke();
+        g.fillStyle = isAfter ? "#8c5733" : "#6c645b"; g.beginPath(); g.roundRect(160, 390, 400, 520, 14); g.fill();
+        if (isAfter) { g.save(); g.fillStyle = "#f59e0b"; g.shadowColor = "#f59e0b"; g.shadowBlur = 18; g.beginPath(); g.roundRect(512, 575, 22, 150, 11); g.fill(); g.restore(); }
+        else { g.fillStyle = "#4d4741"; g.beginPath(); g.arc(518, 650, 20, 0, Math.PI * 2); g.fill(); }
+        return c;
+      }
+
+      function drawBeautySample(isAfter) {
+        const c = makeOffscreen(), g = c.getContext("2d");
+        const bg = g.createRadialGradient(360, 540, 60, 360, 600, 760);
+        bg.addColorStop(0, isAfter ? "#2f1924" : "#262324"); bg.addColorStop(1, "#07060a");
+        g.fillStyle = bg; g.fillRect(0, 0, 720, 1280);
+        [{ x: 185, y: 500, h: 420, w: 92 }, { x: 292, y: 420, h: 500, w: 98 }, { x: 404, y: 445, h: 475, w: 96 }, { x: 512, y: 525, h: 395, w: 86 }].forEach(f => {
+          g.fillStyle = isAfter ? "#dba98b" : "#b5927e"; g.beginPath(); g.roundRect(f.x, f.y, f.w, f.h, f.w / 2); g.fill();
+          const nw = f.w * 0.68, nh = nw * 1.48, nx = f.x + (f.w - nw) / 2, ny = f.y + 14;
+          g.beginPath(); g.roundRect(nx, ny, nw, nh, nw / 2);
+          if (isAfter) {
+            const ng = g.createLinearGradient(nx, ny, nx, ny + nh); ng.addColorStop(0, "#fff"); ng.addColorStop(0.3, "#fda4af"); ng.addColorStop(1, "#fb7185");
+            g.fillStyle = ng; g.fill();
+          } else { g.fillStyle = "#aa8e80"; g.fill(); }
+        });
+        if (isAfter) {
+          [[230, 455], [340, 380], [450, 415], [560, 495]].forEach(([x, y]) => {
+            g.save(); g.translate(x, y); g.fillStyle = "#fff"; g.shadowColor = "#fb7185"; g.shadowBlur = 18;
+            g.beginPath(); g.moveTo(0, -15); g.lineTo(4, -4); g.lineTo(15, 0); g.lineTo(4, 4); g.lineTo(0, 15); g.lineTo(-4, 4); g.lineTo(-15, 0); g.lineTo(-4, -4); g.closePath(); g.fill(); g.restore();
+          });
+        }
+        return c;
+      }
+
+      const SAMPLES = [
+        { id: "auto",   name: "Auto Detail",    hook: "BEFORE → AFTER",       brand: "@APEX.DETAIL",   accent: "#06b6d4", accentName: "Cyan",    preset: "liquid",   sound: "whoosh", duration: 8,  gen: drawAutoSample },
+        { id: "barber", name: "Barber / Hair",  hook: "WAIT FOR THE REVEAL",  brand: "@CROWN.CUTS",    accent: "#f59e0b", accentName: "Gold",    preset: "slice",    sound: "swoosh", duration: 5,  gen: drawBarberSample },
+        { id: "tattoo", name: "Tattoo Studio",  hook: "INK COVER-UP REVEAL",  brand: "@IRON.AND.INK",  accent: "#ef4444", accentName: "Crimson", preset: "electric", sound: "zap",    duration: 8,  gen: drawTattooSample },
+        { id: "home",   name: "Home & DIY",     hook: "RESTORED NOT REPLACED",brand: "@OAK.AND.BRASS", accent: "#10b981", accentName: "Emerald", preset: "fade",     sound: "squeak", duration: 10, gen: drawHomeSample },
+        { id: "beauty", name: "Beauty / Nails", hook: "PREP MAKES THE SET",   brand: "@GLOSS.STUDIO",  accent: "#ef4444", accentName: "Crimson", preset: "zoom",     sound: "nailtaps", duration: 5, gen: drawBeautySample }
+      ];
+
+      const sampleCache = {};
+      function getSamplePair(id) {
+        if (!sampleCache[id]) {
+          const def = SAMPLES.find(s => s.id === id) || SAMPLES[0];
+          const b = def.gen(false), a = def.gen(true);
+          sampleCache[id] = { beforeCanvas: b, afterCanvas: a, beforeUrl: b.toDataURL("image/jpeg", 0.85), afterUrl: a.toDataURL("image/jpeg", 0.85) };
+        }
+        return sampleCache[id];
+      }
+
+      // ---------- Dropdowns (Categorized Transitions & Sounds) ----------
+      function renderTransitions() {
+        transitionSelect.innerHTML = "";
+        const cats = [...new Set(TRANSITIONS.map(t => t.cat))];
+        cats.forEach(cat => {
+          const grp = document.createElement("optgroup");
+          grp.label = cat;
+          TRANSITIONS.filter(t => t.cat === cat).forEach(t => {
+            const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+            const opt = document.createElement("option");
+            opt.value = t.id;
+            opt.textContent = t.pro ? (unlocked ? `${t.name} ✓` : `${t.name} 🔒`) : t.name;
+            if (state.preset === t.id) opt.selected = true;
+            grp.appendChild(opt);
+          });
+          transitionSelect.appendChild(grp);
+        });
+        transitionSelect.value = state.preset;
+      }
+
+      function renderSounds() {
+        soundSelect.innerHTML = "";
+        const cats = [...new Set(SOUNDS.map(s => s.cat))];
+        cats.forEach(cat => {
+          const grp = document.createElement("optgroup");
+          grp.label = cat;
+          SOUNDS.filter(s => s.cat === cat).forEach(s => {
+            const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+            const opt = document.createElement("option");
+            opt.value = s.id;
+            opt.textContent = s.pro ? (unlocked ? `${s.name} ✓` : `${s.name} 🔒`) : s.name;
+            if (state.soundId === s.id) opt.selected = true;
+            grp.appendChild(opt);
+          });
+          soundSelect.appendChild(grp);
+        });
+        soundSelect.value = state.soundId;
+      }
+
+      function selectTransitionById(id) {
+        const t = TRANSITIONS.find(x => x.id === id);
+        if (!t) return;
+        const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+        if (t.pro && !unlocked) {
+          transitionSelect.value = state.preset;
+          openProModal("transition", t);
+          return;
+        }
+        state.preset = t.id; state.presetIsPreview = false;
+        renderTransitions(); updateReusablePrompt(); restartPlayback(true);
+      }
+
+      function selectSoundById(id) {
+        const s = SOUNDS.find(x => x.id === id);
+        if (!s) return;
+        const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+        if (s.pro && !unlocked) {
+          soundSelect.value = state.soundId;
+          openProModal("sound", s);
+          return;
+        }
+        state.soundId = s.id;
+        renderSounds();
+        setSfxTime(state.sfxTime, true);
+        if (!state.soundMuted && s.id !== "silent") playSound(s.id);
+        updateExportMeta();
+      }
+
+      // ---------- Pricing & Mock PRO Modal ----------
+      const proModal = document.getElementById("proModal");
+      const proModalBadge = document.getElementById("proModalBadge");
+      const proModalTitle = document.getElementById("proModalTitle");
+      const proModalDesc = document.getElementById("proModalDesc");
+      const proTryBtn = document.getElementById("proTryBtn");
+      const proUnlockBtn = document.getElementById("proUnlockBtn");
+      let pendingPro = null;
+
+      function openProModal(kind, item) {
+        pendingPro = { kind, item };
+        proModalBadge.textContent = "PRO Pack · $4.99 single or $9.99/mo";
+        proModalTitle.textContent = `Unlock ${item.name}`;
+        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade only for extra PRO packs. <strong>Mock checkout only</strong> — try <em>${item.name}</em> live right now.`;
+        proTryBtn.style.display = "inline-flex";
+        proUnlockBtn.style.display = "inline-flex";
+        proModal.classList.add("open");
+      }
+
+      function openPricingModal() {
+        pendingPro = null;
+        proModalBadge.textContent = "ReelyQuick · AI Before & After Reel Maker";
+        proModalTitle.textContent = "No credits. No login wall.";
+        proModalDesc.innerHTML = "Preview and export unlimited reels free forever. Upgrade only for optional PRO transitions &amp; sounds. <strong>Mock pricing preview</strong> — no real billing.";
+        proTryBtn.style.display = "none";
+        proUnlockBtn.style.display = "none";
+        proModal.classList.add("open");
+      }
+      function closeProModal() { proModal.classList.remove("open"); pendingPro = null; }
+      document.getElementById("proCloseBtn").addEventListener("click", closeProModal);
+      proModal.addEventListener("click", (e) => { if (e.target === proModal) closeProModal(); });
+
+      proTryBtn.addEventListener("click", () => {
+        if (!pendingPro) return;
+        const { kind, item } = pendingPro;
+        closeProModal();
+        if (kind === "transition") {
+          state.preset = item.id; state.presetIsPreview = true;
+          renderTransitions(); updateReusablePrompt(); restartPlayback(true);
+          showToast(`Previewing PRO: ${item.name}`);
+        } else {
+          state.soundId = item.id; renderSounds(); playSound(item.id, true);
+          setSfxTime(state.sfxTime, true); updateReusablePrompt();
+          showToast(`Previewing PRO sound: ${item.name}`);
+        }
+      });
+
+      proUnlockBtn.addEventListener("click", () => {
+        if (!pendingPro) return;
+        const { kind, item } = pendingPro;
+        state.unlockedPro.add((kind === "transition" ? "t:" : "s:") + item.id);
+        closeProModal();
+        if (kind === "transition") {
+          state.preset = item.id; state.presetIsPreview = false;
+          renderTransitions(); restartPlayback(true);
+        } else {
+          state.soundId = item.id; renderSounds(); playSound(item.id, true);
+        }
+        updateReusablePrompt();
+        showToast(`${item.name} unlocked for this demo!`);
+      });
+
+      // ---------- Walkthrough Tour ----------
+      const tourModal = document.getElementById("tourModal");
+      let tourIndex = 0;
+      function renderTourStep() {
+        const s = TOUR_STEPS[tourIndex];
+        document.getElementById("tourIcon").innerHTML = s.icon;
+        document.getElementById("tourStepLabel").textContent = s.step;
+        document.getElementById("tourTitle").textContent = s.title;
+        document.getElementById("tourDesc").textContent = s.desc;
+        [...document.getElementById("tourDots").children].forEach((d, i) => d.classList.toggle("active", i === tourIndex));
+        document.getElementById("tourBackBtn").style.display = tourIndex > 0 ? "inline-flex" : "none";
+        document.getElementById("tourNextBtn").textContent = tourIndex === 2 ? "Start Creating" : "Next →";
+      }
+      function openTour() { tourIndex = 0; renderTourStep(); tourModal.classList.add("open"); }
+      function closeTour() { tourModal.classList.remove("open"); try { localStorage.setItem("fprs_tour_v2", "1"); } catch (e) {} }
+      document.getElementById("tourSkipBtn").addEventListener("click", closeTour);
+      document.getElementById("tourBackBtn").addEventListener("click", () => { if (tourIndex > 0) { tourIndex--; renderTourStep(); } });
+      document.getElementById("tourNextBtn").addEventListener("click", () => { if (tourIndex < 2) { tourIndex++; renderTourStep(); } else closeTour(); });
+
+      // ---------- Canvas Rendering ----------
+      function setRatio(ratioKey) {
+        const r = RATIOS[ratioKey]; if (!r) return;
+        state.ratio = ratioKey; canvas.width = r.w; canvas.height = r.h;
+        phoneFrame.style.aspectRatio = ratioKey.replace(":", " / ");
+        phoneFrame.className = "phone-frame" + (r.cls ? " " + r.cls : "");
+        document.querySelectorAll(".ratio-btn").forEach(b => b.classList.toggle("active", b.dataset.ratio === ratioKey));
+        updateExportMeta(); updateReusablePrompt(); renderFrame(state.currentTime);
+      }
+
+      function drawImageFitted(img, w, h, zoom = 1, sx = 0, sy = 0) {
+        if (!img) return;
+        const iw = img.naturalWidth || img.width || w, ih = img.naturalHeight || img.height || h;
+        ctx.save(); ctx.translate(w / 2 + sx, h / 2 + sy); ctx.scale(zoom, zoom);
+        const cr = w / h, ir = iw / ih; let dw, dh;
+        if (state.fitMode === "contain") {
+          ctx.save(); ctx.globalAlpha = 0.3;
+          if (ir > cr) { dh = h; dw = dh * ir; } else { dw = w; dh = dw / ir; }
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+          if (ir > cr) { dw = w; dh = dw / ir; } else { dh = h; dw = dh * ir; }
+        } else {
+          if (ir > cr) { dh = h; dw = dh * ir; } else { dw = w; dh = dw / ir; }
+        }
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+      }
+
+      function renderFrame(t) {
+        const { w, h } = getCanvasDims(), dur = state.duration;
+        const { start, end, span } = getRevealWindow(dur);
+        const p = Math.max(0, Math.min(1, (t - start) / span));
+        const eased = easeInOutCubic(p);
+
+        ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, w, h);
+        const bZoom = 1.0 + Math.min(1, t / Math.max(0.1, end)) * 0.045;
+        const aZoom = 1.05 - Math.max(0, (t - start) / Math.max(0.1, dur - start)) * 0.045;
+        let sx = 0, sy = 0;
+        if (p > 0 && p < 1 && ["electric", "zoom", "shatter"].includes(state.preset)) {
+          const amp = (state.preset === "zoom" ? 13 : 6) * Math.sin(p * Math.PI);
+          sx = Math.sin(t * 95) * amp; sy = Math.cos(t * 112) * amp;
+        }
+        drawImageFitted(state.beforeImg, w, h, bZoom, sx * 0.3, sy * 0.3);
+
+        if (p > 0) {
+          if (state.preset === "liquid") {
+            const wy = -90 + eased * (h + 180);
+            ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, wy);
+            for (let i = 28; i >= 0; i--) { const x = (i / 28) * w; const amp = Math.min(w, h) * 0.055 * Math.sin(p * Math.PI); ctx.lineTo(x, wy + Math.sin(i * 0.55 + t * 8) * amp + Math.cos(i * 0.9 - t * 6) * amp * 0.4); }
+            ctx.closePath(); ctx.clip(); drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+            if (p < 0.99) {
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i <= 28; i++) { const x = (i / 28) * w; const amp = Math.min(w, h) * 0.055 * Math.sin(p * Math.PI); const yy = wy + Math.sin(i * 0.55 + t * 8) * amp + Math.cos(i * 0.9 - t * 6) * amp * 0.4; i === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
+              ctx.strokeStyle = state.accent; ctx.lineWidth = 14; ctx.shadowColor = state.accent; ctx.shadowBlur = 32; ctx.stroke();
+              ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+            }
+          } else if (state.preset === "slice") {
+            const skew = h * 0.2, ex = -skew + eased * (w + skew * 2.2);
+            ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ex + skew, 0); ctx.lineTo(ex - skew, h); ctx.lineTo(0, h); ctx.closePath(); ctx.clip();
+            drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+            if (p < 0.99) { ctx.save(); ctx.strokeStyle = state.accent; ctx.lineWidth = 12; ctx.shadowColor = state.accent; ctx.shadowBlur = 24; ctx.beginPath(); ctx.moveTo(ex + skew, -10); ctx.lineTo(ex - skew, h + 10); ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }
+          } else if (state.preset === "fade") {
+            ctx.save(); ctx.globalAlpha = eased; drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+          } else if (state.preset === "electric") {
+            const ax = -80 + eased * (w + 160), pts = [];
+            for (let i = 0; i <= 24; i++) pts.push([ax + (hash(i * 3.1 + Math.floor(t * 28)) - 0.5) * 90 * Math.sin(p * Math.PI), (i / 24) * h]);
+            ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(0, h); ctx.closePath(); ctx.clip();
+            drawImageFitted(state.afterImg, w, h, aZoom, sx * 0.4, sy * 0.4); ctx.restore();
+            if (p < 0.99) { ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.strokeStyle = state.accent; ctx.lineWidth = 18; ctx.shadowColor = state.accent; ctx.shadowBlur = 36; ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+          } else if (state.preset === "ink") {
+            ctx.save(); ctx.beginPath(); const maxR = Math.hypot(w, h) * 0.72;
+            [[0.5, 0.5, 1], [0.22, 0.3, 0.72], [0.78, 0.28, 0.68], [0.28, 0.76, 0.74], [0.74, 0.72, 0.76]].forEach(([bx, by, sc]) => { const r = Math.max(0, (eased * 1.18 - (1 - sc) * 0.25) * maxR); ctx.moveTo(bx * w + r, by * h); ctx.arc(bx * w, by * h, r, 0, Math.PI * 2); });
+            ctx.clip(); drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+          } else if (state.preset === "shimmer") {
+            const ex = -w * 0.3 + eased * w * 1.6;
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.max(0, ex), h); ctx.clip(); drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+            if (p < 0.99) { const sg = ctx.createLinearGradient(ex - 110, 0, ex + 110, 0); sg.addColorStop(0, "transparent"); sg.addColorStop(0.5, hexToRgba(state.accent, 0.85)); sg.addColorStop(0.55, "#fff"); sg.addColorStop(1, "transparent"); ctx.fillStyle = sg; ctx.fillRect(ex - 110, 0, 220, h); }
+          } else if (state.preset === "zoom") {
+            if (p < 0.48) drawImageFitted(state.beforeImg, w, h, bZoom + easeInOutCubic(p / 0.48) * 0.42, sx, sy);
+            else { const p2 = (p - 0.48) / 0.52; drawImageFitted(state.afterImg, w, h, 1.38 - easeOutExpo(p2) * 0.33, sx * 0.5, sy * 0.5); ctx.save(); ctx.strokeStyle = state.accent; ctx.globalAlpha = (1 - p2) * 0.85; ctx.lineWidth = 14 * (1 - p2) + 2; ctx.beginPath(); ctx.arc(w / 2, h / 2, 40 + p2 * Math.max(w, h) * 0.7, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+            const fl = Math.exp(-Math.pow((p - 0.48) * 9, 2)); if (fl > 0.02) { ctx.fillStyle = `rgba(255,255,255,${fl * 0.85})`; ctx.fillRect(0, 0, w, h); }
+          } else if (state.preset === "glitch") {
+            for (let i = 0; i < 14; i++) {
+              const by = (i / 14) * h, bh = h / 14 + 1;
+              if (eased > hash(i * 7.3) * 0.72) {
+                const off = p < 0.96 ? (hash(i + Math.floor(t * 32)) - 0.5) * 44 * (1 - p) : 0;
+                ctx.save(); ctx.beginPath(); ctx.rect(0, by, w, bh); ctx.clip(); drawImageFitted(state.afterImg, w, h, aZoom, off, 0); ctx.restore();
+              }
+            }
+          } else if (state.preset === "shatter") {
+            const cols = 6, rows = 8, tw = w / cols, th = h / rows;
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              if (eased * 0.95 > Math.hypot((c + 0.5) / cols - 0.5, (r + 0.5) / rows - 0.5)) {
+                ctx.save(); ctx.beginPath(); ctx.rect(c * tw, r * th, tw + 1, th + 1); ctx.clip(); drawImageFitted(state.afterImg, w, h, aZoom); ctx.restore();
+              }
+            }
+          }
+        }
+
+        const vig = ctx.createLinearGradient(0, 0, 0, h);
+        vig.addColorStop(0, "rgba(0,0,0,0.44)"); vig.addColorStop(0.24, "transparent"); vig.addColorStop(0.76, "transparent"); vig.addColorStop(1, "rgba(0,0,0,0.56)");
+        ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+
+        const pad = Math.round(w * 0.05);
+        ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(pad, Math.round(h * 0.032), w - pad * 2, 5);
+        ctx.fillStyle = state.accent; ctx.fillRect(pad, Math.round(h * 0.032), (w - pad * 2) * (t / dur), 5);
+
+        if (state.showPhase) {
+          const isAfter = p >= 0.52, txt = isAfter ? "AFTER" : "BEFORE";
+          ctx.save(); ctx.font = `800 ${Math.round(Math.min(w, h) * 0.031)}px Inter, system-ui, sans-serif`;
+          const tw = ctx.measureText(txt).width, bh = Math.round(Math.min(w, h) * 0.06), bw = tw + 36, by = Math.round(h * 0.06);
+          ctx.beginPath(); ctx.roundRect(pad, by, bw, bh, bh / 2); ctx.fillStyle = isAfter ? state.accent : "rgba(12,14,20,0.82)"; ctx.fill();
+          ctx.fillStyle = isAfter ? "#07080c" : "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, pad + bw / 2, by + bh / 2 + 1); ctx.restore();
+        }
+        if (state.presetIsPreview) {
+          ctx.save(); ctx.font = "800 17px Inter, system-ui, sans-serif";
+          const txt = "PREVIEW · PRO", tw = ctx.measureText(txt).width, bx = w - tw - pad - 22, by = Math.round(h * 0.06);
+          ctx.beginPath(); ctx.roundRect(bx, by, tw + 22, 32, 16); ctx.fillStyle = "rgba(245,158,11,0.92)"; ctx.fill();
+          ctx.fillStyle = "#07080c"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, bx + (tw + 22) / 2, by + 17); ctx.restore();
+        }
+        if (state.showHook && state.hookText.trim()) {
+          const hook = state.hookText.trim().toUpperCase();
+          let fs = Math.round(Math.min(w, h) * 0.058);
+          ctx.save(); ctx.font = `900 ${fs}px Inter, system-ui, sans-serif`;
+          while (ctx.measureText(hook).width > w - pad * 2.4 && fs > 22) { fs -= 2; ctx.font = `900 ${fs}px Inter, system-ui, sans-serif`; }
+          const hy = Math.round(h * 0.16);
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 18; ctx.fillStyle = "#fff"; ctx.fillText(hook, w / 2, hy);
+          ctx.fillStyle = state.accent; ctx.fillRect(w / 2 - 46, hy + fs * 0.62, 92, 5); ctx.restore();
+        }
+        if (state.showBrand && state.brandText.trim()) {
+          const brand = state.brandText.trim(), fs = Math.round(Math.min(w, h) * 0.031);
+          ctx.save(); ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`;
+          const bw = Math.min(w - pad * 3, ctx.measureText(brand).width + 40), bh = Math.round(fs * 1.9), by = h - Math.round(h * 0.18);
+          ctx.beginPath(); ctx.roundRect(pad, by, bw, bh, bh / 2); ctx.fillStyle = "rgba(9,10,15,0.78)"; ctx.fill();
+          ctx.strokeStyle = state.accent; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = state.accent; ctx.beginPath(); ctx.arc(pad + 17, by + bh / 2, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(brand, pad + 30, by + bh / 2 + 1, bw - 42); ctx.restore();
+        }
+
+        scrubber.value = Math.round((t / dur) * 1000);
+        timeReadout.textContent = `${t.toFixed(1)}s / ${dur.toFixed(1)}s`;
+      }
+
+      // ---------- Playback Loop ----------
+      function updatePlayButtons() {
+        playIcon.style.display = state.playing ? "none" : "block";
+        pauseIcon.style.display = state.playing ? "block" : "none";
+        playPauseLabel.textContent = state.playing ? "Pause" : "Play";
+      }
+      function stopLoop() { if (state.rafId !== null) { cancelAnimationFrame(state.rafId); state.rafId = null; } }
+      function tick(ts) {
+        if (!state.playing) return;
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.1, (ts - state.lastTs) / 1000); state.lastTs = ts;
+        const prev = state.currentTime; state.currentTime += dt;
+        if (!state.sfxTriggeredInCycle && prev <= state.sfxTime && state.currentTime >= state.sfxTime) {
+          state.sfxTriggeredInCycle = true;
+          playSound();
+        }
+        if (state.currentTime >= state.duration) {
+          if (state.exporting) { state.currentTime = state.duration; renderFrame(state.currentTime); finishExportRecording(); return; }
+          state.currentTime = 0; state.sfxTriggeredInCycle = false;
+        }
+        if (state.exporting) {
+          const pct = Math.min(100, Math.round((state.currentTime / state.duration) * 100));
+          exportProgressFill.style.width = `${pct}%`; recPct.textContent = `${pct}%`;
+        }
+        renderFrame(state.currentTime);
+        state.rafId = requestAnimationFrame(tick);
+      }
+      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); state.rafId = requestAnimationFrame(tick); }
+      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); }
+      function togglePlayback() { if (state.exporting) return; state.playing ? pausePlayback() : startPlayback(); }
+      function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; renderFrame(0); play ? startPlayback() : pausePlayback(); }
+
+      // ---------- Sync Helpers ----------
+      function setStep(stepNum) {
+        state.step = Number(stepNum);
+        document.querySelectorAll(".step-tab").forEach(t => { const a = Number(t.dataset.step) === state.step; t.classList.toggle("active", a); t.setAttribute("aria-selected", a ? "true" : "false"); });
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${state.step}`));
+      }
+      function updateRevealMarker() {
+        const { start } = getRevealWindow(state.duration);
+        revealMarker.style.left = `${(start / state.duration) * 100}%`;
+        updateExportMeta();
+      }
+      function updateExportMeta() {
+        const { w, h } = getCanvasDims();
+        const sObj = SOUNDS.find(s => s.id === state.soundId);
+        exportMeta.textContent = `${w} × ${h} (${state.ratio}) · ${state.duration}s · ${state.soundMuted ? "Muted" : (sObj ? sObj.name : "SFX") + " @ " + state.sfxTime.toFixed(1) + "s"}`;
+      }
+      function setAccent(hex, name) {
+        state.accent = hex; state.accentName = name || state.accentName;
+        document.documentElement.style.setProperty("--accent", hex);
+        document.documentElement.style.setProperty("--accent-soft", hexToRgba(hex, 0.14));
+        document.documentElement.style.setProperty("--accent-glow", hexToRgba(hex, 0.32));
+        document.querySelectorAll(".swatch-btn").forEach(b => b.classList.toggle("active", b.dataset.accent.toLowerCase() === hex.toLowerCase()));
+        updateReusablePrompt(); renderFrame(state.currentTime);
+      }
+      function setPlatform(plat) {
+        state.platform = plat;
+        document.querySelectorAll(".platform-btn").forEach(b => b.classList.toggle("active", b.dataset.platform === plat));
+        safeZoneOverlay.className = `safe-zone platform-${plat}${state.safeZone ? " visible" : ""}`;
+        szTopLabel.textContent = (PLATFORMS[plat] || PLATFORMS.reels).label;
+        platformTipText.textContent = (PLATFORMS[plat] || PLATFORMS.reels).tip;
+        updateReusablePrompt();
+      }
+      function updateCaption() {
+        const list = CAPTION_TEMPLATES[state.niche] || CAPTION_TEMPLATES.auto;
+        captionOutput.value = list[state.captionIndex % list.length](state.brandText.trim() || "@yourstudio", state.hookText.trim() || "Before → After");
+        captionCharCount.textContent = `${captionOutput.value.length} chars`;
+      }
+      function updateReusablePrompt() {
+        const tObj = TRANSITIONS.find(t => t.id === state.preset), sObj = SOUNDS.find(s => s.id === state.soundId);
+        const auto = `${state.ratio} ${state.platform} before-and-after reel, ${state.accentName.toLowerCase()} ${tObj ? tObj.name : state.preset}, ${state.duration}s pacing, SFX: ${state.soundMuted ? "muted" : (sObj ? sObj.name : state.soundId) + " at " + state.sfxTime.toFixed(1) + "s"}, hook "${state.hookText.trim()}", brand "${state.brandText.trim()}".`;
+        reusablePromptOutput.value = state.customPrompt.trim() ? `${state.customPrompt.trim()}\n\n[Settings: ${auto}]` : auto;
+      }
+
+      function applyNicheStarter(id) {
+        const def = SAMPLES.find(x => x.id === id); if (!def) return;
+        document.querySelectorAll(".starter-pill").forEach(p => p.classList.toggle("active", p.dataset.starter === id));
+        if (!state.hasCustomPhoto) {
+          const pair = getSamplePair(id);
+          state.activeSample = id; state.beforeImg = pair.beforeCanvas; state.afterImg = pair.afterCanvas;
+          beforeThumb.src = pair.beforeUrl; afterThumb.src = pair.afterUrl;
+        }
+        state.hookText = def.hook; state.brandText = def.brand; hookInput.value = def.hook; brandInput.value = def.brand;
+        state.niche = id;
+        const oldDur = state.duration; state.duration = def.duration;
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+        state.preset = def.preset; state.presetIsPreview = false; state.soundId = def.sound;
+        setAccent(def.accent, def.accentName); updateRevealMarker(); renderTransitions(); renderSounds(); updateCaption(); updateReusablePrompt(); restartPlayback(true);
+        showToast(`Loaded ${def.name} starter!`);
+      }
+
+      function showPromptBanner(html, isMatch) {
+        promptResult.style.display = "block";
+        promptResult.style.borderColor = isMatch ? "rgba(16,185,129,0.5)" : "rgba(245,158,11,0.45)";
+        promptResult.style.background = isMatch ? "rgba(16,185,129,0.1)" : "rgba(245,158,11,0.09)";
+        promptResult.style.color = isMatch ? "#d1fae5" : "#fde68a";
+        promptResult.innerHTML = html;
+      }
+
+      function applyCustomPrompt(raw) {
+        const text = (raw || "").trim();
+        if (!text) {
+          showPromptBanner("Type a prompt first—e.g. <strong>gold lightning 10s</strong>, <strong>shatter glass cyan 5s</strong>, or <strong>nail taps pink</strong>.", false);
+          showToast("Enter a prompt first.");
+          return;
+        }
+        state.customPrompt = text;
+        const lower = text.toLowerCase();
+        const changes = [];
+
+        // 1. Transition preset (Free + PRO previewable)
+        const setFx = (id, label, isPro = false) => {
+          state.preset = id;
+          state.presetIsPreview = isPro && !state.unlockedPro.has("t:" + id);
+          changes.push(isPro && state.presetIsPreview ? `${label} (PRO preview)` : label);
+        };
+        if (/(shatter|glass|crack|break|burst|prism)/.test(lower)) setFx("shatter", "Shatter Glass Burst", true);
+        else if (/(glitch|cyber|rgb|static|tear|digital)/.test(lower)) setFx("glitch", "Cyber Glitch Tear", true);
+        else if (/(ink|splash|splatter|drip|bloom)/.test(lower)) setFx("ink", "Ink Splash Reveal", true);
+        else if (/(shimmer|sparkle|glitter|shine|gleam|luxe)/.test(lower)) setFx("shimmer", "Gold Shimmer Sweep", true);
+        else if (/(liquid|pour|paint|melt|wave|flow|water|gloss)/.test(lower)) setFx("liquid", "Liquid Pour Wipe", false);
+        else if (/(electric|lightning|thunder|arc|zap|bolt|spark|neon)/.test(lower)) setFx("electric", "Electric Arc Reveal", false);
+        else if (/(diagonal|slice|slash|blade|cut|razor|slide|wipe|whip|swipe|split)/.test(lower)) setFx("slice", "Diagonal Slice", false);
+        else if (/(fade|dissolve|soft|smooth|blur)/.test(lower)) setFx("fade", "Clean Fade", false);
+        else if (/(zoom|punch|impact|flash|slam|pop)/.test(lower)) setFx("zoom", "Zoom Punch", false);
+        renderTransitions();
+
+        // 2. Accent color
+        if (/(gold|amber|yellow|orange|bronze|warm)/.test(lower)) { setAccent("#f59e0b", "Gold"); changes.push("Gold"); }
+        else if (/(crimson|red|pink|rose|coral|purple|violet|fire|ruby)/.test(lower)) { setAccent("#ef4444", "Crimson"); changes.push("Crimson"); }
+        else if (/(cyan|blue|ice|aqua|teal|white|silver|sky)/.test(lower)) { setAccent("#06b6d4", "Cyan"); changes.push("Cyan"); }
+        else if (/(emerald|green|mint|lime|forest|jade)/.test(lower)) { setAccent("#10b981", "Emerald"); changes.push("Emerald"); }
+
+        // 3. Pacing / duration
+        const oldDur = state.duration;
+        if (/\b(5\s*s|5\s*sec|fast|quick|short|snappy|punchy)\b/.test(lower)) { state.duration = 5; changes.push("5s Fast"); }
+        else if (/\b(10\s*s|10\s*sec|slow|long|dramatic|cinematic)\b/.test(lower)) { state.duration = 10; changes.push("10s Slow"); }
+        else if (/\b(8\s*s|8\s*sec|standard|medium|normal|balanced)\b/.test(lower)) { state.duration = 8; changes.push("8s Std"); }
+        if (state.duration !== oldDur) {
+          document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+          setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+          updateRevealMarker();
+        }
+
+        // 4. Aspect ratio
+        if (/(9\s*:\s*16|vertical|reel|tiktok|short)/.test(lower)) { setRatio("9:16"); changes.push("9:16"); }
+        else if (/(4\s*:\s*5|portrait)/.test(lower)) { setRatio("4:5"); changes.push("4:5"); }
+        else if (/(1\s*:\s*1|square)/.test(lower)) { setRatio("1:1"); changes.push("1:1"); }
+        else if (/(16\s*:\s*9|landscape|wide|youtube)/.test(lower)) { setRatio("16:9"); changes.push("16:9"); }
+
+        // 5. Sound FX (including real embedded Wipe Squeak & ASMR Nail Taps)
+        const setSfx = (id, label) => {
+          state.soundId = id;
+          state.soundMuted = (id === "silent");
+          muteToggle.checked = state.soundMuted;
+          muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on";
+          changes.push(label);
+        };
+        if (/(silent|mute|no sound|no audio|quiet|without sound)/.test(lower)) setSfx("silent", "Muted");
+        else if (/(nail|taps|tap|asmr|acrylic)/.test(lower)) setSfx("nailtaps", "ASMR Nail Taps");
+        else if (/(squeak|squeegee|window|wipe sound|clean)/.test(lower)) setSfx("squeak", "Wipe Squeak");
+        else if (/(demonic|sub-bass|sub bass|boom|rumble)/.test(lower)) setSfx("boom", "Sub-Bass Boom");
+        else if (/(riser|cinema)/.test(lower)) setSfx("riser", "Cinema Riser");
+        else if (/(luxury|chord)/.test(lower)) setSfx("luxury", "Luxury Hit");
+        else if (/(bass|drop|thump)/.test(lower)) setSfx("bass", "Bass Drop");
+        else if (/(zap|electric|thunder|lightning)/.test(lower)) setSfx("zap", "Electric Zap");
+        else if (/(snap|camera|shutter|click)/.test(lower)) setSfx("snap", "Camera Snap");
+        else if (/(swoosh|swish)/.test(lower)) setSfx("swoosh", "Clean Swoosh");
+        else if (/(whoosh|pour)/.test(lower)) setSfx("whoosh", "Pour Whoosh");
+        renderSounds();
+        setSfxTime(state.sfxTime, true);
+
+        // 6. Niche starter cues (keeps uploaded custom photos!)
+        let matchedNiche = null;
+        if (/(tattoo|ink|cover-up|coverup)/.test(lower)) matchedNiche = "tattoo";
+        else if (/(barber|fade|hair|haircut|beard)/.test(lower)) matchedNiche = "barber";
+        else if (/(car|auto|detail|ceramic|paint correction)/.test(lower)) matchedNiche = "auto";
+        else if (/(home|diy|wood|cabinet|remodel|renovation)/.test(lower)) matchedNiche = "home";
+        else if (/(beauty|nail|salon|manicure|gloss)/.test(lower)) matchedNiche = "beauty";
+        if (matchedNiche) {
+          state.niche = matchedNiche;
+          document.querySelectorAll(".starter-pill").forEach(p => p.classList.toggle("active", p.dataset.starter === matchedNiche));
+          if (!state.hasCustomPhoto) {
+            const pair = getSamplePair(matchedNiche);
+            state.activeSample = matchedNiche;
+            state.beforeImg = pair.beforeCanvas;
+            state.afterImg = pair.afterCanvas;
+            beforeThumb.src = pair.beforeUrl;
+            afterThumb.src = pair.afterUrl;
+          }
+          changes.push(`${SAMPLES.find(x => x.id === matchedNiche).name} niche`);
+        }
+
+        // 7. Hook text (quoted string or show/hide)
+        if (/(no hook|hide hook|without hook)/.test(lower)) {
+          state.showHook = false; showHookToggle.checked = false; changes.push("Hook hidden");
+        } else {
+          const qm = text.match(/["“”]([^"“”]{2,40})["“”]/);
+          if (qm) {
+            state.hookText = qm[1].trim(); state.showHook = true;
+            hookInput.value = state.hookText; showHookToggle.checked = true;
+            changes.push(`Hook "${state.hookText}"`);
+          }
+        }
+
+        updateCaption();
+        updateReusablePrompt();
+        updateExportMeta();
+        restartPlayback(true);
+
+        if (changes.length > 0) {
+          showPromptBanner(`<strong>Applied:</strong> ${changes.join(" &middot; ")}`, true);
+          showToast(`Applied: ${changes.slice(0, 3).join(" · ")}`);
+        } else {
+          showPromptBanner(
+            `Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets. Try keywords like <em>liquid, shatter, lightning, zoom, gold, cyan, crimson, 5s, 10s, nail taps,</em> or <em>squeak</em>.`,
+            false
+          );
+          showToast("No preset matched — prompt saved for reuse.");
+        }
+      }
+
+      // ---------- File Upload ----------
+      function loadUserImage(file, target) {
+        if (!file || !file.type.startsWith("image/")) { showToast("Pick an image file."); return; }
+        const r = new FileReader();
+        r.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            if (target === "before") { state.beforeImg = img; beforeThumb.src = e.target.result; }
+            else { state.afterImg = img; afterThumb.src = e.target.result; }
+            state.hasCustomPhoto = true; renderFrame(state.currentTime); showToast(`${target === "before" ? "Before" : "After"} updated!`);
+          };
+          img.src = e.target.result;
+        };
+        r.readAsDataURL(file);
+      }
+      function wireDrop(el, input, target) {
+        input.addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) loadUserImage(f, target); input.value = ""; });
+        ["dragenter", "dragover"].forEach(ev => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.add("dragover"); }));
+        ["dragleave", "drop"].forEach(ev => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.remove("dragover"); }));
+        el.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadUserImage(f, target); });
+      }
+
+      // ---------- Export ----------
+      let lastExportFile = null;
+      function getSupportedMimeType() {
+        if (typeof MediaRecorder === "undefined") return null;
+        const priority = [
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        return priority.find(m => {
+          try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+        }) || "";
+      }
+      function checkExportCompatibility() {
+        if (typeof canvas.captureStream === "function" && typeof MediaRecorder !== "undefined") {
+          const best = getSupportedMimeType() || "";
+          const isMp4 = best.includes("mp4");
+          compatBadge.textContent = isMp4 ? "Free · MP4 Ready" : "Free · WebM Ready";
+          exportVideoBtn.textContent = isMp4 ? "Export Video (.mp4)" : "Export Video (.webm)";
+        } else {
+          compatBadge.textContent = "Use Save PNG here"; exportVideoBtn.disabled = true;
+        }
+      }
+      let recordedChunks = [];
+      function startExport() {
+        if (state.exporting) return; ensureAudio();
+        const vStream = canvas.captureStream(30), tracks = [...vStream.getVideoTracks()];
+        if (!state.soundMuted && state.soundId !== "silent" && audioDest && audioDest.stream.getAudioTracks().length > 0) tracks.push(...audioDest.stream.getAudioTracks());
+        const mime = getSupportedMimeType(); let rec;
+        try { rec = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 4500000 } : undefined); } catch { rec = new MediaRecorder(vStream); }
+        recordedChunks = []; state.cancelExportFlag = false; state.mediaRecorder = rec; state.exporting = true;
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
+        rec.onstop = () => {
+          state.exporting = false; recBadge.classList.remove("active"); exportProgressBar.classList.remove("active");
+          exportVideoBtn.disabled = false; cancelExportBtn.style.display = "none";
+          if (state.cancelExportFlag) { showToast("Export cancelled."); return; }
+          const chosenMime = rec.mimeType || mime || "video/webm";
+          const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
+          const blob = new Blob(recordedChunks, { type: chosenMime });
+          if (state.exportUrl) URL.revokeObjectURL(state.exportUrl); state.exportUrl = URL.createObjectURL(blob);
+          const fn = `reelyquick-reel-${state.ratio.replace(":", "x")}-${state.duration}s.${ext}`;
+          try { lastExportFile = new File([blob], fn, { type: chosenMime }); } catch (e) { lastExportFile = null; }
+          const shareBtn = document.getElementById("shareVideoBtn");
+          if (shareBtn) {
+            const canFileShare = !!(lastExportFile && navigator.canShare && navigator.canShare({ files: [lastExportFile] }));
+            shareBtn.style.display = canFileShare ? "inline-flex" : "none";
+          }
+          lastExportLink.href = state.exportUrl; lastExportLink.download = fn;
+          lastExportText.textContent = `Saved ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
+          lastExportWrap.style.display = "flex";
+          const a = document.createElement("a"); a.href = state.exportUrl; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          showToast("Video exported!");
+        };
+        exportVideoBtn.disabled = true; cancelExportBtn.style.display = "inline-flex";
+        exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
+        recBadge.classList.add("active"); recPct.textContent = "0%";
+        rec.start(); restartPlayback(true);
+      }
+      function finishExportRecording() { pausePlayback(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
+      function exportComparisonPng() {
+        const out = makeOffscreen(1080, 1080), oc = out.getContext("2d");
+        oc.fillStyle = "#08090d"; oc.fillRect(0, 0, 1080, 1080);
+        const half = (img, x) => { if (!img) return; oc.save(); oc.beginPath(); oc.rect(x, 0, 536, 1080); oc.clip(); const iw = img.naturalWidth || img.width || 720, ih = img.naturalHeight || img.height || 1280, sc = Math.max(536 / iw, 1080 / ih); oc.drawImage(img, x + (536 - iw * sc) / 2, (1080 - ih * sc) / 2, iw * sc, ih * sc); oc.restore(); };
+        half(state.beforeImg, 0); half(state.afterImg, 544); oc.fillStyle = state.accent; oc.fillRect(536, 0, 8, 1080);
+        const a = document.createElement("a"); a.href = out.toDataURL("image/png"); a.download = "reelyquick-compare.png"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast("Saved PNG!");
+      }
+
+      // ---------- Header ? Menu & Field Tooltips ----------
+      const helpMenuBtn = document.getElementById("helpMenuBtn"), helpMenu = document.getElementById("helpMenu");
+      const tipsToggleBtn = document.getElementById("tipsToggleBtn"), tipsStateLabel = document.getElementById("tipsStateLabel");
+      helpMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = helpMenu.classList.toggle("open");
+        helpMenuBtn.classList.toggle("active", open);
+        helpMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.getElementById("tourBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openTour(); });
+      document.getElementById("menuPricingBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openPricingModal(); });
+      document.getElementById("pricingBtn").addEventListener("click", openPricingModal);
+
+      let tipsEnabled = true, activeTipTrigger = null, tipPinned = false, tipHideTimer = null;
+      const tipPopover = document.getElementById("tipPopover"), tipTitle = document.getElementById("tipPopoverTitle"), tipBody = document.getElementById("tipPopoverBody");
+      function hideTip(force = false) {
+        if (!force && tipPinned) return;
+        tipPopover.classList.remove("visible"); tipPopover.setAttribute("aria-hidden", "true");
+        if (activeTipTrigger) { activeTipTrigger.classList.remove("active"); activeTipTrigger = null; }
+        tipPinned = false;
+      }
+      function showTip(trigger, pin = false) {
+        if (!tipsEnabled) return; clearTimeout(tipHideTimer);
+        if (activeTipTrigger && activeTipTrigger !== trigger) activeTipTrigger.classList.remove("active");
+        activeTipTrigger = trigger; tipPinned = pin; trigger.classList.add("active");
+        tipTitle.textContent = trigger.dataset.tipTitle || "Tip"; tipBody.textContent = trigger.dataset.tip || "";
+        tipPopover.classList.add("visible"); tipPopover.setAttribute("aria-hidden", "false");
+        const r = trigger.getBoundingClientRect(), pw = tipPopover.offsetWidth || 260, ph = tipPopover.offsetHeight || 80;
+        let left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
+        let top = r.top - ph - 8; if (top < 12) top = r.bottom + 8;
+        tipPopover.style.left = `${Math.round(left)}px`; tipPopover.style.top = `${Math.round(top)}px`;
+      }
+      tipsToggleBtn.addEventListener("click", () => {
+        tipsEnabled = !tipsEnabled;
+        document.body.classList.toggle("tips-hidden", !tipsEnabled);
+        tipsStateLabel.textContent = tipsEnabled ? "ON" : "OFF";
+        if (!tipsEnabled) hideTip(true);
+      });
+      document.getElementById("tipPopoverClose").addEventListener("click", (e) => { e.stopPropagation(); hideTip(true); });
+      document.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") { const b = e.target.closest(".tip-btn"); if (b && !tipPinned) showTip(b, false); } });
+      document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse") { const b = e.target.closest(".tip-btn"); if (b && !tipPinned) { clearTimeout(tipHideTimer); tipHideTimer = setTimeout(() => hideTip(false), 150); } } });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#helpMenu") && !e.target.closest("#helpMenuBtn")) { helpMenu.classList.remove("open"); helpMenuBtn.classList.remove("active"); }
+        const b = e.target.closest(".tip-btn");
+        if (b) { e.preventDefault(); e.stopPropagation(); (activeTipTrigger === b && tipPinned) ? hideTip(true) : showTip(b, true); return; }
+        if (!e.target.closest("#tipPopover")) hideTip(true);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { hideTip(true); closeProModal(); helpMenu.classList.remove("open"); }
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (e.code === "Space" && !["input", "textarea", "select"].includes(tag)) { e.preventDefault(); togglePlayback(); }
+      });
+
+      // ---------- Wire Controls ----------
+      document.querySelectorAll(".step-tab").forEach(t => t.addEventListener("click", () => setStep(t.dataset.step)));
+      document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => setStep(b.dataset.goto)));
+      document.querySelectorAll(".starter-pill").forEach(p => p.addEventListener("click", () => applyNicheStarter(p.dataset.starter)));
+      wireDrop(beforeDrop, beforeInput, "before");
+      wireDrop(afterDrop, afterInput, "after");
+      swapPhotosBtn.addEventListener("click", () => { [state.beforeImg, state.afterImg] = [state.afterImg, state.beforeImg]; [beforeThumb.src, afterThumb.src] = [afterThumb.src, beforeThumb.src]; renderFrame(state.currentTime); showToast("Swapped photos."); });
+      fitModeBtn.addEventListener("click", () => { state.fitMode = state.fitMode === "cover" ? "contain" : "cover"; fitModeBtn.textContent = `Crop: ${state.fitMode === "cover" ? "Cover" : "Fit"}`; renderFrame(state.currentTime); });
+
+      transitionSelect.addEventListener("change", (e) => selectTransitionById(e.target.value));
+      const cycleFx = (dir) => { const idx = TRANSITIONS.findIndex(t => t.id === state.preset); selectTransitionById(TRANSITIONS[(idx + dir + TRANSITIONS.length) % TRANSITIONS.length].id); };
+      document.getElementById("prevFxBtn").addEventListener("click", () => cycleFx(-1));
+      document.getElementById("nextFxBtn").addEventListener("click", () => cycleFx(1));
+
+      document.querySelectorAll(".ratio-btn").forEach(b => b.addEventListener("click", () => setRatio(b.dataset.ratio)));
+      document.querySelectorAll(".swatch-btn").forEach(b => b.addEventListener("click", () => setAccent(b.dataset.accent, b.dataset.name)));
+      document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.addEventListener("click", () => {
+        const oldDur = state.duration; state.duration = Number(b.dataset.duration);
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+        updateRevealMarker(); updateReusablePrompt(); restartPlayback(true);
+      }));
+
+      soundSelect.addEventListener("change", (e) => selectSoundById(e.target.value));
+      document.getElementById("auditionSoundBtn").addEventListener("click", () => { playSound(state.soundId, true); showToast("Playing sound."); });
+      document.getElementById("playSyncedBtn").addEventListener("click", () => { restartPlayback(true); showToast(`Playing with SFX at ${state.sfxTime.toFixed(1)}s`); });
+      muteToggle.addEventListener("change", (e) => { state.soundMuted = e.target.checked; muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on"; setSfxTime(state.sfxTime, true); updateExportMeta(); });
+      volumeSlider.addEventListener("input", (e) => { state.volume = Number(e.target.value) / 100; volumeReadout.textContent = `${e.target.value}%`; });
+
+      hookInput.addEventListener("input", (e) => { state.hookText = e.target.value; renderFrame(state.currentTime); updateCaption(); updateReusablePrompt(); });
+      brandInput.addEventListener("input", (e) => { state.brandText = e.target.value; renderFrame(state.currentTime); updateCaption(); updateReusablePrompt(); });
+      showHookToggle.addEventListener("change", (e) => { state.showHook = e.target.checked; renderFrame(state.currentTime); });
+      showBrandToggle.addEventListener("change", (e) => { state.showBrand = e.target.checked; renderFrame(state.currentTime); });
+      showPhaseToggle.addEventListener("change", (e) => { state.showPhase = e.target.checked; renderFrame(state.currentTime); });
+      document.getElementById("applyPromptBtn").addEventListener("click", () => applyCustomPrompt(customPromptInput.value));
+      document.getElementById("clearPromptBtn").addEventListener("click", () => {
+        customPromptInput.value = "";
+        state.customPrompt = "";
+        promptResult.style.display = "none";
+        updateReusablePrompt();
+      });
+      customPromptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          applyCustomPrompt(customPromptInput.value);
+        }
+      });
+      document.querySelectorAll(".prompt-chip").forEach(c => c.addEventListener("click", () => { customPromptInput.value = c.dataset.prompt; applyCustomPrompt(c.dataset.prompt); }));
+
+      document.querySelectorAll(".platform-btn").forEach(b => b.addEventListener("click", () => {
+        setPlatform(b.dataset.platform); state.safeZone = true; safeZoneCheckbox.checked = true; safeZoneOverlay.classList.add("visible");
+      }));
+      safeZoneCheckbox.addEventListener("change", (e) => { state.safeZone = e.target.checked; safeZoneOverlay.classList.toggle("visible", state.safeZone); });
+      document.getElementById("shuffleCaptionBtn").addEventListener("click", () => { state.captionIndex++; updateCaption(); });
+      captionOutput.addEventListener("input", () => { captionCharCount.textContent = `${captionOutput.value.length} chars`; });
+
+      const copyText = (text, btn, orig, msg) => {
+        const done = () => { btn.textContent = "Copied!"; showToast(msg); setTimeout(() => btn.textContent = orig, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => { document.execCommand("copy"); done(); });
+        else done();
+      };
+      document.getElementById("copyCaptionBtn").addEventListener("click", (e) => copyText(captionOutput.value, e.target, "Copy Caption", "Caption copied!"));
+      document.getElementById("copyPromptBtn").addEventListener("click", (e) => copyText(reusablePromptOutput.value, e.target, "Copy Prompt", "Prompt copied!"));
+
+      playPauseBtn.addEventListener("click", togglePlayback);
+      phoneFrame.addEventListener("click", togglePlayback);
+      restartBtn.addEventListener("click", () => restartPlayback(true));
+      document.getElementById("replayFromPostBtn").addEventListener("click", () => restartPlayback(true));
+      scrubber.addEventListener("input", (e) => {
+        if (state.exporting) return; pausePlayback();
+        const t = (Number(e.target.value) / 1000) * state.duration;
+        state.currentTime = t; state.sfxTriggeredInCycle = t > state.sfxTime; renderFrame(t);
+      });
+
+      exportVideoBtn.addEventListener("click", startExport);
+      cancelExportBtn.addEventListener("click", () => { state.cancelExportFlag = true; finishExportRecording(); });
+      exportPngBtn.addEventListener("click", exportComparisonPng);
+
+      // ---------- Web Share API (Mobile IG / TikTok Share) ----------
+      const shareVideoBtn = document.getElementById("shareVideoBtn");
+      if (shareVideoBtn) {
+        shareVideoBtn.addEventListener("click", async () => {
+          if (!lastExportFile || !navigator.share) return;
+          try {
+            await navigator.share({
+              files: [lastExportFile],
+              title: "ReelyQuick Reel",
+              text: captionOutput.value || "Created with ReelyQuick — Big reveals. Zero editing."
+            });
+          } catch (err) {
+            if (err && err.name !== "AbortError") showToast("Couldn't open share sheet — use Download Again.");
+          }
+        });
+      }
+
+      // ---------- Live Beta Feedback Modal (Formspree) ----------
+      const FORMSPREE_ENDPOINT = "https://formspree.io/f/mljnagvp";
+      const feedbackModal = document.getElementById("feedbackModal");
+      const feedbackForm = document.getElementById("feedbackForm");
+      const fbStatus = document.getElementById("fbStatus");
+      const fbSubmitBtn = document.getElementById("fbSubmitBtn");
+      const fbRatingLabel = document.getElementById("fbRatingLabel");
+      let fbRating = 5;
+
+      function setFbRating(val) {
+        fbRating = val;
+        document.querySelectorAll("#fbStarRow .star-btn").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.star) <= fbRating);
+        });
+        fbRatingLabel.textContent = `${fbRating} / 5`;
+      }
+      document.querySelectorAll("#fbStarRow .star-btn").forEach(btn => {
+        btn.addEventListener("click", () => setFbRating(Number(btn.dataset.star)));
+      });
+
+      function openFeedbackModal() {
+        helpMenu.classList.remove("open");
+        fbStatus.className = "fb-status";
+        fbStatus.textContent = "";
+        fbSubmitBtn.disabled = false;
+        fbSubmitBtn.textContent = "Send Feedback";
+        feedbackModal.classList.add("open");
+      }
+      function closeFeedbackModal() {
+        feedbackModal.classList.remove("open");
+      }
+
+      document.getElementById("feedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("menuFeedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("feedbackCloseBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("fbCancelBtn").addEventListener("click", closeFeedbackModal);
+      feedbackModal.addEventListener("click", (e) => { if (e.target === feedbackModal) closeFeedbackModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFeedbackModal(); });
+
+      feedbackForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const message = document.getElementById("fbMessage").value.trim();
+        if (!message) return;
+        fbSubmitBtn.disabled = true;
+        fbSubmitBtn.textContent = "Sending...";
+        fbStatus.className = "fb-status";
+
+        const payload = {
+          source: "reelyquickapp-beta-v1-feedback",
+          timestamp: new Date().toISOString(),
+          rating: `${fbRating}/5`,
+          topic: document.getElementById("fbCategory").value,
+          message,
+          contact: document.getElementById("fbContact").value.trim() || "Anonymous",
+          context: `${state.ratio} | ${state.preset} | ${state.soundId} @ ${state.sfxTime.toFixed(1)}s | ${state.duration}s`
+        };
+
+        try {
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            fbStatus.className = "fb-status show ok";
+            fbStatus.textContent = "Sent! Thanks for helping shape ReelyQuick Beta v1.";
+            document.getElementById("fbMessage").value = "";
+            showToast("Feedback sent!");
+            setTimeout(() => closeFeedbackModal(), 1500);
+          } else {
+            throw new Error("Server returned " + res.status);
+          }
+        } catch (err) {
+          fbStatus.className = "fb-status show err";
+          fbStatus.textContent = "Couldn't send right now (check connection or try again in a moment).";
+          fbSubmitBtn.disabled = false;
+          fbSubmitBtn.textContent = "Send Feedback";
+        }
+      });
+
+      // ---------- Init ----------
+      renderTransitions();
+      renderSounds();
+      setPlatform("reels");
+      checkExportCompatibility();
+      applyNicheStarter("auto");
+      pausePlayback();
+      setSfxTime(getRevealWindow(state.duration).start, true);
+      state.currentTime = getRevealWindow(state.duration).start + getRevealWindow(state.duration).span * 0.56;
+      renderFrame(state.currentTime);
+
+      let seenTour = false;
+      try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
+      if (!seenTour) openTour();
+    })();
+  </script>
+</body>
+</html>
