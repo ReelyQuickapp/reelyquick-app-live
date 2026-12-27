@@ -269,6 +269,9 @@
     .phone-frame.ratio-16x9 { width: 100%; height: auto; }
 
     #previewCanvas { width: 100%; height: 100%; display: block; }
+    #aiPreviewVideo {
+      position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+    }
 
     .rec-badge {
       position: absolute; top: 12px; left: 12px;
@@ -802,16 +805,65 @@
       box-shadow: 0 28px 70px rgba(0,0,0,0.72);
       display: flex; flex-direction: column; gap: 16px;
     }
-    .pricing-modal-card { max-width: 620px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pricing-modal-card { max-width: 760px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .price-card {
       padding: 14px 12px; border-radius: 14px;
       background: var(--surface-2); border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 6px;
     }
     .price-card.featured { border-color: var(--accent); background: var(--accent-soft); }
+    .price-card.popular { border-color: #f59e0b; background: var(--pro-soft); }
     .price-tier { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .price-card.featured .price-tier { color: var(--accent); }
+    .price-card.popular .price-tier { color: #fbbf24; }
+    .price-badge {
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .price-card .btn { width: 100%; margin-top: auto; }
+    .ai-magic-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-quota-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--pro-soft);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .ai-progress {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      background: var(--accent-soft);
+      color: #a5f3fc;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .ai-progress.show { display: block; }
+    .ai-clip-actions {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-clip-actions.show { display: flex; }
+    .ai-duration-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .price-val { font-size: 22px; font-weight: 800; color: #fff; }
     .price-sub { font-size: 11px; color: var(--text-muted); }
     .price-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11.5px; color: #d6dce8; }
@@ -1031,7 +1083,7 @@
           </button>
           <button type="button" class="help-menu-item" id="menuPricingBtn" role="menuitem">
             <span>Compare plans</span>
-            <span style="color:var(--text-muted); font-size:11px;">$0 / $9.99</span>
+            <span style="color:var(--text-muted); font-size:11px;">$0 / $10.99</span>
           </button>
           <button type="button" class="help-menu-item" id="menuFeedbackBtn" role="menuitem">
             <span>Beta feedback</span>
@@ -1048,6 +1100,7 @@
           <div class="phone-frame" id="phoneFrame" title="Tap to Play / Pause">
             <div class="rec-badge" id="recBadge"><span class="rec-dot"></span>REC <span id="recPct">0%</span></div>
             <canvas id="previewCanvas" width="720" height="1280"></canvas>
+            <video id="aiPreviewVideo" playsinline muted preload="auto" crossorigin="anonymous"></video>
             <div class="safe-zone platform-reels" id="safeZoneOverlay" aria-hidden="true">
               <div class="sz-top" id="szTopLabel">Reels Top UI</div>
               <div class="sz-center-guide"></div>
@@ -1195,33 +1248,46 @@
             </div>
           </div>
 
-          <!-- Single Quiet "More options" Collapsible Drawer (Custom Prompt + Hook/Brand) -->
+          <div class="soft-box ai-magic-box" id="aiMagicBox">
+            <div class="block-label">
+              <span class="label-with-tip">AI Magic Transition (Pro)<button type="button" class="tip-btn" data-tip-title="AI Magic Transition" data-tip="Pro members can generate a real Before-to-After AI video. Free users can still match a built-in preset instantly." aria-label="AI Magic Transition info">?</button></span>
+              <span class="ai-quota-badge" id="aiQuotaBadge">Pro AI</span>
+            </div>
+            <textarea class="textarea-input" id="customPromptInput" style="min-height:68px;" placeholder='e.g. cinematic morph from dusty before to glossy after, or gold lightning 10s'></textarea>
+            <div class="chip-row">
+              <button type="button" class="chip prompt-chip" data-prompt='gold lightning zap, slow 10s reveal with bass drop'>Gold lightning 10s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='crimson liquid pour, fast 5s, "WATCH THIS"'>Crimson pour 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='shatter glass cyan, 5s, zoom punch'>Shatter glass 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='beauty nails asmr taps, crimson, 5s'>Nail taps 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='emerald zoom punch, 5s, silent'>Emerald zoom silent</button>
+            </div>
+            <div class="block-label">
+              <span>AI clip length</span>
+            </div>
+            <div class="ai-duration-row" id="aiDurationGroup">
+              <button type="button" class="choice-pill ai-duration-btn" data-duration="3">3s</button>
+              <button type="button" class="choice-pill ai-duration-btn active" data-duration="5">5s</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="applyPromptBtn">Match Built-in Preset</button>
+              <button type="button" class="btn btn-primary btn-sm" id="generateAiBtn">✨ Generate AI Transition</button>
+              <button type="button" class="btn btn-sm" id="clearPromptBtn">Clear</button>
+            </div>
+            <div class="ai-progress" id="aiProgress" role="status">Generating AI transition… usually 30–60s</div>
+            <div class="ai-clip-actions" id="aiClipActions">
+              <button type="button" class="btn btn-sm" id="clearAiClipBtn">Clear AI Clip</button>
+              <a class="btn btn-sm" id="downloadAiMp4Btn" href="#" download="reelyquick-ai-transition.mp4">Download raw AI MP4</a>
+            </div>
+            <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
+          </div>
+
+          <!-- Single Quiet "More options" Collapsible Drawer (Hook/Brand) -->
           <details class="quiet-drawer">
             <summary>
-              <span>More options (Custom prompt, hook &amp; badge)</span>
+              <span>More options (Hook &amp; badge)</span>
               <span class="drawer-chev">&#9660;</span>
             </summary>
             <div class="drawer-inner">
-              <div class="field-block">
-                <div class="block-label">
-                  <span class="label-with-tip">Custom prompt<button type="button" class="tip-btn" data-tip-title="Custom Prompt" data-tip="Live AI video API coming in next beta update — currently maps keywords to instant built-in presets." aria-label="Custom prompt info">?</button></span>
-                </div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:-2px;">Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets.</div>
-                <textarea class="textarea-input" id="customPromptInput" style="min-height:68px;" placeholder='e.g. shatter glass cyan fast 5s, or pink nails asmr taps, "WAIT FOR IT"'></textarea>
-                <div class="chip-row">
-                  <button type="button" class="chip prompt-chip" data-prompt='gold lightning zap, slow 10s reveal with bass drop'>Gold lightning 10s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='crimson liquid pour, fast 5s, "WATCH THIS"'>Crimson pour 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='shatter glass cyan, 5s, zoom punch'>Shatter glass 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='beauty nails asmr taps, crimson, 5s'>Nail taps 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='emerald zoom punch, 5s, silent'>Emerald zoom silent</button>
-                </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="applyPromptBtn">Apply Prompt</button>
-                  <button type="button" class="btn btn-sm" id="clearPromptBtn">Clear</button>
-                </div>
-                <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
-              </div>
-
               <div class="grid-2">
                 <div class="field-block">
                   <div class="block-label">
@@ -1254,7 +1320,7 @@
         <section class="panel" id="panel-2" role="tabpanel">
           <div class="soft-box">
             <div class="block-label">
-              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO sound packs ($9.99/mo) can be tested live with Try Preview." aria-label="Sound info">?</button></span>
+              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO sound packs can be tested live with Try Preview." aria-label="Sound info">?</button></span>
             </div>
             <div class="picker-row">
               <select class="select-input" id="soundSelect" aria-label="Select sound effect"></select>
@@ -1410,9 +1476,9 @@
       </div>
       <div>
         <h2 style="font-size:20px; font-weight:800;" id="proModalTitle">No credits. No login wall.</h2>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade to Pro All-Access for every PRO transition, sound pack, and clean export.</p>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade to Pro for AI transitions, every PRO pack, and clean exports.</p>
       </div>
-      <div class="pro-active-note" id="proActiveNote">Pro All-Access is active</div>
+      <div class="pro-active-note" id="proActiveNote">Pro is active</div>
       <div class="pricing-grid">
         <div class="price-card">
           <div class="price-tier">Free</div>
@@ -1425,15 +1491,29 @@
           </ul>
         </div>
         <div class="price-card featured">
-          <div class="price-tier">Pro All-Access</div>
-          <div class="price-val">$9.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
-          <div class="price-sub">Cancel anytime</div>
+          <div class="price-tier">Pro Starter</div>
+          <div class="price-val">$10.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-sub">10 AI transitions/mo</div>
           <ul class="price-list">
+            <li>10 AI transitions/month</li>
             <li>All PRO transitions &amp; FX</li>
             <li>All PRO sound packs</li>
-            <li>Clean exports (no watermark/tag)</li>
-            <li>Priority niche templates</li>
+            <li>Clean exports</li>
           </ul>
+          <button type="button" class="btn btn-primary btn-sm pro-plan-btn" data-plan="starter">Upgrade Starter</button>
+        </div>
+        <div class="price-card popular">
+          <span class="price-badge">Most Popular</span>
+          <div class="price-tier">Pro Plus</div>
+          <div class="price-val">$19.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-sub">20 AI transitions/mo</div>
+          <ul class="price-list">
+            <li>20 AI transitions/month</li>
+            <li>All PRO transitions &amp; FX</li>
+            <li>All PRO sound packs</li>
+            <li>Clean exports</li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-sm pro-plan-btn" data-plan="plus">Upgrade Plus</button>
         </div>
       </div>
       <div class="pro-restore" id="proRestoreWrap">
@@ -1445,7 +1525,7 @@
       </div>
       <div class="pro-modal-actions">
         <button type="button" class="btn" id="proTryBtn">Try Preview</button>
-        <button type="button" class="btn btn-primary" id="proUpgradeBtn">Upgrade to Pro — $9.99/mo</button>
+        <button type="button" class="btn btn-primary" id="proUpgradeBtn">Upgrade to Pro Starter — $10.99/mo</button>
         <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
         <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
@@ -1528,10 +1608,10 @@
         { id: "fade",     cat: "Clean & Fast (Free)",    name: "Clean Fade",          pro: false },
         { id: "electric", cat: "High Energy (Free)",     name: "Electric Arc Reveal", pro: false },
         { id: "zoom",     cat: "High Energy (Free)",     name: "Zoom Punch",          pro: false },
-        { id: "ink",      cat: "PRO Pack ($9.99/mo)", name: "Ink Splash Reveal",   pro: true },
-        { id: "shimmer",  cat: "PRO Pack ($9.99/mo)", name: "Gold Shimmer Sweep",  pro: true },
-        { id: "glitch",   cat: "PRO Pack ($9.99/mo)", name: "Cyber Glitch Tear",   pro: true },
-        { id: "shatter",  cat: "PRO Pack ($9.99/mo)", name: "Shatter Glass Burst", pro: true }
+        { id: "ink",      cat: "PRO Pack", name: "Ink Splash Reveal",   pro: true },
+        { id: "shimmer",  cat: "PRO Pack", name: "Gold Shimmer Sweep",  pro: true },
+        { id: "glitch",   cat: "PRO Pack", name: "Cyber Glitch Tear",   pro: true },
+        { id: "shatter",  cat: "PRO Pack", name: "Shatter Glass Burst", pro: true }
       ];
 
       const SOUNDS = [
@@ -1543,10 +1623,10 @@
         { id: "squeak", cat: "Free Sounds",                   name: "Wipe Squeak",           pro: false },
         { id: "nailtaps", cat: "Free Sounds",                 name: "ASMR Nail Taps",        pro: false },
         { id: "silent", cat: "Free Sounds",                   name: "Silent (No SFX)",       pro: false },
-        { id: "boom",   cat: "PRO Packs ($9.99/mo)",   name: "Demonic Sub-Bass Boom", pro: true },
-        { id: "riser",  cat: "PRO Packs ($9.99/mo)",   name: "Cinema Riser & Slam",   pro: true },
-        { id: "glitch", cat: "PRO Packs ($9.99/mo)",   name: "Neon Glitch Pack",      pro: true },
-        { id: "luxury", cat: "PRO Packs ($9.99/mo)",   name: "Luxury Studio Hit",     pro: true }
+        { id: "boom",   cat: "PRO Packs",   name: "Demonic Sub-Bass Boom", pro: true },
+        { id: "riser",  cat: "PRO Packs",   name: "Cinema Riser & Slam",   pro: true },
+        { id: "glitch", cat: "PRO Packs",   name: "Neon Glitch Pack",      pro: true },
+        { id: "luxury", cat: "PRO Packs",   name: "Luxury Studio Hit",     pro: true }
       ];
 
       const PLATFORMS = {
@@ -1633,6 +1713,14 @@
         isPro: false,
         proEmail: null,
         proCustomerId: null,
+        proPlan: null,
+        aiLimit: 0,
+        aiUsed: 0,
+        aiRemaining: 0,
+        aiDuration: "5",
+        aiClipActive: false,
+        aiVideoUrl: null,
+        aiPrevDuration: 8,
         playing: false,
         currentTime: 0,
         lastTs: 0,
@@ -1647,6 +1735,12 @@
       // ---------- DOM Refs ----------
       const canvas = document.getElementById("previewCanvas");
       const ctx = canvas.getContext("2d");
+      const aiPreviewVideo = document.getElementById("aiPreviewVideo");
+      const aiQuotaBadge = document.getElementById("aiQuotaBadge");
+      const aiProgress = document.getElementById("aiProgress");
+      const aiClipActions = document.getElementById("aiClipActions");
+      const generateAiBtn = document.getElementById("generateAiBtn");
+      const downloadAiMp4Btn = document.getElementById("downloadAiMp4Btn");
       const phoneFrame = document.getElementById("phoneFrame");
       const scrubber = document.getElementById("scrubber");
       const timeReadout = document.getElementById("timeReadout");
@@ -2342,20 +2436,35 @@
         const next = params.toString();
         window.history.replaceState({}, "", window.location.pathname + (next ? "?" + next : "") + window.location.hash);
       }
+      function updateAiQuotaBadge() {
+        if (!aiQuotaBadge) return;
+        if (!state.isPro) {
+          aiQuotaBadge.textContent = "Pro AI";
+          return;
+        }
+        const limit = state.aiLimit || (state.proPlan === "plus" ? 20 : 10);
+        const remaining = Number.isFinite(state.aiRemaining) ? state.aiRemaining : Math.max(0, limit - (state.aiUsed || 0));
+        aiQuotaBadge.textContent = `${remaining} of ${limit} AI left this month`;
+      }
       function updateProChrome() {
         if (state.isPro) {
           pricingBtn.textContent = "PRO";
           pricingBtn.classList.add("is-pro");
-          pricingBtn.title = "Pro All-Access is active";
+          pricingBtn.title = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
         } else {
           pricingBtn.innerHTML = "Free &middot; $0";
           pricingBtn.classList.remove("is-pro");
-          pricingBtn.title = "Free forever · View Pro All-Access";
+          pricingBtn.title = "Free forever · View Pro plans";
         }
+        updateAiQuotaBadge();
       }
       function refreshProModal() {
+        document.querySelectorAll(".pro-plan-btn").forEach((btn) => {
+          btn.style.display = state.isPro ? "none" : "inline-flex";
+        });
         if (state.isPro) {
           proActiveNote.style.display = "block";
+          proActiveNote.textContent = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
           proRestoreWrap.style.display = "none";
           proUpgradeBtn.style.display = "none";
           proManageBtn.style.display = "inline-flex";
@@ -2375,16 +2484,28 @@
         if (active) {
           state.proEmail = details.email || state.proEmail || null;
           state.proCustomerId = details.customerId || state.proCustomerId || null;
+          state.proPlan = details.plan || state.proPlan || "starter";
+          state.aiLimit = details.aiLimit || (state.proPlan === "plus" ? 20 : 10);
+          state.aiUsed = Number.isFinite(details.aiUsed) ? details.aiUsed : (state.aiUsed || 0);
+          state.aiRemaining = Number.isFinite(details.aiRemaining) ? details.aiRemaining : Math.max(0, state.aiLimit - state.aiUsed);
           writeProStorage({
             active: true,
             email: state.proEmail,
             customerId: state.proCustomerId,
+            plan: state.proPlan,
+            aiLimit: state.aiLimit,
+            aiUsed: state.aiUsed,
+            aiRemaining: state.aiRemaining,
             verifiedAt: details.verifiedAt || Date.now()
           });
           if (state.presetIsPreview) state.presetIsPreview = false;
         } else {
           state.proEmail = null;
           state.proCustomerId = null;
+          state.proPlan = null;
+          state.aiLimit = 0;
+          state.aiUsed = 0;
+          state.aiRemaining = 0;
           clearProStorage();
           const currentFx = TRANSITIONS.find((t) => t.id === state.preset);
           if (currentFx && currentFx.pro) state.presetIsPreview = true;
@@ -2407,9 +2528,9 @@
 
       function openProModal(kind, item) {
         pendingPro = { kind, item };
-        proModalBadge.textContent = "PRO Pack · $9.99/mo";
+        proModalBadge.textContent = "PRO Pack · Starter $10.99 or Plus $19.99";
         proModalTitle.textContent = `Unlock ${item.name}`;
-        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade to Pro All-Access to keep <em>${item.name}</em> and every other PRO pack.`;
+        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade to Pro to keep <em>${item.name}</em>, every other PRO pack, and AI transitions.`;
         refreshProModal();
         proModal.classList.add("open");
       }
@@ -2417,10 +2538,10 @@
       function openPricingModal() {
         pendingPro = null;
         proModalBadge.textContent = "ReelyQuick · AI Before & After Reel Maker";
-        proModalTitle.textContent = state.isPro ? "Pro All-Access is active" : "No credits. No login wall.";
+        proModalTitle.textContent = state.isPro ? (state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active") : "No credits. No login wall.";
         proModalDesc.innerHTML = state.isPro
-          ? "Every PRO transition, sound pack, and clean export is unlocked on this device."
-          : "Preview and export unlimited reels free forever. Upgrade to Pro All-Access for every PRO transition, sound pack, and clean export.";
+          ? "Every PRO transition, sound pack, clean export, and your monthly AI transitions are unlocked on this device."
+          : "Preview and export unlimited reels free forever. Upgrade to Pro Starter or Pro Plus for AI transitions, every PRO pack, and clean exports.";
         refreshProModal();
         proModal.classList.add("open");
       }
@@ -2453,26 +2574,36 @@
         if (proRestoreForm.classList.contains("open")) proRestoreEmail.focus();
       });
 
-      proUpgradeBtn.addEventListener("click", async () => {
-        const original = "Upgrade to Pro — $9.99/mo";
-        proUpgradeBtn.disabled = true;
-        proUpgradeBtn.textContent = "Opening Checkout…";
+      async function startCheckout(plan, button) {
+        const original = button ? button.textContent : "";
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Opening Checkout…";
+        }
         try {
-          const payload = {};
-          if (state.proEmail) payload.customer_email = state.proEmail;
+          const payload = { plan: plan === "plus" ? "plus" : "starter" };
+          if (state.proEmail) payload.email = state.proEmail;
           const { res, data } = await postJson("/.netlify/functions/create-checkout", payload);
           if (!res.ok || !data.url) {
             showToast(data.error || "Checkout is unavailable right now. Try again in a moment.");
-            proUpgradeBtn.disabled = false;
-            proUpgradeBtn.textContent = original;
+            if (button) {
+              button.disabled = false;
+              button.textContent = original;
+            }
             return;
           }
           window.location.href = data.url;
         } catch (e) {
           showToast("Couldn't reach checkout. Check your connection and try again.");
-          proUpgradeBtn.disabled = false;
-          proUpgradeBtn.textContent = original;
+          if (button) {
+            button.disabled = false;
+            button.textContent = original;
+          }
         }
+      }
+      proUpgradeBtn.addEventListener("click", () => startCheckout("starter", proUpgradeBtn));
+      document.querySelectorAll(".pro-plan-btn").forEach((btn) => {
+        btn.addEventListener("click", () => startCheckout(btn.dataset.plan, btn));
       });
 
       proRestoreForm.addEventListener("submit", async (e) => {
@@ -2487,8 +2618,8 @@
         try {
           const { res, data } = await postJson("/.netlify/functions/verify-pro", { email });
           if (res.ok && data.active) {
-            applyProState(true, { email: data.email || email, customerId: data.customerId, verifiedAt: Date.now() });
-            showToast("Pro All-Access unlocked!");
+            applyProState(true, { email: data.email || email, customerId: data.customerId, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+            showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
             closeProModal();
           } else if (res.status === 503) {
             showToast(data.error || "Stripe is not configured yet.");
@@ -2540,6 +2671,10 @@
           applyProState(true, {
             email: stored.email || null,
             customerId: stored.customerId || null,
+            plan: stored.plan || "starter",
+            aiLimit: stored.aiLimit,
+            aiUsed: stored.aiUsed,
+            aiRemaining: stored.aiRemaining,
             verifiedAt: stored.verifiedAt || 0
           });
         } else {
@@ -2550,8 +2685,8 @@
           try {
             const { res, data } = await postJson("/.netlify/functions/verify-pro", { sessionId });
             if (res.ok && data.active) {
-              applyProState(true, { email: data.email, customerId: data.customerId, verifiedAt: Date.now() });
-              showToast("Pro All-Access unlocked!");
+              applyProState(true, { email: data.email, customerId: data.customerId, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+              showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
             } else if (!res.ok) {
               showToast(data.error || "Couldn't confirm checkout yet. If you paid, restore by email.");
             } else {
@@ -2567,19 +2702,27 @@
         }
 
         const latest = readProStorage();
-        if (state.isPro && latest && latest.email && Date.now() - Number(latest.verifiedAt || 0) > PRO_REVERIFY_MS) {
-          try {
-            const { res, data } = await postJson("/.netlify/functions/verify-pro", { email: latest.email });
-            if (res.ok && data.active === false) {
-              applyProState(false);
-            } else if (res.ok && data.active) {
-              applyProState(true, {
-                email: data.email || latest.email,
-                customerId: data.customerId || latest.customerId,
-                verifiedAt: Date.now()
-              });
-            }
-          } catch (e) {}
+        if (state.isPro && latest && (latest.email || latest.customerId)) {
+          const stale = Date.now() - Number(latest.verifiedAt || 0) > PRO_REVERIFY_MS;
+          if (stale || !Number.isFinite(latest.aiRemaining)) {
+            try {
+              const payload = latest.customerId ? { customerId: latest.customerId, email: latest.email } : { email: latest.email };
+              const { res, data } = await postJson("/.netlify/functions/verify-pro", payload);
+              if (res.ok && data.active === false) {
+                applyProState(false);
+              } else if (res.ok && data.active) {
+                applyProState(true, {
+                  email: data.email || latest.email,
+                  customerId: data.customerId || latest.customerId,
+                  plan: data.plan,
+                  aiLimit: data.aiLimit,
+                  aiUsed: data.aiUsed,
+                  aiRemaining: data.aiRemaining,
+                  verifiedAt: Date.now()
+                });
+              }
+            } catch (e) {}
+          }
         }
       }
 
@@ -2628,6 +2771,30 @@
         ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
       }
 
+      function drawVideoFitted(video, w, h) {
+        if (!video || video.readyState < 2) return;
+        const iw = video.videoWidth || w, ih = video.videoHeight || h;
+        const cr = w / h, ir = iw / ih;
+        let dw, dh;
+        if (ir > cr) { dh = h; dw = dh * ir; } else { dw = w; dh = dw / ir; }
+        ctx.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+
+      function syncAiVideo(t, playing) {
+        if (!state.aiClipActive || !aiPreviewVideo) return;
+        const dur = aiPreviewVideo.duration;
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const target = Math.max(0, Math.min(dur - 0.04, t));
+        if (Math.abs((aiPreviewVideo.currentTime || 0) - target) > 0.08) {
+          try { aiPreviewVideo.currentTime = target; } catch (e) {}
+        }
+        if (playing) {
+          if (aiPreviewVideo.paused) aiPreviewVideo.play().catch(() => {});
+        } else if (!aiPreviewVideo.paused) {
+          aiPreviewVideo.pause();
+        }
+      }
+
       function renderFrame(t) {
         const { w, h } = getCanvasDims(), dur = state.duration;
         const { start, end, span } = getRevealWindow(dur);
@@ -2635,6 +2802,10 @@
         const eased = easeInOutCubic(p);
 
         ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, w, h);
+        if (state.aiClipActive) {
+          syncAiVideo(t, state.playing || state.exporting);
+          drawVideoFitted(aiPreviewVideo, w, h);
+        } else {
         const bZoom = 1.0 + Math.min(1, t / Math.max(0.1, end)) * 0.045;
         const aZoom = 1.05 - Math.max(0, (t - start) / Math.max(0.1, dur - start)) * 0.045;
         let sx = 0, sy = 0;
@@ -2698,6 +2869,7 @@
             }
           }
         }
+        }
 
         const vig = ctx.createLinearGradient(0, 0, 0, h);
         vig.addColorStop(0, "rgba(0,0,0,0.44)"); vig.addColorStop(0.24, "transparent"); vig.addColorStop(0.76, "transparent"); vig.addColorStop(1, "rgba(0,0,0,0.56)");
@@ -2707,7 +2879,7 @@
         ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(pad, Math.round(h * 0.032), w - pad * 2, 5);
         ctx.fillStyle = state.accent; ctx.fillRect(pad, Math.round(h * 0.032), (w - pad * 2) * (t / dur), 5);
 
-        if (state.showPhase) {
+        if (state.showPhase && !state.aiClipActive) {
           const isAfter = p >= 0.52, txt = isAfter ? "AFTER" : "BEFORE";
           ctx.save(); ctx.font = `800 ${Math.round(Math.min(w, h) * 0.031)}px Inter, system-ui, sans-serif`;
           const tw = ctx.measureText(txt).width, bh = Math.round(Math.min(w, h) * 0.06), bw = tw + 36, by = Math.round(h * 0.06);
@@ -2770,10 +2942,10 @@
         renderFrame(state.currentTime);
         state.rafId = requestAnimationFrame(tick);
       }
-      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); state.rafId = requestAnimationFrame(tick); }
-      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); }
+      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); state.rafId = requestAnimationFrame(tick); }
+      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
       function togglePlayback() { if (state.exporting) return; state.playing ? pausePlayback() : startPlayback(); }
-      function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; renderFrame(0); play ? startPlayback() : pausePlayback(); }
+      function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; syncAiVideo(0, play); renderFrame(0); play ? startPlayback() : pausePlayback(); }
 
       // ---------- Sync Helpers ----------
       function setStep(stepNum) {
@@ -2843,6 +3015,140 @@
         promptResult.style.background = isMatch ? "rgba(16,185,129,0.1)" : "rgba(245,158,11,0.09)";
         promptResult.style.color = isMatch ? "#d1fae5" : "#fde68a";
         promptResult.innerHTML = html;
+      }
+
+      function imageSourceToElement(img) {
+        if (!img) return null;
+        if (img instanceof HTMLCanvasElement || img instanceof HTMLImageElement || img instanceof HTMLVideoElement) return img;
+        return null;
+      }
+      function compressImageForAi(img) {
+        const source = imageSourceToElement(img);
+        if (!source) return null;
+        const iw = source.naturalWidth || source.videoWidth || source.width || 0;
+        const ih = source.naturalHeight || source.videoHeight || source.height || 0;
+        if (!iw || !ih) return null;
+        const scale = Math.min(1, 1080 / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * scale));
+        const h = Math.max(1, Math.round(ih * scale));
+        const out = makeOffscreen(w, h);
+        out.getContext("2d").drawImage(source, 0, 0, w, h);
+        return out.toDataURL("image/jpeg", 0.85);
+      }
+      function setAiProgress(show, text) {
+        if (!aiProgress) return;
+        aiProgress.classList.toggle("show", !!show);
+        if (text) aiProgress.textContent = text;
+      }
+      function clearAiClip() {
+        state.aiClipActive = false;
+        if (state.aiVideoUrl && state.aiVideoUrl.startsWith("blob:")) URL.revokeObjectURL(state.aiVideoUrl);
+        state.aiVideoUrl = null;
+        if (aiPreviewVideo) {
+          aiPreviewVideo.pause();
+          aiPreviewVideo.removeAttribute("src");
+          aiPreviewVideo.load();
+        }
+        if (aiClipActions) aiClipActions.classList.remove("show");
+        if (downloadAiMp4Btn) downloadAiMp4Btn.removeAttribute("href");
+        const restore = state.aiPrevDuration || 8;
+        state.duration = restore;
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+        setSfxTime(Math.min(state.sfxTime, state.duration), true);
+        updateRevealMarker();
+        restartPlayback(false);
+        showToast("Back to Before / After mode.");
+      }
+      async function loadAiClip(videoUrl) {
+        state.aiPrevDuration = state.duration;
+        state.aiVideoUrl = videoUrl;
+        aiPreviewVideo.crossOrigin = "anonymous";
+        aiPreviewVideo.src = videoUrl;
+        if (downloadAiMp4Btn) downloadAiMp4Btn.href = videoUrl;
+        await new Promise((resolve) => {
+          const done = () => { aiPreviewVideo.removeEventListener("loadeddata", done); resolve(); };
+          aiPreviewVideo.addEventListener("loadeddata", done);
+          setTimeout(done, 4000);
+        });
+        const clipDur = Number(state.aiDuration) === 3 ? 3 : 5;
+        state.duration = clipDur;
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+        setSfxTime(Math.min(state.sfxTime, state.duration * 0.45), true);
+        updateRevealMarker();
+        state.aiClipActive = true;
+        if (aiClipActions) aiClipActions.classList.add("show");
+        restartPlayback(true);
+      }
+      async function pollAiStatus(statusUrl, responseUrl, requestId) {
+        for (let i = 0; i < 80; i++) {
+          const qs = new URLSearchParams();
+          if (statusUrl) qs.set("statusUrl", statusUrl);
+          if (responseUrl) qs.set("responseUrl", responseUrl);
+          if (requestId) qs.set("requestId", requestId);
+          const res = await fetch(`/.netlify/functions/ai-transition-status?${qs.toString()}`);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Unable to check AI transition status.");
+          if (data.status === "COMPLETED") {
+            if (!data.videoUrl) throw new Error(data.error || "AI transition finished without a video.");
+            return data.videoUrl;
+          }
+          if (data.status === "FAILED" || data.status === "ERROR") {
+            throw new Error(data.error || "AI transition failed.");
+          }
+          const queue = data.queuePosition != null ? ` Queue position ${data.queuePosition}.` : "";
+          setAiProgress(true, `Generating AI transition… usually 30–60s.${queue}`);
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+        throw new Error("AI transition timed out. Try again in a moment.");
+      }
+      async function generateAiTransition() {
+        if (!state.isPro) {
+          openPricingModal();
+          showToast("AI Magic Transition is a Pro feature.");
+          return;
+        }
+        const prompt = (customPromptInput.value || "").trim();
+        if (prompt.length < 3) {
+          showToast("Enter a prompt of at least 3 characters.");
+          return;
+        }
+        if (!state.beforeImg || !state.afterImg) {
+          showToast("Add Before and After photos first.");
+          return;
+        }
+        generateAiBtn.disabled = true;
+        setAiProgress(true, "Generating AI transition… usually 30–60s");
+        try {
+          const beforeImage = compressImageForAi(state.beforeImg);
+          const afterImage = compressImageForAi(state.afterImg);
+          if (!beforeImage || !afterImage) throw new Error("Couldn't prepare Before and After images.");
+          const { res, data } = await postJson("/.netlify/functions/ai-transition-start", {
+            customerId: state.proCustomerId,
+            email: state.proEmail,
+            beforeImage,
+            afterImage,
+            prompt,
+            duration: state.aiDuration
+          });
+          if (res.status === 403) {
+            openPricingModal();
+            throw new Error(data.error || "An active Pro subscription is required.");
+          }
+          if (!res.ok) throw new Error(data.error || "Unable to start AI transition.");
+          if (Number.isFinite(data.aiUsed)) state.aiUsed = data.aiUsed;
+          if (Number.isFinite(data.aiLimit)) state.aiLimit = data.aiLimit;
+          if (Number.isFinite(data.aiRemaining)) state.aiRemaining = data.aiRemaining;
+          updateAiQuotaBadge();
+          const videoUrl = await pollAiStatus(data.statusUrl, data.responseUrl, data.requestId);
+          await loadAiClip(videoUrl);
+          setAiProgress(false);
+          showToast("AI transition ready!");
+        } catch (err) {
+          setAiProgress(false);
+          showToast(err.message || "AI transition failed.");
+        } finally {
+          generateAiBtn.disabled = false;
+        }
       }
 
       function applyCustomPrompt(raw) {
@@ -2961,7 +3267,7 @@
           showToast(`Applied: ${changes.slice(0, 3).join(" · ")}`);
         } else {
           showPromptBanner(
-            `Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets. Try keywords like <em>liquid, shatter, lightning, zoom, gold, cyan, crimson, 5s, 10s, nail taps,</em> or <em>squeak</em>.`,
+            `No built-in preset matched. Try keywords like <em>liquid, shatter, lightning, zoom, gold, cyan, crimson, 5s, 10s, nail taps,</em> or <em>squeak</em>, or generate an AI Magic Transition.`,
             false
           );
           showToast("No preset matched — prompt saved for reuse.");
@@ -3049,6 +3355,15 @@
         exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
         recBadge.classList.add("active"); recPct.textContent = "0%";
         rec.start(); restartPlayback(true);
+        if (state.aiClipActive) {
+          setTimeout(() => {
+            try {
+              canvas.toDataURL("image/jpeg", 0.4);
+            } catch (e) {
+              showToast("This browser blocked canvas export of the AI clip. Use Download raw AI MP4.");
+            }
+          }, 250);
+        }
       }
       function finishExportRecording() { pausePlayback(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
       function exportComparisonPng() {
@@ -3148,6 +3463,14 @@
       showBrandToggle.addEventListener("change", (e) => { state.showBrand = e.target.checked; renderFrame(state.currentTime); });
       showPhaseToggle.addEventListener("change", (e) => { state.showPhase = e.target.checked; renderFrame(state.currentTime); });
       document.getElementById("applyPromptBtn").addEventListener("click", () => applyCustomPrompt(customPromptInput.value));
+      generateAiBtn.addEventListener("click", () => generateAiTransition());
+      document.getElementById("clearAiClipBtn").addEventListener("click", () => clearAiClip());
+      document.querySelectorAll(".ai-duration-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.aiDuration = btn.dataset.duration === "3" ? "3" : "5";
+          document.querySelectorAll(".ai-duration-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
       document.getElementById("clearPromptBtn").addEventListener("click", () => {
         customPromptInput.value = "";
         state.customPrompt = "";

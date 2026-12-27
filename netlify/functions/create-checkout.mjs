@@ -1,11 +1,9 @@
+import { cleanEmail, envGet, json, plusPriceId, starterPriceId } from "../lib/pro-billing.mjs";
+
 const ALLOWED_ORIGINS = new Set([
   "https://app.reelyquickapp.com",
   "https://reelyquickapp.com",
 ]);
-
-function json(data, status = 200) {
-  return Response.json(data, { status });
-}
 
 function isAllowedOrigin(origin) {
   if (!origin || typeof origin !== "string") return false;
@@ -35,21 +33,13 @@ function resolveOrigin(req) {
   }
 }
 
-function cleanEmail(value) {
-  if (typeof value !== "string") return "";
-  const email = value.trim().toLowerCase();
-  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
-  return email;
-}
-
 export default async (req) => {
   if (req.method !== "POST") {
     return json({ error: "Method not allowed." }, 405);
   }
 
-  const secretKey = Netlify.env.get("STRIPE_SECRET_KEY");
-  const priceId = Netlify.env.get("STRIPE_PRO_PRICE_ID");
-  if (!secretKey || !priceId) {
+  const secretKey = envGet("STRIPE_SECRET_KEY");
+  if (!secretKey) {
     return json({ error: "Stripe checkout is not configured yet." }, 503);
   }
 
@@ -66,6 +56,12 @@ export default async (req) => {
     return json({ error: "Invalid JSON body." }, 400);
   }
 
+  const plan = body.plan === "plus" ? "plus" : "starter";
+  const priceId = plan === "plus" ? plusPriceId() : starterPriceId();
+  if (!priceId) {
+    return json({ error: "Stripe checkout is not configured yet." }, 503);
+  }
+
   const params = new URLSearchParams();
   params.set("mode", "subscription");
   params.set("line_items[0][price]", priceId);
@@ -73,6 +69,7 @@ export default async (req) => {
   params.set("allow_promotion_codes", "true");
   params.set("success_url", `${origin}/?pro_session={CHECKOUT_SESSION_ID}`);
   params.set("cancel_url", `${origin}/?pro_canceled=1`);
+  params.set("metadata[plan]", plan);
 
   const customerEmail = cleanEmail(body.customer_email || body.email);
   if (customerEmail) params.set("customer_email", customerEmail);
@@ -91,7 +88,7 @@ export default async (req) => {
       const message = data?.error?.message || "Unable to start Stripe Checkout.";
       return json({ error: message }, stripeRes.status >= 400 ? stripeRes.status : 502);
     }
-    return json({ url: data.url });
+    return json({ url: data.url, plan });
   } catch {
     return json({ error: "Unable to reach Stripe Checkout." }, 502);
   }
