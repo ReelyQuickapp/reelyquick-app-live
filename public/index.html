@@ -121,6 +121,12 @@
       white-space: nowrap;
     }
     .pricing-pill:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.65); }
+    .pricing-pill.is-pro {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--pro-soft);
+      color: #fbbf24;
+    }
+    .pricing-pill.is-pro:hover { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.75); }
 
     .help-circle-btn {
       width: 34px;
@@ -776,7 +782,7 @@
       display: flex; flex-direction: column; gap: 16px;
     }
     .pricing-modal-card { max-width: 620px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .price-card {
       padding: 14px 12px; border-radius: 14px;
       background: var(--surface-2); border: 1px solid var(--border);
@@ -789,6 +795,61 @@
     .price-sub { font-size: 11px; color: var(--text-muted); }
     .price-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11.5px; color: #d6dce8; }
     .price-list li::before { content: "✓ "; color: var(--sfx); font-weight: 800; }
+    .pro-active-note {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--pro-soft);
+      color: #fbbf24;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pro-restore {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pro-restore-toggle {
+      align-self: flex-start;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pro-restore-toggle:hover { color: var(--text); }
+    .pro-restore-form {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pro-restore-form.open { display: flex; }
+    .pro-restore-form .text-input { flex: 1; min-width: 180px; height: 38px; font-size: 13px; }
+    .pro-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pro-signout-link {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 6px 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pro-signout-link:hover { color: var(--text); }
     .badge-pro {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 8px; border-radius: 999px;
@@ -934,7 +995,7 @@
 
       <div class="topbar-right">
         <button type="button" class="feedback-pill" id="feedbackBtn" title="Send beta feedback or request a sound/transition">Feedback</button>
-        <button type="button" class="pricing-pill" id="pricingBtn" title="Free forever · View optional PRO pricing">
+        <button type="button" class="pricing-pill" id="pricingBtn" title="Free forever · View Pro All-Access">
           Free &middot; $0
         </button>
         <button type="button" class="help-circle-btn" id="helpMenuBtn" aria-label="Help menu" aria-expanded="false">?</button>
@@ -949,7 +1010,7 @@
           </button>
           <button type="button" class="help-menu-item" id="menuPricingBtn" role="menuitem">
             <span>Compare plans</span>
-            <span style="color:var(--text-muted); font-size:11px;">$0 / $4.99</span>
+            <span style="color:var(--text-muted); font-size:11px;">$0 / $9.99</span>
           </button>
           <button type="button" class="help-menu-item" id="menuFeedbackBtn" role="menuitem">
             <span>Beta feedback</span>
@@ -1171,7 +1232,7 @@
         <section class="panel" id="panel-2" role="tabpanel">
           <div class="soft-box">
             <div class="block-label">
-              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO packs ($4.99 single / $9.99/mo) can be tested live with Try Preview." aria-label="Sound info">?</button></span>
+              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO sound packs ($9.99/mo) can be tested live with Try Preview." aria-label="Sound info">?</button></span>
             </div>
             <div class="picker-row">
               <select class="select-input" id="soundSelect" aria-label="Select sound effect"></select>
@@ -1309,7 +1370,7 @@
     </div>
   </div>
 
-  <!-- Transparent Pricing & Mock PRO Unlock Modal -->
+  <!-- Pricing & Pro All-Access Modal -->
   <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <div class="modal-card pricing-modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -1318,27 +1379,18 @@
       </div>
       <div>
         <h2 style="font-size:20px; font-weight:800;" id="proModalTitle">No credits. No login wall.</h2>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade only for optional PRO packs. <strong>Mock checkout only</strong> — no real billing.</p>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade to Pro All-Access for every PRO transition, sound pack, and clean export.</p>
       </div>
+      <div class="pro-active-note" id="proActiveNote">Pro All-Access is active</div>
       <div class="pricing-grid">
         <div class="price-card">
           <div class="price-tier">Free</div>
           <div class="price-val">$0</div>
           <div class="price-sub">Forever &bull; No credits</div>
           <ul class="price-list">
-            <li>Unlimited WebM/PNG exports</li>
+            <li>Unlimited video &amp; PNG exports</li>
             <li>Core transitions &amp; SFX</li>
             <li>All 4 aspect ratios</li>
-          </ul>
-        </div>
-        <div class="price-card">
-          <div class="price-tier">Single Pack</div>
-          <div class="price-val">$4.99</div>
-          <div class="price-sub">One-time unlock</div>
-          <ul class="price-list">
-            <li>Keep 1 PRO effect forever</li>
-            <li>Clean export (no tag)</li>
-            <li>Instant unlock</li>
           </ul>
         </div>
         <div class="price-card featured">
@@ -1348,13 +1400,23 @@
           <ul class="price-list">
             <li>All PRO transitions &amp; FX</li>
             <li>All PRO sound packs</li>
+            <li>Clean exports (no watermark/tag)</li>
             <li>Priority niche templates</li>
           </ul>
         </div>
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <div class="pro-restore" id="proRestoreWrap">
+        <button type="button" class="pro-restore-toggle" id="proRestoreToggle">Already Pro? Restore by email</button>
+        <form class="pro-restore-form" id="proRestoreForm">
+          <input type="email" class="text-input" id="proRestoreEmail" placeholder="you@example.com" autocomplete="email" />
+          <button type="submit" class="btn btn-sm" id="proRestoreBtn">Restore</button>
+        </form>
+      </div>
+      <div class="pro-modal-actions">
         <button type="button" class="btn" id="proTryBtn">Try Preview</button>
-        <button type="button" class="btn btn-primary" id="proUnlockBtn">Unlock (Demo)</button>
+        <button type="button" class="btn btn-primary" id="proUpgradeBtn">Upgrade to Pro — $9.99/mo</button>
+        <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
+        <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
     </div>
   </div>
@@ -1435,10 +1497,10 @@
         { id: "fade",     cat: "Clean & Fast (Free)",    name: "Clean Fade",          pro: false },
         { id: "electric", cat: "High Energy (Free)",     name: "Electric Arc Reveal", pro: false },
         { id: "zoom",     cat: "High Energy (Free)",     name: "Zoom Punch",          pro: false },
-        { id: "ink",      cat: "PRO Pack ($4.99 / $9.99mo)", name: "Ink Splash Reveal",   pro: true },
-        { id: "shimmer",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Gold Shimmer Sweep",  pro: true },
-        { id: "glitch",   cat: "PRO Pack ($4.99 / $9.99mo)", name: "Cyber Glitch Tear",   pro: true },
-        { id: "shatter",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Shatter Glass Burst", pro: true }
+        { id: "ink",      cat: "PRO Pack ($9.99/mo)", name: "Ink Splash Reveal",   pro: true },
+        { id: "shimmer",  cat: "PRO Pack ($9.99/mo)", name: "Gold Shimmer Sweep",  pro: true },
+        { id: "glitch",   cat: "PRO Pack ($9.99/mo)", name: "Cyber Glitch Tear",   pro: true },
+        { id: "shatter",  cat: "PRO Pack ($9.99/mo)", name: "Shatter Glass Burst", pro: true }
       ];
 
       const SOUNDS = [
@@ -1450,10 +1512,10 @@
         { id: "squeak", cat: "Free Sounds",                   name: "Wipe Squeak",           pro: false },
         { id: "nailtaps", cat: "Free Sounds",                 name: "ASMR Nail Taps",        pro: false },
         { id: "silent", cat: "Free Sounds",                   name: "Silent (No SFX)",       pro: false },
-        { id: "boom",   cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Demonic Sub-Bass Boom", pro: true },
-        { id: "riser",  cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Cinema Riser & Slam",   pro: true },
-        { id: "glitch", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Neon Glitch Pack",      pro: true },
-        { id: "luxury", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Luxury Studio Hit",     pro: true }
+        { id: "boom",   cat: "PRO Packs ($9.99/mo)",   name: "Demonic Sub-Bass Boom", pro: true },
+        { id: "riser",  cat: "PRO Packs ($9.99/mo)",   name: "Cinema Riser & Slam",   pro: true },
+        { id: "glitch", cat: "PRO Packs ($9.99/mo)",   name: "Neon Glitch Pack",      pro: true },
+        { id: "luxury", cat: "PRO Packs ($9.99/mo)",   name: "Luxury Studio Hit",     pro: true }
       ];
 
       const PLATFORMS = {
@@ -1535,6 +1597,9 @@
         captionIndex: 0,
         customPrompt: "",
         unlockedPro: new Set(),
+        isPro: false,
+        proEmail: null,
+        proCustomerId: null,
         playing: false,
         currentTime: 0,
         lastTs: 0,
@@ -2083,7 +2148,7 @@
           const grp = document.createElement("optgroup");
           grp.label = cat;
           TRANSITIONS.filter(t => t.cat === cat).forEach(t => {
-            const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+            const unlocked = !t.pro || state.isPro || state.unlockedPro.has("t:" + t.id);
             const opt = document.createElement("option");
             opt.value = t.id;
             opt.textContent = t.pro ? (unlocked ? `${t.name} ✓` : `${t.name} 🔒`) : t.name;
@@ -2102,7 +2167,7 @@
           const grp = document.createElement("optgroup");
           grp.label = cat;
           SOUNDS.filter(s => s.cat === cat).forEach(s => {
-            const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+            const unlocked = !s.pro || state.isPro || state.unlockedPro.has("s:" + s.id);
             const opt = document.createElement("option");
             opt.value = s.id;
             opt.textContent = s.pro ? (unlocked ? `${s.name} ✓` : `${s.name} 🔒`) : s.name;
@@ -2117,7 +2182,7 @@
       function selectTransitionById(id) {
         const t = TRANSITIONS.find(x => x.id === id);
         if (!t) return;
-        const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+        const unlocked = !t.pro || state.isPro || state.unlockedPro.has("t:" + t.id);
         if (t.pro && !unlocked) {
           transitionSelect.value = state.preset;
           openProModal("transition", t);
@@ -2130,7 +2195,7 @@
       function selectSoundById(id) {
         const s = SOUNDS.find(x => x.id === id);
         if (!s) return;
-        const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+        const unlocked = !s.pro || state.isPro || state.unlockedPro.has("s:" + s.id);
         if (s.pro && !unlocked) {
           soundSelect.value = state.soundId;
           openProModal("sound", s);
@@ -2143,35 +2208,135 @@
         updateExportMeta();
       }
 
-      // ---------- Pricing & Mock PRO Modal ----------
+      // ---------- Pricing & Pro All-Access ----------
+      const PRO_STORAGE_KEY = "reelyquick_pro_v1";
+      const PRO_REVERIFY_MS = 24 * 60 * 60 * 1000;
       const proModal = document.getElementById("proModal");
       const proModalBadge = document.getElementById("proModalBadge");
       const proModalTitle = document.getElementById("proModalTitle");
       const proModalDesc = document.getElementById("proModalDesc");
       const proTryBtn = document.getElementById("proTryBtn");
-      const proUnlockBtn = document.getElementById("proUnlockBtn");
+      const proUpgradeBtn = document.getElementById("proUpgradeBtn");
+      const proManageBtn = document.getElementById("proManageBtn");
+      const proSignOutBtn = document.getElementById("proSignOutBtn");
+      const proActiveNote = document.getElementById("proActiveNote");
+      const proRestoreWrap = document.getElementById("proRestoreWrap");
+      const proRestoreToggle = document.getElementById("proRestoreToggle");
+      const proRestoreForm = document.getElementById("proRestoreForm");
+      const proRestoreEmail = document.getElementById("proRestoreEmail");
+      const proRestoreBtn = document.getElementById("proRestoreBtn");
+      const pricingBtn = document.getElementById("pricingBtn");
       let pendingPro = null;
+
+      function readProStorage() {
+        try {
+          const raw = localStorage.getItem(PRO_STORAGE_KEY);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!data || data.active !== true) return null;
+          return data;
+        } catch (e) { return null; }
+      }
+      function writeProStorage(payload) {
+        try { localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+      }
+      function clearProStorage() {
+        try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (e) {}
+      }
+      function cleanQueryParams(keys) {
+        const params = new URLSearchParams(window.location.search);
+        keys.forEach((key) => params.delete(key));
+        const next = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (next ? "?" + next : "") + window.location.hash);
+      }
+      function updateProChrome() {
+        if (state.isPro) {
+          pricingBtn.textContent = "PRO";
+          pricingBtn.classList.add("is-pro");
+          pricingBtn.title = "Pro All-Access is active";
+        } else {
+          pricingBtn.innerHTML = "Free &middot; $0";
+          pricingBtn.classList.remove("is-pro");
+          pricingBtn.title = "Free forever · View Pro All-Access";
+        }
+      }
+      function refreshProModal() {
+        if (state.isPro) {
+          proActiveNote.style.display = "block";
+          proRestoreWrap.style.display = "none";
+          proUpgradeBtn.style.display = "none";
+          proManageBtn.style.display = "inline-flex";
+          proSignOutBtn.style.display = "inline-flex";
+          proTryBtn.style.display = "none";
+        } else {
+          proActiveNote.style.display = "none";
+          proRestoreWrap.style.display = "flex";
+          proUpgradeBtn.style.display = "inline-flex";
+          proManageBtn.style.display = "none";
+          proSignOutBtn.style.display = "none";
+          proTryBtn.style.display = pendingPro ? "inline-flex" : "none";
+        }
+      }
+      function applyProState(active, details = {}) {
+        state.isPro = !!active;
+        if (active) {
+          state.proEmail = details.email || state.proEmail || null;
+          state.proCustomerId = details.customerId || state.proCustomerId || null;
+          writeProStorage({
+            active: true,
+            email: state.proEmail,
+            customerId: state.proCustomerId,
+            verifiedAt: details.verifiedAt || Date.now()
+          });
+          if (state.presetIsPreview) state.presetIsPreview = false;
+        } else {
+          state.proEmail = null;
+          state.proCustomerId = null;
+          clearProStorage();
+          const currentFx = TRANSITIONS.find((t) => t.id === state.preset);
+          if (currentFx && currentFx.pro) state.presetIsPreview = true;
+        }
+        updateProChrome();
+        refreshProModal();
+        renderTransitions();
+        renderSounds();
+        renderFrame(state.currentTime);
+      }
+      async function postJson(url, payload) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json().catch(() => ({}));
+        return { res, data };
+      }
 
       function openProModal(kind, item) {
         pendingPro = { kind, item };
-        proModalBadge.textContent = "PRO Pack · $4.99 single or $9.99/mo";
+        proModalBadge.textContent = "PRO Pack · $9.99/mo";
         proModalTitle.textContent = `Unlock ${item.name}`;
-        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade only for extra PRO packs. <strong>Mock checkout only</strong> — try <em>${item.name}</em> live right now.`;
-        proTryBtn.style.display = "inline-flex";
-        proUnlockBtn.style.display = "inline-flex";
+        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade to Pro All-Access to keep <em>${item.name}</em> and every other PRO pack.`;
+        refreshProModal();
         proModal.classList.add("open");
       }
 
       function openPricingModal() {
         pendingPro = null;
         proModalBadge.textContent = "ReelyQuick · AI Before & After Reel Maker";
-        proModalTitle.textContent = "No credits. No login wall.";
-        proModalDesc.innerHTML = "Preview and export unlimited reels free forever. Upgrade only for optional PRO transitions &amp; sounds. <strong>Mock pricing preview</strong> — no real billing.";
-        proTryBtn.style.display = "none";
-        proUnlockBtn.style.display = "none";
+        proModalTitle.textContent = state.isPro ? "Pro All-Access is active" : "No credits. No login wall.";
+        proModalDesc.innerHTML = state.isPro
+          ? "Every PRO transition, sound pack, and clean export is unlocked on this device."
+          : "Preview and export unlimited reels free forever. Upgrade to Pro All-Access for every PRO transition, sound pack, and clean export.";
+        refreshProModal();
         proModal.classList.add("open");
       }
-      function closeProModal() { proModal.classList.remove("open"); pendingPro = null; }
+      function closeProModal() {
+        proModal.classList.remove("open");
+        pendingPro = null;
+        proRestoreForm.classList.remove("open");
+        proRestoreEmail.value = "";
+      }
       document.getElementById("proCloseBtn").addEventListener("click", closeProModal);
       proModal.addEventListener("click", (e) => { if (e.target === proModal) closeProModal(); });
 
@@ -2190,20 +2355,140 @@
         }
       });
 
-      proUnlockBtn.addEventListener("click", () => {
-        if (!pendingPro) return;
-        const { kind, item } = pendingPro;
-        state.unlockedPro.add((kind === "transition" ? "t:" : "s:") + item.id);
-        closeProModal();
-        if (kind === "transition") {
-          state.preset = item.id; state.presetIsPreview = false;
-          renderTransitions(); restartPlayback(true);
-        } else {
-          state.soundId = item.id; renderSounds(); playSound(item.id, true);
-        }
-        updateReusablePrompt();
-        showToast(`${item.name} unlocked for this demo!`);
+      proRestoreToggle.addEventListener("click", () => {
+        proRestoreForm.classList.toggle("open");
+        if (proRestoreForm.classList.contains("open")) proRestoreEmail.focus();
       });
+
+      proUpgradeBtn.addEventListener("click", async () => {
+        const original = "Upgrade to Pro — $9.99/mo";
+        proUpgradeBtn.disabled = true;
+        proUpgradeBtn.textContent = "Opening Checkout…";
+        try {
+          const payload = {};
+          if (state.proEmail) payload.customer_email = state.proEmail;
+          const { res, data } = await postJson("/.netlify/functions/create-checkout", payload);
+          if (!res.ok || !data.url) {
+            showToast(data.error || "Checkout is unavailable right now. Try again in a moment.");
+            proUpgradeBtn.disabled = false;
+            proUpgradeBtn.textContent = original;
+            return;
+          }
+          window.location.href = data.url;
+        } catch (e) {
+          showToast("Couldn't reach checkout. Check your connection and try again.");
+          proUpgradeBtn.disabled = false;
+          proUpgradeBtn.textContent = original;
+        }
+      });
+
+      proRestoreForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = (proRestoreEmail.value || "").trim().toLowerCase();
+        if (!email || !email.includes("@")) {
+          showToast("Enter the email used at checkout.");
+          return;
+        }
+        proRestoreBtn.disabled = true;
+        proRestoreBtn.textContent = "Checking…";
+        try {
+          const { res, data } = await postJson("/.netlify/functions/verify-pro", { email });
+          if (res.ok && data.active) {
+            applyProState(true, { email: data.email || email, customerId: data.customerId, verifiedAt: Date.now() });
+            showToast("Pro All-Access unlocked!");
+            closeProModal();
+          } else if (res.status === 503) {
+            showToast(data.error || "Stripe is not configured yet.");
+          } else {
+            showToast(data.message || data.error || "No active Pro subscription found for that email.");
+          }
+        } catch (err) {
+          showToast("Couldn't verify Pro right now. Try again in a moment.");
+        } finally {
+          proRestoreBtn.disabled = false;
+          proRestoreBtn.textContent = "Restore";
+        }
+      });
+
+      proManageBtn.addEventListener("click", async () => {
+        if (!state.proCustomerId) {
+          showToast("Restore Pro by email first to manage billing.");
+          return;
+        }
+        proManageBtn.disabled = true;
+        proManageBtn.textContent = "Opening Billing…";
+        try {
+          const { res, data } = await postJson("/.netlify/functions/customer-portal", { customerId: state.proCustomerId });
+          if (!res.ok || !data.url) {
+            showToast(data.error || "Billing portal is unavailable right now.");
+            return;
+          }
+          window.location.href = data.url;
+        } catch (e) {
+          showToast("Couldn't open billing. Check your connection and try again.");
+        } finally {
+          proManageBtn.disabled = false;
+          proManageBtn.textContent = "Manage Billing";
+        }
+      });
+
+      proSignOutBtn.addEventListener("click", () => {
+        applyProState(false);
+        closeProModal();
+        showToast("Pro signed out on this device.");
+      });
+
+      async function bootProAccess() {
+        const params = new URLSearchParams(window.location.search);
+        const sessionId = params.get("pro_session");
+        const canceled = params.get("pro_canceled");
+        const stored = readProStorage();
+        if (stored) {
+          applyProState(true, {
+            email: stored.email || null,
+            customerId: stored.customerId || null,
+            verifiedAt: stored.verifiedAt || 0
+          });
+        } else {
+          updateProChrome();
+        }
+
+        if (sessionId) {
+          try {
+            const { res, data } = await postJson("/.netlify/functions/verify-pro", { sessionId });
+            if (res.ok && data.active) {
+              applyProState(true, { email: data.email, customerId: data.customerId, verifiedAt: Date.now() });
+              showToast("Pro All-Access unlocked!");
+            } else if (!res.ok) {
+              showToast(data.error || "Couldn't confirm checkout yet. If you paid, restore by email.");
+            } else {
+              showToast("Checkout is not complete yet. If you paid, restore by email.");
+            }
+          } catch (e) {
+            showToast("Couldn't confirm checkout yet. If you paid, restore by email.");
+          }
+          cleanQueryParams(["pro_session"]);
+        } else if (canceled) {
+          showToast("Checkout canceled — you can upgrade anytime.");
+          cleanQueryParams(["pro_canceled"]);
+        }
+
+        const latest = readProStorage();
+        if (state.isPro && latest && latest.email && Date.now() - Number(latest.verifiedAt || 0) > PRO_REVERIFY_MS) {
+          try {
+            const { res, data } = await postJson("/.netlify/functions/verify-pro", { email: latest.email });
+            if (res.ok && data.active === false) {
+              applyProState(false);
+            } else if (res.ok && data.active) {
+              applyProState(true, {
+                email: data.email || latest.email,
+                customerId: data.customerId || latest.customerId,
+                verifiedAt: Date.now()
+              });
+            }
+          } catch (e) {}
+        }
+      }
 
       // ---------- Walkthrough Tour ----------
       const tourModal = document.getElementById("tourModal");
@@ -2480,7 +2765,7 @@
         // 1. Transition preset (Free + PRO previewable)
         const setFx = (id, label, isPro = false) => {
           state.preset = id;
-          state.presetIsPreview = isPro && !state.unlockedPro.has("t:" + id);
+          state.presetIsPreview = isPro && !state.isPro && !state.unlockedPro.has("t:" + id);
           changes.push(isPro && state.presetIsPreview ? `${label} (PRO preview)` : label);
         };
         if (/(shatter|glass|crack|break|burst|prism)/.test(lower)) setFx("shatter", "Shatter Glass Burst", true);
@@ -2692,7 +2977,7 @@
       });
       document.getElementById("tourBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openTour(); });
       document.getElementById("menuPricingBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openPricingModal(); });
-      document.getElementById("pricingBtn").addEventListener("click", openPricingModal);
+      pricingBtn.addEventListener("click", openPricingModal);
 
       let tipsEnabled = true, activeTipTrigger = null, tipPinned = false, tipHideTimer = null;
       const tipPopover = document.getElementById("tipPopover"), tipTitle = document.getElementById("tipPopoverTitle"), tipBody = document.getElementById("tipPopoverBody");
@@ -2923,6 +3208,7 @@
       let seenTour = false;
       try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
       if (!seenTour) openTour();
+      bootProAccess();
     })();
   </script>
 </body>
