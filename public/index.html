@@ -800,6 +800,8 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 430px;
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
       background: var(--surface); border: 1px solid #30364a;
       border-radius: 20px; padding: 22px;
       box-shadow: 0 28px 70px rgba(0,0,0,0.72);

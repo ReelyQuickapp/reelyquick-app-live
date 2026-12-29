@@ -65,9 +65,21 @@ export async function getAuthStore() {
 }
 
 export async function readJSON(store, key) {
-  const entry = await store.getWithMetadata(key, { type: "json" });
-  if (entry === null) return null;
-  return entry;
+  try {
+    const entry = await store.getWithMetadata(key, { type: "json" });
+    if (entry === null) return null;
+    return entry;
+  } catch {
+    const raw = await store.getWithMetadata(key, { type: "text" });
+    if (raw === null) return null;
+    const text = typeof raw.data === "string" ? raw.data.trim() : "";
+    if (!text) return { ...raw, data: null };
+    try {
+      return { ...raw, data: JSON.parse(text) };
+    } catch {
+      return { ...raw, data: text };
+    }
+  }
 }
 
 export async function casJSON(store, key, updater, attempts = 24) {

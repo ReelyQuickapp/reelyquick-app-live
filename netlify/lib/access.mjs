@@ -22,7 +22,8 @@ export function issueAccessToken({ kind, customerId, periodStart }) {
 export async function ownerRevoked(iat) {
   const store = await getAuthStore();
   const entry = await readJSON(store, "owner-revoke-epoch");
-  const epoch = Number(entry?.data?.epoch || entry?.data || 0);
+  const raw = entry?.data;
+  const epoch = Number(typeof raw === "object" && raw ? raw.epoch : raw || 0);
   return epoch > 0 && Number(iat || 0) < epoch;
 }
 

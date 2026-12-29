@@ -11,6 +11,10 @@ export default async (req) => {
   } catch {
     return json({ error: "Invalid JSON body." }, 400);
   }
-  const result = await startPairing(body.deviceSecret);
-  return json(result.body, result.status);
+  try {
+    const result = await startPairing(body.deviceSecret);
+    return json(result.body, result.status);
+  } catch {
+    return json({ error: "Unable to start owner sign-in." }, 503);
+  }
 };
