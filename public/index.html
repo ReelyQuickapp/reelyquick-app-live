@@ -1646,11 +1646,11 @@
       ];
 
       const SOUNDS = [
-        { id: "whoosh", cat: "Craft sounds", name: "Detail rinse whoosh", pro: false },
-        { id: "swoosh", cat: "Craft sounds", name: "Barber clipper pass", pro: false },
+        { id: "whoosh", cat: "Craft sounds", name: "Squeaky clean wipe", pro: false },
+        { id: "swoosh", cat: "Craft sounds", name: "Barber clipper strokes", pro: false },
         { id: "zap",    cat: "Craft sounds", name: "Tattoo machine",      pro: false },
-        { id: "squeak", cat: "Craft sounds", name: "Glass wipe squeak",   pro: false },
-        { id: "nailtaps", cat: "Craft sounds", name: "Nail tap set",      pro: false },
+        { id: "squeak", cat: "Craft sounds", name: "Hammer and nail",     pro: false },
+        { id: "nailtaps", cat: "Craft sounds", name: "Three finger snaps", pro: false },
         { id: "bass",   cat: "Free sounds", name: "Bass drop",           pro: false },
         { id: "snap",   cat: "Free sounds", name: "Camera snap",         pro: false },
         { id: "silent", cat: "Free sounds", name: "Silent (No SFX)",     pro: false },
@@ -1854,8 +1854,8 @@
 
       // ---------- SFX Timing Marker Sync ----------
       const SFX_BASE_DURATIONS = {
-        whoosh: 1.38, zap: 1.20, bass: 1.38, snap: 0.60, swoosh: 1.20,
-        boom: 1.75, riser: 1.93, glitch: 1.20, squeak: 1.02, nailtaps: 1.75, luxury: 1.49
+        whoosh: 1.59, zap: 1.20, bass: 1.38, snap: 0.60, swoosh: 0.68,
+        boom: 1.75, riser: 1.93, glitch: 1.20, squeak: 1.49, nailtaps: 0.91, luxury: 1.49
       };
       function getSfxBaseDuration(id = state.soundId) {
         if (decodedSfxBuffers[id] && decodedSfxBuffers[id].duration) return decodedSfxBuffers[id].duration;
@@ -1863,6 +1863,11 @@
       }
       function getSfxPlayDuration(id = state.soundId) {
         return Math.max(0.04, getSfxBaseDuration(id) * state.sfxLength);
+      }
+      function getPlaybackEndTime() {
+        if (state.soundMuted || state.soundId === "silent") return state.duration;
+        const plan = getSfxRepeatOffsets(true);
+        return Math.max(state.duration, state.sfxTime + plan.totalDur);
       }
       function getSfxRepeatOffsets(fitToReel = true, id = state.soundId) {
         const playDur = getSfxPlayDuration(id);
@@ -3120,9 +3125,14 @@
           state.sfxTriggeredInCycle = true;
           playSound();
         }
-        if (state.currentTime >= state.duration) {
+        const playbackEnd = getPlaybackEndTime();
+        if (state.currentTime >= playbackEnd) {
           if (state.exporting) { state.currentTime = state.duration; renderFrame(state.currentTime); finishExportRecording(); return; }
           state.currentTime = 0; state.sfxTriggeredInCycle = false;
+        } else if (state.currentTime >= state.duration) {
+          renderFrame(state.duration);
+          state.rafId = requestAnimationFrame(tick);
+          return;
         }
         if (state.exporting) {
           const pct = Math.min(100, Math.round((state.currentTime / state.duration) * 100));
