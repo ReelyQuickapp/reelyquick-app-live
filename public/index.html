@@ -808,6 +808,12 @@
       display: flex; flex-direction: column; gap: 16px;
     }
     .pricing-modal-card { max-width: 760px; }
+    .pricing-modal-head {
+      position: sticky; top: -22px; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: -22px -22px 0; padding: 16px 22px 10px;
+      background: var(--surface);
+    }
     .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .price-card {
       padding: 14px 12px; border-radius: 14px;
@@ -1476,7 +1482,7 @@
   <!-- Pricing & Pro All-Access Modal -->
   <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <div class="modal-card pricing-modal-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div class="pricing-modal-head">
         <span class="badge-pro" id="proModalBadge">ReelyQuick &middot; AI Before &amp; After Reel Maker</span>
         <button type="button" class="tip-popover-close" id="proCloseBtn" aria-label="Close">&times;</button>
       </div>
