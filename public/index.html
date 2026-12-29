@@ -1089,6 +1089,10 @@
             <span>Beta feedback</span>
             <span style="color:#f0abfc; font-size:11px;">Live</span>
           </button>
+          <button type="button" class="help-menu-item" id="menuOwnerBtn" role="menuitem">
+            <span>Owner sign-in</span>
+            <span style="color:var(--text-muted); font-size:11px;">Pair</span>
+          </button>
         </div>
       </div>
     </header>
@@ -1517,9 +1521,9 @@
         </div>
       </div>
       <div class="pro-restore" id="proRestoreWrap">
-        <button type="button" class="pro-restore-toggle" id="proRestoreToggle">Already Pro? Restore by email</button>
+        <button type="button" class="pro-restore-toggle" id="proRestoreToggle">Already Pro? Restore with recovery code</button>
         <form class="pro-restore-form" id="proRestoreForm">
-          <input type="email" class="text-input" id="proRestoreEmail" placeholder="you@example.com" autocomplete="email" />
+          <input type="text" class="text-input" id="proRestoreEmail" placeholder="RQ-XXXXXXXXXX" autocomplete="off" spellcheck="false" />
           <button type="submit" class="btn btn-sm" id="proRestoreBtn">Restore</button>
         </form>
       </div>
@@ -1529,6 +1533,25 @@
         <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
         <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="recoveryModal" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+    <div class="modal-card">
+      <h2 style="font-size:20px; font-weight:800;" id="recoveryTitle">Save your recovery code</h2>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;">This code restores Pro on another phone or computer. Email alone cannot restore access. Save it somewhere private.</p>
+      <div id="recoveryCodeValue" style="font-size:22px; font-weight:800; letter-spacing:0.08em; text-align:center; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);"></div>
+      <button type="button" class="btn btn-primary" id="recoverySavedBtn">I saved this code</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+    <div class="modal-card">
+      <h2 style="font-size:20px; font-weight:800;" id="ownerTitle">Owner sign-in</h2>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;" id="ownerHelp">Keep this page open. Read the pairing code to the person approving owner access. The code is not a password.</p>
+      <div id="ownerPairCode" style="font-size:28px; font-weight:800; letter-spacing:0.14em; text-align:center; padding:14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);">------</div>
+      <p style="font-size:12px; color:var(--text-muted); text-align:center;" id="ownerPairStatus">Starting owner sign-in…</p>
+      <button type="button" class="btn" id="ownerCloseBtn">Close</button>
     </div>
   </div>
 
@@ -2396,7 +2419,9 @@
       }
 
       // ---------- Pricing & Pro All-Access ----------
-      const PRO_STORAGE_KEY = "reelyquick_pro_v1";
+      const PRO_STORAGE_KEY = "reelyquick_session_v2";
+      const AI_JOB_KEY = "reelyquick_ai_job_v1";
+      const OWNER_SECRET_KEY = "reelyquick_owner_device_v1";
       const PRO_REVERIFY_MS = 24 * 60 * 60 * 1000;
       const proModal = document.getElementById("proModal");
       const proModalBadge = document.getElementById("proModalBadge");
@@ -2467,7 +2492,7 @@
           proActiveNote.textContent = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
           proRestoreWrap.style.display = "none";
           proUpgradeBtn.style.display = "none";
-          proManageBtn.style.display = "inline-flex";
+          proManageBtn.style.display = state.proOwner ? "none" : "inline-flex";
           proSignOutBtn.style.display = "inline-flex";
           proTryBtn.style.display = "none";
         } else {
@@ -2485,17 +2510,18 @@
           state.proEmail = details.email || state.proEmail || null;
           state.proCustomerId = details.customerId || state.proCustomerId || null;
           state.proPlan = details.plan || state.proPlan || "starter";
+          state.proOwner = !!details.owner || state.proOwner || false;
           state.aiLimit = details.aiLimit || (state.proPlan === "plus" ? 20 : 10);
           state.aiUsed = Number.isFinite(details.aiUsed) ? details.aiUsed : (state.aiUsed || 0);
           state.aiRemaining = Number.isFinite(details.aiRemaining) ? details.aiRemaining : Math.max(0, state.aiLimit - state.aiUsed);
           writeProStorage({
             active: true,
-            email: state.proEmail,
-            customerId: state.proCustomerId,
+            sessionToken: details.sessionToken || (readProStorage() && readProStorage().sessionToken) || null,
             plan: state.proPlan,
             aiLimit: state.aiLimit,
             aiUsed: state.aiUsed,
             aiRemaining: state.aiRemaining,
+            owner: !!details.owner || state.proPlan === "owner",
             verifiedAt: details.verifiedAt || Date.now()
           });
           if (state.presetIsPreview) state.presetIsPreview = false;
@@ -2516,14 +2542,27 @@
         renderSounds();
         renderFrame(state.currentTime);
       }
+      function readSessionToken() {
+        const stored = readProStorage();
+        return stored && stored.sessionToken ? stored.sessionToken : "";
+      }
       async function postJson(url, payload) {
+        const headers = { "Content-Type": "application/json" };
+        const token = readSessionToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(payload || {})
         });
         const data = await res.json().catch(() => ({}));
         return { res, data };
+      }
+      function showRecoveryCode(code) {
+        if (!code) return;
+        const modal = document.getElementById("recoveryModal");
+        document.getElementById("recoveryCodeValue").textContent = code;
+        modal.classList.add("open");
       }
 
       function openProModal(kind, item) {
@@ -2608,23 +2647,23 @@
 
       proRestoreForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = (proRestoreEmail.value || "").trim().toLowerCase();
-        if (!email || !email.includes("@")) {
-          showToast("Enter the email used at checkout.");
+        const recoveryCode = (proRestoreEmail.value || "").trim().toUpperCase();
+        if (!/^RQ-[A-Z0-9]{10}$/.test(recoveryCode)) {
+          showToast("Enter the recovery code from your purchase.");
           return;
         }
         proRestoreBtn.disabled = true;
         proRestoreBtn.textContent = "Checking…";
         try {
-          const { res, data } = await postJson("/.netlify/functions/verify-pro", { email });
+          const { res, data } = await postJson("/.netlify/functions/restore-pro", { recoveryCode });
           if (res.ok && data.active) {
-            applyProState(true, { email: data.email || email, customerId: data.customerId, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+            applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, owner: data.owner, verifiedAt: Date.now() });
             showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
             closeProModal();
           } else if (res.status === 503) {
             showToast(data.error || "Stripe is not configured yet.");
           } else {
-            showToast(data.message || data.error || "No active Pro subscription found for that email.");
+            showToast(data.error || "That recovery code could not restore Pro.");
           }
         } catch (err) {
           showToast("Couldn't verify Pro right now. Try again in a moment.");
@@ -2635,14 +2674,14 @@
       });
 
       proManageBtn.addEventListener("click", async () => {
-        if (!state.proCustomerId) {
-          showToast("Restore Pro by email first to manage billing.");
+        if (!readSessionToken()) {
+          showToast("Restore Pro with your recovery code first to manage billing.");
           return;
         }
         proManageBtn.disabled = true;
         proManageBtn.textContent = "Opening Billing…";
         try {
-          const { res, data } = await postJson("/.netlify/functions/customer-portal", { customerId: state.proCustomerId });
+          const { res, data } = await postJson("/.netlify/functions/customer-portal", {});
           if (!res.ok || !data.url) {
             showToast(data.error || "Billing portal is unavailable right now.");
             return;
@@ -2669,12 +2708,12 @@
         const stored = readProStorage();
         if (stored) {
           applyProState(true, {
-            email: stored.email || null,
-            customerId: stored.customerId || null,
+            sessionToken: stored.sessionToken || null,
             plan: stored.plan || "starter",
             aiLimit: stored.aiLimit,
             aiUsed: stored.aiUsed,
             aiRemaining: stored.aiRemaining,
+            owner: stored.owner,
             verifiedAt: stored.verifiedAt || 0
           });
         } else {
@@ -2685,15 +2724,16 @@
           try {
             const { res, data } = await postJson("/.netlify/functions/verify-pro", { sessionId });
             if (res.ok && data.active) {
-              applyProState(true, { email: data.email, customerId: data.customerId, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+              applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+              showRecoveryCode(data.recoveryCode);
               showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
             } else if (!res.ok) {
-              showToast(data.error || "Couldn't confirm checkout yet. If you paid, restore by email.");
+              showToast(data.error || "Couldn't confirm checkout yet. If you paid, restore with your recovery code.");
             } else {
-              showToast("Checkout is not complete yet. If you paid, restore by email.");
+              showToast("Checkout is not complete yet. If you paid, restore with your recovery code.");
             }
           } catch (e) {
-            showToast("Couldn't confirm checkout yet. If you paid, restore by email.");
+            showToast("Couldn't confirm checkout yet. If you paid, restore with your recovery code.");
           }
           cleanQueryParams(["pro_session"]);
         } else if (canceled) {
@@ -2702,27 +2742,103 @@
         }
 
         const latest = readProStorage();
-        if (state.isPro && latest && (latest.email || latest.customerId)) {
-          const stale = Date.now() - Number(latest.verifiedAt || 0) > PRO_REVERIFY_MS;
-          if (stale || !Number.isFinite(latest.aiRemaining)) {
-            try {
-              const payload = latest.customerId ? { customerId: latest.customerId, email: latest.email } : { email: latest.email };
-              const { res, data } = await postJson("/.netlify/functions/verify-pro", payload);
-              if (res.ok && data.active === false) {
-                applyProState(false);
-              } else if (res.ok && data.active) {
-                applyProState(true, {
-                  email: data.email || latest.email,
-                  customerId: data.customerId || latest.customerId,
-                  plan: data.plan,
-                  aiLimit: data.aiLimit,
-                  aiUsed: data.aiUsed,
-                  aiRemaining: data.aiRemaining,
-                  verifiedAt: Date.now()
-                });
-              }
-            } catch (e) {}
+        if (state.isPro && latest && latest.sessionToken) {
+          try {
+            const { res, data } = await postJson("/.netlify/functions/verify-pro", {});
+            if (res.status === 401 || res.status === 403 || (res.ok && data.active === false)) {
+              applyProState(false);
+            } else if (res.ok && data.active) {
+              applyProState(true, {
+                sessionToken: data.sessionToken || latest.sessionToken,
+                plan: data.plan,
+                aiLimit: data.aiLimit,
+                aiUsed: data.aiUsed,
+                aiRemaining: data.aiRemaining,
+                owner: data.owner,
+                verifiedAt: Date.now()
+              });
+            }
+          } catch (e) {}
+        }
+        resumePendingAiJob();
+        if (location.hash === "#owner") startOwnerPairing();
+      }
+
+      document.getElementById("recoverySavedBtn").addEventListener("click", () => {
+        document.getElementById("recoveryModal").classList.remove("open");
+      });
+      document.getElementById("ownerCloseBtn").addEventListener("click", () => {
+        document.getElementById("ownerModal").classList.remove("open");
+      });
+
+      function getOwnerDeviceSecret() {
+        try {
+          let secret = localStorage.getItem(OWNER_SECRET_KEY);
+          if (!secret) {
+            const bytes = new Uint8Array(32);
+            crypto.getRandomValues(bytes);
+            secret = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+            localStorage.setItem(OWNER_SECRET_KEY, secret);
           }
+          return secret;
+        } catch (e) {
+          return "";
+        }
+      }
+      async function startOwnerPairing() {
+        const modal = document.getElementById("ownerModal");
+        const codeEl = document.getElementById("ownerPairCode");
+        const statusEl = document.getElementById("ownerPairStatus");
+        modal.classList.add("open");
+        const deviceSecret = getOwnerDeviceSecret();
+        if (!deviceSecret) {
+          statusEl.textContent = "This browser could not start owner sign-in.";
+          return;
+        }
+        const { res, data } = await postJson("/.netlify/functions/owner-pair-start", { deviceSecret });
+        if (!res.ok) {
+          statusEl.textContent = data.error || "Unable to start owner sign-in.";
+          return;
+        }
+        codeEl.textContent = data.code;
+        statusEl.textContent = data.instructions || "Waiting for approval…";
+        for (let i = 0; i < 90; i++) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const poll = await postJson("/.netlify/functions/owner-pair-status", { deviceSecret, code: data.code });
+          if (poll.res.ok && poll.data.status === "approved" && poll.data.sessionToken) {
+            applyProState(true, {
+              sessionToken: poll.data.sessionToken,
+              plan: poll.data.plan,
+              aiLimit: poll.data.aiLimit,
+              aiUsed: poll.data.aiUsed,
+              aiRemaining: poll.data.aiRemaining,
+              owner: true,
+              verifiedAt: Date.now()
+            });
+            statusEl.textContent = "Owner access is active on this device.";
+            showToast("Owner access unlocked.");
+            return;
+          }
+          if (poll.res.status === 410 || poll.res.status === 404) {
+            statusEl.textContent = poll.data.error || "Pairing expired. Reload and try again.";
+            return;
+          }
+        }
+        statusEl.textContent = "Still waiting. Keep this page open and ask for approval again if needed.";
+      }
+      async function resumePendingAiJob() {
+        let job = null;
+        try { job = JSON.parse(localStorage.getItem(AI_JOB_KEY) || "null"); } catch (e) { job = null; }
+        if (!job || !job.requestId || !readSessionToken()) return;
+        setAiProgress(true, "Finishing your AI transition…");
+        try {
+          const videoUrl = await pollAiStatus(job.requestId);
+          await loadAiClip(videoUrl);
+          localStorage.removeItem(AI_JOB_KEY);
+          setAiProgress(false);
+          showToast("AI transition ready!");
+        } catch (err) {
+          setAiProgress(false);
         }
       }
 
@@ -3079,13 +3195,12 @@
         if (aiClipActions) aiClipActions.classList.add("show");
         restartPlayback(true);
       }
-      async function pollAiStatus(statusUrl, responseUrl, requestId) {
+      async function pollAiStatus(requestId) {
         for (let i = 0; i < 80; i++) {
-          const qs = new URLSearchParams();
-          if (statusUrl) qs.set("statusUrl", statusUrl);
-          if (responseUrl) qs.set("responseUrl", responseUrl);
-          if (requestId) qs.set("requestId", requestId);
-          const res = await fetch(`/.netlify/functions/ai-transition-status?${qs.toString()}`);
+          const headers = {};
+          const token = readSessionToken();
+          if (token) headers.Authorization = `Bearer ${token}`;
+          const res = await fetch(`/.netlify/functions/ai-transition-status?requestId=${encodeURIComponent(requestId)}`, { headers });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || "Unable to check AI transition status.");
           if (data.status === "COMPLETED") {
@@ -3123,8 +3238,6 @@
           const afterImage = compressImageForAi(state.afterImg);
           if (!beforeImage || !afterImage) throw new Error("Couldn't prepare Before and After images.");
           const { res, data } = await postJson("/.netlify/functions/ai-transition-start", {
-            customerId: state.proCustomerId,
-            email: state.proEmail,
             beforeImage,
             afterImage,
             prompt,
@@ -3139,7 +3252,9 @@
           if (Number.isFinite(data.aiLimit)) state.aiLimit = data.aiLimit;
           if (Number.isFinite(data.aiRemaining)) state.aiRemaining = data.aiRemaining;
           updateAiQuotaBadge();
-          const videoUrl = await pollAiStatus(data.statusUrl, data.responseUrl, data.requestId);
+          try { localStorage.setItem(AI_JOB_KEY, JSON.stringify({ requestId: data.requestId, startedAt: Date.now() })); } catch (e) {}
+          const videoUrl = await pollAiStatus(data.requestId);
+          try { localStorage.removeItem(AI_JOB_KEY); } catch (e) {}
           await loadAiClip(videoUrl);
           setAiProgress(false);
           showToast("AI transition ready!");
@@ -3565,6 +3680,10 @@
 
       document.getElementById("feedbackBtn").addEventListener("click", openFeedbackModal);
       document.getElementById("menuFeedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("menuOwnerBtn").addEventListener("click", () => {
+        location.hash = "owner";
+        startOwnerPairing();
+      });
       document.getElementById("feedbackCloseBtn").addEventListener("click", closeFeedbackModal);
       document.getElementById("fbCancelBtn").addEventListener("click", closeFeedbackModal);
       feedbackModal.addEventListener("click", (e) => { if (e.target === feedbackModal) closeFeedbackModal(); });
