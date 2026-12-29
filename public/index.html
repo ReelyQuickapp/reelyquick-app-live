@@ -2880,7 +2880,7 @@
         ownerPairingSecret = deviceSecret;
         ownerPairingExpiresAt = Number(data.expiresAt) || (Date.now() + 15 * 60 * 1000);
         codeEl.textContent = data.code;
-        statusEl.textContent = data.instructions || "Send this code, then come back to this page.";
+        statusEl.textContent = data.status === "approved" ? "Approval found. Unlocking owner access…" : "Waiting for approval.";
         const claimed = await checkOwnerPairingNow();
         if (!claimed) scheduleOwnerPairingPoll();
       }
@@ -3803,7 +3803,7 @@
 
       let seenTour = false;
       try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
-      if (!seenTour) openTour();
+      if (!seenTour && location.hash !== "#owner") openTour();
       bootProAccess();
     })();
   </script>
