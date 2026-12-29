@@ -11,15 +11,62 @@ function pairCode() {
   return [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
 }
 
+function pairInstructions() {
+  return "Send this code, then come back to this page. You can leave to message it. Owner access unlocks when you return.";
+}
+
+async function findPairingForSecret(store, secretHash) {
+  const listed = await store.list({ prefix: "pair/" });
+  const now = Date.now();
+  let pending = null;
+  let approved = null;
+  for (const blob of listed.blobs || []) {
+    const entry = await readJSON(store, blob.key);
+    const pair = entry?.data;
+    if (!pair || pair.secretHash !== secretHash) continue;
+    if (pair.status === "consumed" || Number(pair.expiresAt) <= now) continue;
+    const code = blob.key.slice("pair/".length);
+    const approval = await readJSON(store, `owner-approve/${code}`);
+    if (approval) approved = { code, pair };
+    else if (!pending || Number(pair.createdAt) > Number(pending.pair.createdAt)) pending = { code, pair };
+  }
+  return { approved, pending };
+}
+
 export async function startPairing(deviceSecret) {
   if (typeof deviceSecret !== "string" || deviceSecret.length < 32) {
     return { status: 400, body: { error: "A private device secret is required." } };
   }
   const store = await getAuthStore();
-  const pending = await store.list({ prefix: "pair/" });
+  const secretHash = sha256(deviceSecret);
+  const existing = await findPairingForSecret(store, secretHash);
+  if (existing.approved) {
+    return {
+      status: 200,
+      body: {
+        code: existing.approved.code,
+        expiresAt: existing.approved.pair.expiresAt,
+        status: "approved",
+        instructions: "Approval found. Unlocking owner access on this device.",
+      },
+    };
+  }
+  if (existing.pending) {
+    return {
+      status: 200,
+      body: {
+        code: existing.pending.code,
+        expiresAt: existing.pending.pair.expiresAt,
+        status: "pending",
+        instructions: pairInstructions(),
+      },
+    };
+  }
+
+  const listed = await store.list({ prefix: "pair/" });
   const now = Date.now();
   let active = 0;
-  for (const blob of pending.blobs || []) {
+  for (const blob of listed.blobs || []) {
     const entry = await readJSON(store, blob.key);
     if (entry?.data?.status === "pending" && entry.data.expiresAt > now) active += 1;
   }
@@ -30,7 +77,7 @@ export async function startPairing(deviceSecret) {
   let code = pairCode();
   for (let i = 0; i < 5; i++) {
     const created = await store.setJSON(`pair/${code}`, {
-      secretHash: sha256(deviceSecret),
+      secretHash,
       status: "pending",
       createdAt: now,
       expiresAt: now + PAIR_TTL_MS,
@@ -41,7 +88,8 @@ export async function startPairing(deviceSecret) {
         body: {
           code,
           expiresAt: now + PAIR_TTL_MS,
-          instructions: "On your phone, keep this page open. Read the pairing code to the person approving owner access. This code is not a password.",
+          status: "pending",
+          instructions: pairInstructions(),
         },
       };
     }
@@ -65,7 +113,7 @@ export async function pollPairing(deviceSecret, code) {
     return { status: 410, body: { error: "This pairing code expired. Start again." } };
   }
   const approval = await readJSON(store, `owner-approve/${normalized}`);
-  if (!approval) return { status: 200, body: { status: "pending" } };
+  if (!approval) return { status: 200, body: { status: "pending", expiresAt: pair.expiresAt } };
 
   const consumed = await casJSON(store, `pair/${normalized}`, (current) => {
     if (!current || current.status !== "pending") return undefined;

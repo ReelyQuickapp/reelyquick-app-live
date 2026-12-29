@@ -1556,7 +1556,7 @@
   <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
     <div class="modal-card">
       <h2 style="font-size:20px; font-weight:800;" id="ownerTitle">Owner sign-in</h2>
-      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;" id="ownerHelp">Keep this page open. Read the pairing code to the person approving owner access. The code is not a password.</p>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;" id="ownerHelp">Send this code, then come back to this page. You can leave to message it. Owner access unlocks when you return.</p>
       <div id="ownerPairCode" style="font-size:28px; font-weight:800; letter-spacing:0.14em; text-align:center; padding:14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);">------</div>
       <p style="font-size:12px; color:var(--text-muted); text-align:center;" id="ownerPairStatus">Starting owner sign-in…</p>
       <button type="button" class="btn" id="ownerCloseBtn">Close</button>
@@ -2772,6 +2772,13 @@
         if (location.hash === "#owner") startOwnerPairing();
       }
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && ownerPairingActive) checkOwnerPairingNow();
+      });
+      window.addEventListener("pageshow", () => {
+        if (ownerPairingActive) checkOwnerPairingNow();
+      });
+
       document.getElementById("recoverySavedBtn").addEventListener("click", () => {
         document.getElementById("recoveryModal").classList.remove("open");
       });
@@ -2793,10 +2800,70 @@
           return "";
         }
       }
+      let ownerPairingActive = false;
+      let ownerPairingCode = "";
+      let ownerPairingSecret = "";
+      let ownerPairingExpiresAt = 0;
+      let ownerPairingTimer = 0;
+      function ownerAlreadySignedIn() {
+        const stored = readProStorage();
+        return !!(state.isPro && state.proOwner && stored && stored.sessionToken);
+      }
+      function finishOwnerPairing(data) {
+        ownerPairingActive = false;
+        if (ownerPairingTimer) clearTimeout(ownerPairingTimer);
+        applyProState(true, {
+          sessionToken: data.sessionToken,
+          plan: data.plan,
+          aiLimit: data.aiLimit,
+          aiUsed: data.aiUsed,
+          aiRemaining: data.aiRemaining,
+          owner: true,
+          verifiedAt: Date.now()
+        });
+        document.getElementById("ownerPairStatus").textContent = "Owner access is active on this device.";
+        showToast("Owner access unlocked.");
+      }
+      async function checkOwnerPairingNow() {
+        if (!ownerPairingActive || !ownerPairingSecret || !ownerPairingCode) return false;
+        const statusEl = document.getElementById("ownerPairStatus");
+        const poll = await postJson("/.netlify/functions/owner-pair-status", {
+          deviceSecret: ownerPairingSecret,
+          code: ownerPairingCode
+        });
+        if (poll.res.ok && poll.data.status === "approved" && poll.data.sessionToken) {
+          finishOwnerPairing(poll.data);
+          return true;
+        }
+        if (poll.res.status === 410 || poll.res.status === 404) {
+          ownerPairingActive = false;
+          statusEl.textContent = poll.data.error || "This code expired. Open Owner sign-in again.";
+          return true;
+        }
+        return false;
+      }
+      function scheduleOwnerPairingPoll() {
+        if (!ownerPairingActive) return;
+        if (Date.now() >= ownerPairingExpiresAt) {
+          ownerPairingActive = false;
+          document.getElementById("ownerPairStatus").textContent = "This code expired. Open Owner sign-in again.";
+          return;
+        }
+        ownerPairingTimer = setTimeout(async () => {
+          const done = await checkOwnerPairingNow();
+          if (!done) scheduleOwnerPairingPoll();
+        }, 2000);
+      }
       async function startOwnerPairing() {
         const modal = document.getElementById("ownerModal");
         const codeEl = document.getElementById("ownerPairCode");
         const statusEl = document.getElementById("ownerPairStatus");
+        if (ownerAlreadySignedIn()) {
+          modal.classList.add("open");
+          codeEl.textContent = "OWNER";
+          statusEl.textContent = "Owner access is already active on this device.";
+          return;
+        }
         modal.classList.add("open");
         const deviceSecret = getOwnerDeviceSecret();
         if (!deviceSecret) {
@@ -2808,31 +2875,14 @@
           statusEl.textContent = data.error || "Unable to start owner sign-in.";
           return;
         }
+        ownerPairingActive = true;
+        ownerPairingCode = data.code;
+        ownerPairingSecret = deviceSecret;
+        ownerPairingExpiresAt = Number(data.expiresAt) || (Date.now() + 15 * 60 * 1000);
         codeEl.textContent = data.code;
-        statusEl.textContent = data.instructions || "Waiting for approval…";
-        for (let i = 0; i < 90; i++) {
-          await new Promise((r) => setTimeout(r, 2000));
-          const poll = await postJson("/.netlify/functions/owner-pair-status", { deviceSecret, code: data.code });
-          if (poll.res.ok && poll.data.status === "approved" && poll.data.sessionToken) {
-            applyProState(true, {
-              sessionToken: poll.data.sessionToken,
-              plan: poll.data.plan,
-              aiLimit: poll.data.aiLimit,
-              aiUsed: poll.data.aiUsed,
-              aiRemaining: poll.data.aiRemaining,
-              owner: true,
-              verifiedAt: Date.now()
-            });
-            statusEl.textContent = "Owner access is active on this device.";
-            showToast("Owner access unlocked.");
-            return;
-          }
-          if (poll.res.status === 410 || poll.res.status === 404) {
-            statusEl.textContent = poll.data.error || "Pairing expired. Reload and try again.";
-            return;
-          }
-        }
-        statusEl.textContent = "Still waiting. Keep this page open and ask for approval again if needed.";
+        statusEl.textContent = data.instructions || "Send this code, then come back to this page.";
+        const claimed = await checkOwnerPairingNow();
+        if (!claimed) scheduleOwnerPairingPoll();
       }
       async function resumePendingAiJob() {
         let job = null;

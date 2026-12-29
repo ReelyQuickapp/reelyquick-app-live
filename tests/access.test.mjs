@@ -132,6 +132,45 @@ test("owner pairing is one-time and requires the device secret", async () => {
   assert.equal(reused.status, 410);
 });
 
+test("reopening owner sign-in reuses a pending pairing and claims an approved one", async () => {
+  installTestEnv();
+  const secret = "c".repeat(40);
+  const first = await pairStart(authRequest("https://app.reelyquickapp.com/.netlify/functions/owner-pair-start", {
+    body: { deviceSecret: secret },
+  }));
+  const firstBody = await first.json();
+  const second = await pairStart(authRequest("https://app.reelyquickapp.com/.netlify/functions/owner-pair-start", {
+    body: { deviceSecret: secret },
+  }));
+  const secondBody = await second.json();
+  assert.equal(second.status, 200);
+  assert.equal(secondBody.code, firstBody.code);
+  assert.equal(secondBody.status, "pending");
+
+  await globalThis.__RQ_TEST_STORE.setJSON(`owner-approve/${firstBody.code}`, { approved: true });
+
+  const reopen = await pairStart(authRequest("https://app.reelyquickapp.com/.netlify/functions/owner-pair-start", {
+    body: { deviceSecret: secret },
+  }));
+  const reopenBody = await reopen.json();
+  assert.equal(reopen.status, 200);
+  assert.equal(reopenBody.code, firstBody.code);
+  assert.equal(reopenBody.status, "approved");
+
+  const stranger = await pairStatus(authRequest("https://app.reelyquickapp.com/.netlify/functions/owner-pair-status", {
+    body: { deviceSecret: "d".repeat(40), code: firstBody.code },
+  }));
+  assert.equal(stranger.status, 404);
+
+  const claimed = await pairStatus(authRequest("https://app.reelyquickapp.com/.netlify/functions/owner-pair-status", {
+    body: { deviceSecret: secret, code: reopenBody.code },
+  }));
+  const claimedBody = await claimed.json();
+  assert.equal(claimed.status, 200);
+  assert.equal(claimedBody.owner, true);
+  assert.ok(claimedBody.sessionToken);
+});
+
 test("status lookup rejects another caller's job and client fal URLs", async () => {
   installTestEnv();
   installStripeMock(stripeState());
