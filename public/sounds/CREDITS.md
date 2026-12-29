@@ -6,8 +6,8 @@ Freesound original WAV downloads require a logged-in account, so the working fil
 
 | File | Sound | Author | Source page | License | Edit |
 | --- | --- | --- | --- | --- | --- |
-| `whoosh.mp3` | Squeaky clean wipe | WolffVisuals | https://freesound.org/people/WolffVisuals/sounds/399587/ | CC0 1.0 | Trimmed the squeakiest cloth-on-glass section: a couple of back-and-forth window-wipe strokes. Slowed to about 75% speed |
-| `swoosh.mp3` | Barber clipper strokes | Breviceps | https://freesound.org/people/Breviceps/sounds/457026/ | CC0 1.0 | The rising-flick stroke from the previous clip, repeated three times. Each stroke gently slowed, with a short gap between strokes |
+| `whoosh.mp3` | Squeaky clean wipe | WolffVisuals | https://freesound.org/people/WolffVisuals/sounds/399587/ | CC0 1.0 | Trimmed the squeakiest cloth-on-glass section, slowed to about 75% speed, then played twice with a short gap. Speed of each wipe is unchanged |
+| `swoosh.mp3` | Barber clipper strokes | Breviceps | https://freesound.org/people/Breviceps/sounds/457026/ | CC0 1.0 | The rising-flick stroke, slowed once from the unstretched clip to about 75% of the previous approved speed, and played twice with a short gap |
 | `zap.mp3` | Tattoo machine | nickred | https://freesound.org/people/nickred/sounds/867765/ | CC0 1.0 | Trimmed tattoo-parlour machine recording, slowed to about 75% speed |
 | `squeak.mp3` | Hammer and nail | LiezelDippenaar | https://freesound.org/people/LiezelDippenaar/sounds/707525/ | CC0 1.0 | Five short hammer hits cut from the two strikes in the same recording. Hits gently slowed and spaced farther apart |
 | `nailtaps.mp3` | Three finger snaps | OwlStorm | https://freesound.org/people/OwlStorm/sounds/151214/ | CC0 1.0 | One finger snap played three times, with wider gaps so the clip lasts about 1.33 times as long. No CC0 recording of a woman saying "girl" was found, so no voice was added |
