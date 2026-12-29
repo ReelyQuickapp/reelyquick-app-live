@@ -121,6 +121,12 @@
       white-space: nowrap;
     }
     .pricing-pill:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.65); }
+    .pricing-pill.is-pro {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--pro-soft);
+      color: #fbbf24;
+    }
+    .pricing-pill.is-pro:hover { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.75); }
 
     .help-circle-btn {
       width: 34px;
@@ -263,6 +269,9 @@
     .phone-frame.ratio-16x9 { width: 100%; height: auto; }
 
     #previewCanvas { width: 100%; height: 100%; display: block; }
+    #aiPreviewVideo {
+      position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+    }
 
     .rec-badge {
       position: absolute; top: 12px; left: 12px;
@@ -380,6 +389,18 @@
       border-radius: 2px;
     }
     .sfx-marker.muted { opacity: 0.4; }
+    .sfx-span {
+      position: absolute;
+      top: 50%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.42);
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 2;
+      min-width: 6px;
+    }
+    .sfx-span.muted { opacity: 0.35; }
 
     input[type="range"] {
       -webkit-appearance: none;
@@ -410,10 +431,19 @@
       border: 2.5px solid var(--accent);
       cursor: pointer;
     }
-    #sfxTimeSlider::-webkit-slider-thumb {
+    #sfxLengthSlider::-webkit-slider-thumb {
       border-color: var(--sfx);
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
     }
+    #sfxLengthSlider::-moz-range-thumb {
+      border-color: var(--sfx);
+    }
+    .sfx-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .sfx-repeat-row { margin-top: 4px; }
 
     .transport-row {
       display: flex;
@@ -770,12 +800,20 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 430px;
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
       background: var(--surface); border: 1px solid #30364a;
       border-radius: 20px; padding: 22px;
       box-shadow: 0 28px 70px rgba(0,0,0,0.72);
       display: flex; flex-direction: column; gap: 16px;
     }
-    .pricing-modal-card { max-width: 620px; }
+    .pricing-modal-card { max-width: 760px; }
+    .pricing-modal-head {
+      position: sticky; top: -22px; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: -22px -22px 0; padding: 16px 22px 10px;
+      background: var(--surface);
+    }
     .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .price-card {
       padding: 14px 12px; border-radius: 14px;
@@ -783,12 +821,116 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .price-card.featured { border-color: var(--accent); background: var(--accent-soft); }
+    .price-card.popular { border-color: #f59e0b; background: var(--pro-soft); }
     .price-tier { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .price-card.featured .price-tier { color: var(--accent); }
+    .price-card.popular .price-tier { color: #fbbf24; }
+    .price-badge {
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .price-card .btn { width: 100%; margin-top: auto; }
+    .ai-magic-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-quota-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--pro-soft);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .ai-progress {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      background: var(--accent-soft);
+      color: #a5f3fc;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .ai-progress.show { display: block; }
+    .ai-clip-actions {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-clip-actions.show { display: flex; }
+    .ai-duration-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .price-val { font-size: 22px; font-weight: 800; color: #fff; }
     .price-sub { font-size: 11px; color: var(--text-muted); }
     .price-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11.5px; color: #d6dce8; }
     .price-list li::before { content: "✓ "; color: var(--sfx); font-weight: 800; }
+    .pro-active-note {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--pro-soft);
+      color: #fbbf24;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pro-restore {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pro-restore-toggle {
+      align-self: flex-start;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pro-restore-toggle:hover { color: var(--text); }
+    .pro-restore-form {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pro-restore-form.open { display: flex; }
+    .pro-restore-form .text-input { flex: 1; min-width: 180px; height: 38px; font-size: 13px; }
+    .pro-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pro-signout-link {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 6px 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pro-signout-link:hover { color: var(--text); }
     .badge-pro {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 8px; border-radius: 999px;
@@ -934,7 +1076,7 @@
 
       <div class="topbar-right">
         <button type="button" class="feedback-pill" id="feedbackBtn" title="Send beta feedback or request a sound/transition">Feedback</button>
-        <button type="button" class="pricing-pill" id="pricingBtn" title="Free forever · View optional PRO pricing">
+        <button type="button" class="pricing-pill" id="pricingBtn" title="Free forever · View Pro All-Access">
           Free &middot; $0
         </button>
         <button type="button" class="help-circle-btn" id="helpMenuBtn" aria-label="Help menu" aria-expanded="false">?</button>
@@ -949,11 +1091,15 @@
           </button>
           <button type="button" class="help-menu-item" id="menuPricingBtn" role="menuitem">
             <span>Compare plans</span>
-            <span style="color:var(--text-muted); font-size:11px;">$0 / $4.99</span>
+            <span style="color:var(--text-muted); font-size:11px;">$0 / $10.99</span>
           </button>
           <button type="button" class="help-menu-item" id="menuFeedbackBtn" role="menuitem">
             <span>Beta feedback</span>
             <span style="color:#f0abfc; font-size:11px;">Live</span>
+          </button>
+          <button type="button" class="help-menu-item" id="menuOwnerBtn" role="menuitem">
+            <span>Owner sign-in</span>
+            <span style="color:var(--text-muted); font-size:11px;">Pair</span>
           </button>
         </div>
       </div>
@@ -966,6 +1112,7 @@
           <div class="phone-frame" id="phoneFrame" title="Tap to Play / Pause">
             <div class="rec-badge" id="recBadge"><span class="rec-dot"></span>REC <span id="recPct">0%</span></div>
             <canvas id="previewCanvas" width="720" height="1280"></canvas>
+            <video id="aiPreviewVideo" playsinline muted preload="auto" crossorigin="anonymous"></video>
             <div class="safe-zone platform-reels" id="safeZoneOverlay" aria-hidden="true">
               <div class="sz-top" id="szTopLabel">Reels Top UI</div>
               <div class="sz-center-guide"></div>
@@ -989,6 +1136,7 @@
                 <span class="sfx-marker-stem"></span>
               </div>
               <div class="timeline-track-wrap" id="timelineTrackWrap">
+                <div class="sfx-span" id="sfxSpan" aria-hidden="true"></div>
                 <div class="reveal-marker" id="revealMarker" title="Transition reveal start"></div>
                 <input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Playback scrubber" />
               </div>
@@ -1026,7 +1174,7 @@
           <!-- Niche Starters -->
           <div class="field-block">
             <div class="block-label">
-              <span class="label-with-tip">Quick starter<button type="button" class="tip-btn" data-tip-title="One-Tap Starter" data-tip="Tap your craft to instantly load matching demo photos (unless you uploaded your own), transition, color, pacing, sound, and captions." aria-label="Starter info">?</button></span>
+              <span class="label-with-tip">Quick starter<button type="button" class="tip-btn" data-tip-title="One-Tap Starter" data-tip="Tap your craft to instantly load matching demo photos (unless you uploaded your own), transition, color, pacing, captions, and matching sound. A sound you already picked on the Sound page stays selected." aria-label="Starter info">?</button></span>
             </div>
             <div class="niche-row" id="nicheStarterRow">
               <button type="button" class="starter-pill" data-starter="tattoo">Tattoo Studio</button>
@@ -1112,33 +1260,46 @@
             </div>
           </div>
 
-          <!-- Single Quiet "More options" Collapsible Drawer (Custom Prompt + Hook/Brand) -->
+          <div class="soft-box ai-magic-box" id="aiMagicBox">
+            <div class="block-label">
+              <span class="label-with-tip">AI Magic Transition (Pro)<button type="button" class="tip-btn" data-tip-title="AI Magic Transition" data-tip="Pro members can generate a real Before-to-After AI video. Free users can still match a built-in preset instantly." aria-label="AI Magic Transition info">?</button></span>
+              <span class="ai-quota-badge" id="aiQuotaBadge">Pro AI</span>
+            </div>
+            <textarea class="textarea-input" id="customPromptInput" style="min-height:68px;" placeholder='e.g. cinematic morph from dusty before to glossy after, or gold lightning 10s'></textarea>
+            <div class="chip-row">
+              <button type="button" class="chip prompt-chip" data-prompt='gold lightning, slow 10s reveal'>Gold lightning 10s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='crimson liquid pour, fast 5s, "WATCH THIS"'>Crimson pour 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='shatter glass cyan, 5s, zoom punch'>Shatter glass 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='beauty nails crimson, 5s'>Beauty nails 5s</button>
+              <button type="button" class="chip prompt-chip" data-prompt='emerald zoom punch, 5s'>Emerald zoom 5s</button>
+            </div>
+            <div class="block-label">
+              <span>AI clip length</span>
+            </div>
+            <div class="ai-duration-row" id="aiDurationGroup">
+              <button type="button" class="choice-pill ai-duration-btn" data-duration="3">3s</button>
+              <button type="button" class="choice-pill ai-duration-btn active" data-duration="5">5s</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="applyPromptBtn">Match Built-in Preset</button>
+              <button type="button" class="btn btn-primary btn-sm" id="generateAiBtn">✨ Generate AI Transition</button>
+              <button type="button" class="btn btn-sm" id="clearPromptBtn">Clear</button>
+            </div>
+            <div class="ai-progress" id="aiProgress" role="status">Generating AI transition… often 1–2 minutes</div>
+            <div class="ai-clip-actions" id="aiClipActions">
+              <button type="button" class="btn btn-sm" id="clearAiClipBtn">Clear AI Clip</button>
+              <a class="btn btn-sm" id="downloadAiMp4Btn" href="#" download="reelyquick-ai-transition.mp4">Download raw AI MP4</a>
+            </div>
+            <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
+          </div>
+
+          <!-- Single Quiet "More options" Collapsible Drawer (Hook/Brand) -->
           <details class="quiet-drawer">
             <summary>
-              <span>More options (Custom prompt, hook &amp; badge)</span>
+              <span>More options (Hook &amp; badge)</span>
               <span class="drawer-chev">&#9660;</span>
             </summary>
             <div class="drawer-inner">
-              <div class="field-block">
-                <div class="block-label">
-                  <span class="label-with-tip">Custom prompt<button type="button" class="tip-btn" data-tip-title="Custom Prompt" data-tip="Live AI video API coming in next beta update — currently maps keywords to instant built-in presets." aria-label="Custom prompt info">?</button></span>
-                </div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:-2px;">Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets.</div>
-                <textarea class="textarea-input" id="customPromptInput" style="min-height:68px;" placeholder='e.g. shatter glass cyan fast 5s, or pink nails asmr taps, "WAIT FOR IT"'></textarea>
-                <div class="chip-row">
-                  <button type="button" class="chip prompt-chip" data-prompt='gold lightning zap, slow 10s reveal with bass drop'>Gold lightning 10s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='crimson liquid pour, fast 5s, "WATCH THIS"'>Crimson pour 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='shatter glass cyan, 5s, zoom punch'>Shatter glass 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='beauty nails asmr taps, crimson, 5s'>Nail taps 5s</button>
-                  <button type="button" class="chip prompt-chip" data-prompt='emerald zoom punch, 5s, silent'>Emerald zoom silent</button>
-                </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="applyPromptBtn">Apply Prompt</button>
-                  <button type="button" class="btn btn-sm" id="clearPromptBtn">Clear</button>
-                </div>
-                <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
-              </div>
-
               <div class="grid-2">
                 <div class="field-block">
                   <div class="block-label">
@@ -1171,7 +1332,7 @@
         <section class="panel" id="panel-2" role="tabpanel">
           <div class="soft-box">
             <div class="block-label">
-              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="All sounds are synthesized directly in your browser. PRO packs ($4.99 single / $9.99/mo) can be tested live with Try Preview." aria-label="Sound info">?</button></span>
+              <span class="label-with-tip">Sound effect<button type="button" class="tip-btn" data-tip-title="Transition Sound" data-tip="Pick the transition sound here. PRO sound packs can be tested live with Try Preview." aria-label="Sound info">?</button></span>
             </div>
             <div class="picker-row">
               <select class="select-input" id="soundSelect" aria-label="Select sound effect"></select>
@@ -1189,11 +1350,20 @@
 
           <div class="soft-box">
             <div class="block-label">
-              <span class="label-with-tip">SFX timing<button type="button" class="tip-btn" data-tip-title="Custom SFX Timing" data-tip="Slide here or drag the green SFX marker directly along the video timeline on the left so the sound hits exactly when your transition peaks." aria-label="SFX timing info">?</button></span>
-              <strong id="sfxTimeReadout" style="color:var(--sfx); font-variant-numeric:tabular-nums;">2.2s</strong>
+              <span class="label-with-tip">SFX length<button type="button" class="tip-btn" data-tip-title="SFX Length" data-tip="Make the sound effect shorter or longer. 0.5× is snappier, 2.0× stretches it out. Drag the green SFX marker on the video timeline to set when it hits." aria-label="SFX length info">?</button></span>
+              <strong id="sfxLengthReadout" style="color:var(--sfx); font-variant-numeric:tabular-nums;">1.0×</strong>
             </div>
-            <input type="range" id="sfxTimeSlider" min="0" max="8" step="0.1" value="2.2" aria-label="Sound effect timing in seconds" />
-            <span style="font-size:12px; color:var(--text-muted);">Tip: You can also drag the <strong style="color:var(--sfx);">SFX</strong> handle directly on the timeline under the video.</span>
+            <input type="range" id="sfxLengthSlider" min="0.5" max="2" step="0.1" value="1" aria-label="Sound effect length" />
+            <div class="block-label sfx-repeat-row">
+              <span class="label-with-tip">Repeat<button type="button" class="tip-btn" data-tip-title="SFX Repeat" data-tip="Play the sound once, twice, three times, or loop it until the reel ends. Repeats stay spaced so they fit the remaining reel time." aria-label="SFX repeat info">?</button></span>
+            </div>
+            <div class="grid-4" id="sfxRepeatGroup">
+              <button type="button" class="choice-pill sfx-repeat-btn active" data-repeat="1">1×</button>
+              <button type="button" class="choice-pill sfx-repeat-btn" data-repeat="2">2×</button>
+              <button type="button" class="choice-pill sfx-repeat-btn" data-repeat="3">3×</button>
+              <button type="button" class="choice-pill sfx-repeat-btn" data-repeat="loop">Loop</button>
+            </div>
+            <span class="sfx-hint">Drag the <strong style="color:var(--sfx);">SFX</strong> handle on the timeline under the video to set timing.</span>
           </div>
 
           <div class="soft-box">
@@ -1309,53 +1479,87 @@
     </div>
   </div>
 
-  <!-- Transparent Pricing & Mock PRO Unlock Modal -->
+  <!-- Pricing & Pro All-Access Modal -->
   <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <div class="modal-card pricing-modal-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div class="pricing-modal-head">
         <span class="badge-pro" id="proModalBadge">ReelyQuick &middot; AI Before &amp; After Reel Maker</span>
         <button type="button" class="tip-popover-close" id="proCloseBtn" aria-label="Close">&times;</button>
       </div>
       <div>
         <h2 style="font-size:20px; font-weight:800;" id="proModalTitle">No credits. No login wall.</h2>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade only for optional PRO packs. <strong>Mock checkout only</strong> — no real billing.</p>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px; line-height:1.45;" id="proModalDesc">Big reveals. Zero editing. Create and export unlimited reels free forever—upgrade to Pro for AI transitions, every PRO pack, and clean exports.</p>
       </div>
+      <div class="pro-active-note" id="proActiveNote">Pro is active</div>
       <div class="pricing-grid">
         <div class="price-card">
           <div class="price-tier">Free</div>
           <div class="price-val">$0</div>
           <div class="price-sub">Forever &bull; No credits</div>
           <ul class="price-list">
-            <li>Unlimited WebM/PNG exports</li>
+            <li>Unlimited video &amp; PNG exports</li>
             <li>Core transitions &amp; SFX</li>
             <li>All 4 aspect ratios</li>
           </ul>
         </div>
-        <div class="price-card">
-          <div class="price-tier">Single Pack</div>
-          <div class="price-val">$4.99</div>
-          <div class="price-sub">One-time unlock</div>
-          <ul class="price-list">
-            <li>Keep 1 PRO effect forever</li>
-            <li>Clean export (no tag)</li>
-            <li>Instant unlock</li>
-          </ul>
-        </div>
         <div class="price-card featured">
-          <div class="price-tier">Pro All-Access</div>
-          <div class="price-val">$9.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
-          <div class="price-sub">Cancel anytime</div>
+          <div class="price-tier">Pro Starter</div>
+          <div class="price-val">$10.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-sub">10 AI transitions/mo</div>
           <ul class="price-list">
+            <li>10 AI transitions/month</li>
             <li>All PRO transitions &amp; FX</li>
             <li>All PRO sound packs</li>
-            <li>Priority niche templates</li>
+            <li>Clean exports</li>
           </ul>
+          <button type="button" class="btn btn-primary btn-sm pro-plan-btn" data-plan="starter">Upgrade Starter</button>
+        </div>
+        <div class="price-card popular">
+          <span class="price-badge">Most Popular</span>
+          <div class="price-tier">Pro Plus</div>
+          <div class="price-val">$19.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-sub">20 AI transitions/mo</div>
+          <ul class="price-list">
+            <li>20 AI transitions/month</li>
+            <li>All PRO transitions &amp; FX</li>
+            <li>All PRO sound packs</li>
+            <li>Clean exports</li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-sm pro-plan-btn" data-plan="plus">Upgrade Plus</button>
         </div>
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-        <button type="button" class="btn" id="proTryBtn">Try Preview</button>
-        <button type="button" class="btn btn-primary" id="proUnlockBtn">Unlock (Demo)</button>
+      <div class="pro-restore" id="proRestoreWrap">
+        <button type="button" class="pro-restore-toggle" id="proRestoreToggle">Already Pro? Restore with recovery code</button>
+        <form class="pro-restore-form" id="proRestoreForm">
+          <input type="text" class="text-input" id="proRestoreEmail" placeholder="RQ-XXXXXXXXXX" autocomplete="off" spellcheck="false" />
+          <button type="submit" class="btn btn-sm" id="proRestoreBtn">Restore</button>
+        </form>
       </div>
+      <div class="pro-modal-actions">
+        <button type="button" class="btn" id="proTryBtn">Try Preview</button>
+        <button type="button" class="btn btn-primary" id="proUpgradeBtn">Upgrade to Pro Starter — $10.99/mo</button>
+        <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
+        <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="recoveryModal" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+    <div class="modal-card">
+      <h2 style="font-size:20px; font-weight:800;" id="recoveryTitle">Save your recovery code</h2>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;">This code restores Pro on another phone or computer. Email alone cannot restore access. Save it somewhere private.</p>
+      <div id="recoveryCodeValue" style="font-size:22px; font-weight:800; letter-spacing:0.08em; text-align:center; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);"></div>
+      <button type="button" class="btn btn-primary" id="recoverySavedBtn">I saved this code</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+    <div class="modal-card">
+      <h2 style="font-size:20px; font-weight:800;" id="ownerTitle">Owner sign-in</h2>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;" id="ownerHelp">Send this code, then come back to this page. You can leave to message it. Owner access unlocks when you return.</p>
+      <div id="ownerPairCode" style="font-size:28px; font-weight:800; letter-spacing:0.14em; text-align:center; padding:14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);">------</div>
+      <p style="font-size:12px; color:var(--text-muted); text-align:center;" id="ownerPairStatus">Starting owner sign-in…</p>
+      <button type="button" class="btn" id="ownerCloseBtn">Close</button>
     </div>
   </div>
 
@@ -1435,26 +1639,34 @@
         { id: "fade",     cat: "Clean & Fast (Free)",    name: "Clean Fade",          pro: false },
         { id: "electric", cat: "High Energy (Free)",     name: "Electric Arc Reveal", pro: false },
         { id: "zoom",     cat: "High Energy (Free)",     name: "Zoom Punch",          pro: false },
-        { id: "ink",      cat: "PRO Pack ($4.99 / $9.99mo)", name: "Ink Splash Reveal",   pro: true },
-        { id: "shimmer",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Gold Shimmer Sweep",  pro: true },
-        { id: "glitch",   cat: "PRO Pack ($4.99 / $9.99mo)", name: "Cyber Glitch Tear",   pro: true },
-        { id: "shatter",  cat: "PRO Pack ($4.99 / $9.99mo)", name: "Shatter Glass Burst", pro: true }
+        { id: "ink",      cat: "PRO Pack", name: "Ink Splash Reveal",   pro: true },
+        { id: "shimmer",  cat: "PRO Pack", name: "Gold Shimmer Sweep",  pro: true },
+        { id: "glitch",   cat: "PRO Pack", name: "Cyber Glitch Tear",   pro: true },
+        { id: "shatter",  cat: "PRO Pack", name: "Shatter Glass Burst", pro: true }
       ];
 
       const SOUNDS = [
-        { id: "whoosh", cat: "Free Sounds",                   name: "Pour Whoosh",           pro: false },
-        { id: "zap",    cat: "Free Sounds",                   name: "Crackling Electric Arc", pro: false },
-        { id: "bass",   cat: "Free Sounds",                   name: "Bass Drop",             pro: false },
-        { id: "snap",   cat: "Free Sounds",                   name: "Camera Snap",           pro: false },
-        { id: "swoosh", cat: "Free Sounds",                   name: "Clean Swoosh",          pro: false },
-        { id: "squeak", cat: "Free Sounds",                   name: "Wipe Squeak",           pro: false },
-        { id: "nailtaps", cat: "Free Sounds",                 name: "ASMR Nail Taps",        pro: false },
-        { id: "silent", cat: "Free Sounds",                   name: "Silent (No SFX)",       pro: false },
-        { id: "boom",   cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Demonic Sub-Bass Boom", pro: true },
-        { id: "riser",  cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Cinema Riser & Slam",   pro: true },
-        { id: "glitch", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Neon Glitch Pack",      pro: true },
-        { id: "luxury", cat: "PRO Packs ($4.99 / $9.99mo)",   name: "Luxury Studio Hit",     pro: true }
+        { id: "whoosh", cat: "Craft sounds", name: "Squeaky clean wipe", pro: false },
+        { id: "swoosh", cat: "Craft sounds", name: "Barber clipper",      pro: false },
+        { id: "zap",    cat: "Craft sounds", name: "Tattoo machine",      pro: false },
+        { id: "squeak", cat: "Craft sounds", name: "Hammer and nail",     pro: false },
+        { id: "nailtaps", cat: "Craft sounds", name: "Three finger snaps", pro: false },
+        { id: "bass",   cat: "Free sounds", name: "Bass drop",           pro: false },
+        { id: "snap",   cat: "Free sounds", name: "Camera snap",         pro: false },
+        { id: "silent", cat: "Free sounds", name: "Silent (No SFX)",     pro: false },
+        { id: "boom",   cat: "PRO packs",   name: "Cinema boom",         pro: true },
+        { id: "riser",  cat: "PRO packs",   name: "Riser and slam",      pro: true },
+        { id: "glitch", cat: "PRO packs",   name: "Neon glitch",         pro: true },
+        { id: "luxury", cat: "PRO packs",   name: "Luxury chime hit",    pro: true }
       ];
+      const SOUND_ID_ALIASES = {
+        whoosh: "whoosh", zap: "zap", bass: "bass", snap: "snap", swoosh: "swoosh",
+        squeak: "squeak", nailtaps: "nailtaps", silent: "silent", boom: "boom",
+        riser: "riser", glitch: "glitch", luxury: "luxury"
+      };
+      function resolveSoundId(id) {
+        return SOUND_ID_ALIASES[id] || id;
+      }
 
       const PLATFORMS = {
         reels:  { label: "Reels Top UI", tip: "Hook in line 1 before \"...more\" · 8–12 tags." },
@@ -1496,7 +1708,7 @@
         {
           step: "Step 2 of 3 · Sound",
           title: "Time your sound effect",
-          desc: "Pick a Free or PRO sound (including Wipe Squeak & ASMR Nail Taps), then drag the green SFX marker right on the timeline to match your reveal.",
+          desc: "Open the Sound page to pick a craft or PRO sound, then drag the green SFX marker on the timeline to match your reveal.",
           icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
         },
         {
@@ -1518,8 +1730,11 @@
         preset: "liquid",
         presetIsPreview: false,
         soundId: "whoosh",
+        soundChosenByUser: false,
         soundMuted: false,
         sfxTime: 2.2,
+        sfxLength: 1,
+        sfxRepeat: "1",
         volume: 0.8,
         accent: "#06b6d4",
         accentName: "Cyan",
@@ -1535,6 +1750,17 @@
         captionIndex: 0,
         customPrompt: "",
         unlockedPro: new Set(),
+        isPro: false,
+        proEmail: null,
+        proCustomerId: null,
+        proPlan: null,
+        aiLimit: 0,
+        aiUsed: 0,
+        aiRemaining: 0,
+        aiDuration: "5",
+        aiClipActive: false,
+        aiVideoUrl: null,
+        aiPrevDuration: 8,
         playing: false,
         currentTime: 0,
         lastTs: 0,
@@ -1549,15 +1775,22 @@
       // ---------- DOM Refs ----------
       const canvas = document.getElementById("previewCanvas");
       const ctx = canvas.getContext("2d");
+      const aiPreviewVideo = document.getElementById("aiPreviewVideo");
+      const aiQuotaBadge = document.getElementById("aiQuotaBadge");
+      const aiProgress = document.getElementById("aiProgress");
+      const aiClipActions = document.getElementById("aiClipActions");
+      const generateAiBtn = document.getElementById("generateAiBtn");
+      const downloadAiMp4Btn = document.getElementById("downloadAiMp4Btn");
       const phoneFrame = document.getElementById("phoneFrame");
       const scrubber = document.getElementById("scrubber");
       const timeReadout = document.getElementById("timeReadout");
       const revealMarker = document.getElementById("revealMarker");
       const sfxMarker = document.getElementById("sfxMarker");
       const sfxMarkerLabel = document.getElementById("sfxMarkerLabel");
+      const sfxSpan = document.getElementById("sfxSpan");
       const timelineTrackWrap = document.getElementById("timelineTrackWrap");
-      const sfxTimeSlider = document.getElementById("sfxTimeSlider");
-      const sfxTimeReadout = document.getElementById("sfxTimeReadout");
+      const sfxLengthSlider = document.getElementById("sfxLengthSlider");
+      const sfxLengthReadout = document.getElementById("sfxLengthReadout");
       const playPauseBtn = document.getElementById("playPauseBtn");
       const playPauseLabel = document.getElementById("playPauseLabel");
       const playIcon = document.getElementById("playIcon");
@@ -1620,6 +1853,49 @@
       function hexToRgba(hex, a) { const n = parseInt(hex.replace("#", ""), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
 
       // ---------- SFX Timing Marker Sync ----------
+      const SFX_BASE_DURATIONS = {
+        whoosh: 1.54, zap: 1.59, bass: 1.83, snap: 0.76, swoosh: 2.40,
+        boom: 2.30, riser: 2.56, glitch: 1.57, squeak: 1.46, nailtaps: 1.23, luxury: 1.99
+      };
+      function getSfxBaseDuration(id = state.soundId) {
+        if (decodedSfxBuffers[id] && decodedSfxBuffers[id].duration) return decodedSfxBuffers[id].duration;
+        return SFX_BASE_DURATIONS[id] || 0.8;
+      }
+      function getSfxPlayDuration(id = state.soundId) {
+        return Math.max(0.04, getSfxBaseDuration(id) * state.sfxLength);
+      }
+      function getPlaybackEndTime() {
+        if (state.soundMuted || state.soundId === "silent") return state.duration;
+        const plan = getSfxRepeatOffsets(true);
+        return Math.max(state.duration, state.sfxTime + plan.totalDur);
+      }
+      function getSfxRepeatOffsets(fitToReel = true, id = state.soundId) {
+        const playDur = getSfxPlayDuration(id);
+        const gap = Math.max(0.07, Math.min(0.16, playDur * 0.14));
+        const step = playDur + gap;
+        const available = fitToReel ? Math.max(playDur, state.duration - state.sfxTime) : Infinity;
+        let count = state.sfxRepeat === "loop"
+          ? Math.max(1, Math.floor((available + gap) / step) || 1)
+          : Math.max(1, Number(state.sfxRepeat) || 1);
+        if (fitToReel) {
+          const maxFit = Math.max(1, Math.floor((available + gap) / step) || 1);
+          count = Math.min(count, maxFit);
+        }
+        if (!fitToReel && state.sfxRepeat === "loop") count = 4;
+        const offsets = [];
+        for (let i = 0; i < count; i++) offsets.push(i * step);
+        return { offsets, playDur, gap, step, totalDur: offsets.length ? offsets[offsets.length - 1] + playDur : playDur };
+      }
+      function updateSfxSpan() {
+        if (!sfxSpan) return;
+        const muted = state.soundMuted || state.soundId === "silent";
+        const plan = getSfxRepeatOffsets(true);
+        const startPct = (state.sfxTime / Math.max(0.001, state.duration)) * 100;
+        const widthPct = Math.min(100 - startPct, (plan.totalDur / Math.max(0.001, state.duration)) * 100);
+        sfxSpan.style.left = `${startPct}%`;
+        sfxSpan.style.width = `${Math.max(1.2, widthPct)}%`;
+        sfxSpan.classList.toggle("muted", muted);
+      }
       function setSfxTime(sec, clamp = true) {
         const val = clamp ? Math.max(0, Math.min(state.duration, sec)) : sec;
         state.sfxTime = Math.round(val * 10) / 10;
@@ -1627,10 +1903,25 @@
         sfxMarker.style.left = `${pct}%`;
         sfxMarkerLabel.textContent = state.soundMuted || state.soundId === "silent" ? "SFX OFF" : `⚡ SFX ${state.sfxTime.toFixed(1)}s`;
         sfxMarker.classList.toggle("muted", state.soundMuted || state.soundId === "silent");
-        sfxTimeSlider.max = String(state.duration);
-        sfxTimeSlider.value = String(state.sfxTime);
-        sfxTimeReadout.textContent = `${state.sfxTime.toFixed(1)}s`;
+        updateSfxSpan();
         updateReusablePrompt();
+      }
+      function setSfxLength(value, preview = false) {
+        state.sfxLength = Math.max(0.5, Math.min(2, Math.round(Number(value) * 10) / 10));
+        sfxLengthSlider.value = String(state.sfxLength);
+        sfxLengthReadout.textContent = `${state.sfxLength.toFixed(1)}×`;
+        updateSfxSpan();
+        updateExportMeta();
+        updateReusablePrompt();
+        if (preview && !state.soundMuted && state.soundId !== "silent") playSound(state.soundId, true);
+      }
+      function setSfxRepeat(value, preview = false) {
+        state.sfxRepeat = value === "loop" ? "loop" : String(Math.max(1, Math.min(3, Number(value) || 1)));
+        document.querySelectorAll(".sfx-repeat-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.repeat === state.sfxRepeat));
+        updateSfxSpan();
+        updateExportMeta();
+        updateReusablePrompt();
+        if (preview && !state.soundMuted && state.soundId !== "silent") playSound(state.soundId, true);
       }
 
       // Draggable SFX marker on timeline (mouse + touch)
@@ -1666,18 +1957,26 @@
         if (e.key === "ArrowRight") { e.preventDefault(); setSfxTime(state.sfxTime + 0.1); }
       });
 
-      sfxTimeSlider.addEventListener("input", (e) => {
-        setSfxTime(Number(e.target.value));
-        state.sfxTriggeredInCycle = state.currentTime > state.sfxTime;
+      sfxLengthSlider.addEventListener("input", (e) => setSfxLength(e.target.value, false));
+      sfxLengthSlider.addEventListener("change", (e) => setSfxLength(e.target.value, true));
+      document.querySelectorAll(".sfx-repeat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setSfxRepeat(btn.dataset.repeat, true));
       });
 
       // ---------- Web Audio API Synth ----------
       let audioCtx = null, audioDest = null;
-      // Real user-supplied audio clips (trimmed, normalized mono 32kHz MP3, base64-embedded)
-      const REAL_SFX_DATA = {
-        zap: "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",
-        nailtaps: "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k4ZE8dSiVz2j59uCJjKFEkwYCNWZuqWyrGb9WY+qu3/GpVmqqTH+pfmKUsxjPm/QrUMZ6obzGMXmNKUz/yl+b5SsUptH5f//1aUSyb0FN+MN6Cgr/O6DBQUqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqoAJbRDDn/yMj5ZZczWWA0dFZQQOA4DwLCwkDwCCQsJDYSFhb///WKzAqKiqX///+oWFkAIWFm////7WMSrg87luRAMoGvJdC5hQPGJufmAqKipkCioqIzAVFRUMgUVFRGYCorVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMShg8nEZoLggGyAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==",
-        squeak: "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hCS08Gpv43duDoQ3GJfAjzMRS+QmoMpkLDskeeEJmAYkCPQvHONNMTUkiSNAjLz+aNKKLZ2dnZrzc///2WejTij4uNzf9ypo04SBmP/7WMTzA9H80xYt5SXCHZaZgcw9mB419bTUVFCT/gIXZ+oX4sK//WKf//ZVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMS2A87k3JCs4MlAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7WMR6A8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=="
+      const SFX_FILES = {
+        whoosh: "sounds/whoosh.mp3?v=owner1",
+        swoosh: "sounds/swoosh.mp3?v=owner2",
+        zap: "sounds/zap.mp3",
+        squeak: "sounds/squeak.mp3",
+        nailtaps: "sounds/nailtaps.mp3",
+        bass: "sounds/bass.mp3",
+        snap: "sounds/snap.mp3",
+        boom: "sounds/boom.mp3",
+        riser: "sounds/riser.mp3",
+        glitch: "sounds/glitch.mp3",
+        luxury: "sounds/luxury.mp3"
       };
       const decodedSfxBuffers = {};
       const decodingSfxPromises = {};
@@ -1690,20 +1989,20 @@
       }
 
       function preloadRealSfx(id) {
-        if (!REAL_SFX_DATA[id] || !audioCtx) return null;
+        id = resolveSoundId(id);
+        if (!SFX_FILES[id] || !audioCtx) return null;
         if (decodedSfxBuffers[id]) return Promise.resolve(decodedSfxBuffers[id]);
         if (decodingSfxPromises[id]) return decodingSfxPromises[id];
-        try {
-          const ab = b64ToArrayBuffer(REAL_SFX_DATA[id]);
-          const p = audioCtx.decodeAudioData(ab).then(buf => {
-            decodedSfxBuffers[id] = buf;
-            return buf;
-          }).catch(() => null);
-          decodingSfxPromises[id] = p;
-          return p;
-        } catch (e) {
-          return null;
-        }
+        const p = fetch(SFX_FILES[id]).then(r => {
+          if (!r.ok) throw new Error("missing sound");
+          return r.arrayBuffer();
+        }).then(ab => audioCtx.decodeAudioData(ab)).then(buf => {
+          decodedSfxBuffers[id] = buf;
+          updateSfxSpan();
+          return buf;
+        }).catch(() => null);
+        decodingSfxPromises[id] = p;
+        return p;
       }
 
       function ensureAudio() {
@@ -1712,11 +2011,199 @@
         if (!audioCtx) {
           audioCtx = new AC();
           if (audioCtx.createMediaStreamDestination) audioDest = audioCtx.createMediaStreamDestination();
-          // Pre-decode embedded real audio clips as soon as AudioContext exists
-          Object.keys(REAL_SFX_DATA).forEach(preloadRealSfx);
+          Object.keys(SFX_FILES).forEach(preloadRealSfx);
         }
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         return audioCtx;
+      }
+
+      function playBufferSfx(ac, id, start, master, lengthScale) {
+        const src = ac.createBufferSource();
+        src.buffer = decodedSfxBuffers[id];
+        src.playbackRate.setValueAtTime(1 / lengthScale, start);
+        src.connect(master);
+        src.start(start);
+      }
+
+      function playSynthSfx(ac, id, start, master, lengthScale) {
+        const T = (offset = 0) => start + offset * lengthScale;
+        const noise = (dur) => {
+          const scaled = Math.max(0.012, dur * lengthScale);
+          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * scaled), ac.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const src = ac.createBufferSource(); src.buffer = buf; return src;
+        };
+
+        if (id === "whoosh") {
+          const n = noise(0.85), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "bandpass"; f.Q.value = 2.6; f.frequency.setValueAtTime(220, T(0)); f.frequency.exponentialRampToValueAtTime(1450, T(0.38)); f.frequency.exponentialRampToValueAtTime(300, T(0.85));
+          g.gain.setValueAtTime(0.001, T(0)); g.gain.exponentialRampToValueAtTime(0.32, T(0.25)); g.gain.exponentialRampToValueAtTime(0.001, T(0.85));
+          n.connect(f); f.connect(g); g.connect(master); n.start(T(0)); n.stop(T(0.86));
+        } else if (id === "zap") {
+          const dur = 1.35;
+          const sub = ac.createOscillator(), subG = ac.createGain();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(58, T(0));
+          sub.frequency.linearRampToValueAtTime(63, T(0.45));
+          sub.frequency.linearRampToValueAtTime(54, T(dur));
+          subG.gain.setValueAtTime(0.001, T(0));
+          subG.gain.exponentialRampToValueAtTime(0.18, T(0.08));
+          subG.gain.setValueAtTime(0.15, T(dur * 0.72));
+          subG.gain.exponentialRampToValueAtTime(0.001, T(dur));
+          sub.connect(subG); subG.connect(master);
+          sub.start(T(0)); sub.stop(T(dur + 0.03));
+
+          const buzz1 = ac.createOscillator(), buzz2 = ac.createOscillator();
+          const buzzFilter = ac.createBiquadFilter(), buzzG = ac.createGain();
+          buzz1.type = "sawtooth"; buzz2.type = "square";
+          buzz1.frequency.setValueAtTime(118, T(0));
+          buzz2.frequency.setValueAtTime(241, T(0));
+          buzz1.frequency.linearRampToValueAtTime(132, T(0.35));
+          buzz2.frequency.linearRampToValueAtTime(215, T(0.75));
+          buzz1.frequency.linearRampToValueAtTime(108, T(dur));
+
+          buzzFilter.type = "bandpass";
+          buzzFilter.frequency.setValueAtTime(1450, T(0));
+          buzzFilter.frequency.exponentialRampToValueAtTime(2400, T(0.32));
+          buzzFilter.frequency.exponentialRampToValueAtTime(1150, T(dur));
+          buzzFilter.Q.value = 1.9;
+
+          buzzG.gain.setValueAtTime(0.001, T(0));
+          buzzG.gain.exponentialRampToValueAtTime(0.14, T(0.04));
+          const steps = 28;
+          for (let i = 1; i < steps; i++) {
+            const st = T((i / steps) * (dur - 0.12));
+            const env = i > steps * 0.78 ? 0.55 : 1.0;
+            const val = (0.045 + Math.random() * 0.12) * env;
+            buzzG.gain.linearRampToValueAtTime(val, st);
+          }
+          buzzG.gain.exponentialRampToValueAtTime(0.001, T(dur));
+          buzz1.connect(buzzFilter); buzz2.connect(buzzFilter);
+          buzzFilter.connect(buzzG); buzzG.connect(master);
+          buzz1.start(T(0)); buzz2.start(T(0));
+          buzz1.stop(T(dur + 0.03)); buzz2.stop(T(dur + 0.03));
+
+          const sizzle = noise(dur), sizBP = ac.createBiquadFilter(), sizG = ac.createGain();
+          sizBP.type = "highpass"; sizBP.frequency.value = 2600;
+          sizG.gain.setValueAtTime(0.001, T(0));
+          sizG.gain.exponentialRampToValueAtTime(0.09, T(0.05));
+          sizG.gain.setValueAtTime(0.08, T(dur * 0.65));
+          sizG.gain.exponentialRampToValueAtTime(0.001, T(dur));
+          sizzle.connect(sizBP); sizBP.connect(sizG); sizG.connect(master);
+          sizzle.start(T(0)); sizzle.stop(T(dur + 0.02));
+
+          const crackleCount = 24;
+          for (let i = 0; i < crackleCount; i++) {
+            const ct = T(Math.random() * (dur - 0.05));
+            const cd = (0.009 + Math.random() * 0.022) * lengthScale;
+            const pop = noise(cd / lengthScale), pBP = ac.createBiquadFilter(), pG = ac.createGain();
+            pBP.type = "bandpass";
+            pBP.frequency.value = 2100 + Math.random() * 3800;
+            pBP.Q.value = 1.6 + Math.random() * 2.5;
+            const amp = 0.22 + Math.random() * 0.28;
+            pG.gain.setValueAtTime(amp, ct);
+            pG.gain.exponentialRampToValueAtTime(0.001, ct + cd);
+            pop.connect(pBP); pBP.connect(pG); pG.connect(master);
+            pop.start(ct); pop.stop(ct + cd + 0.005);
+          }
+        } else if (id === "bass") {
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle";
+          o.frequency.setValueAtTime(165, T(0)); o.frequency.exponentialRampToValueAtTime(38, T(0.45));
+          g.gain.setValueAtTime(0.55, T(0)); g.gain.exponentialRampToValueAtTime(0.001, T(0.65));
+          o.connect(g); g.connect(master); o.start(T(0)); o.stop(T(0.66));
+        } else if (id === "snap") {
+          const n = noise(0.06), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "highpass"; f.frequency.value = 1800; g.gain.setValueAtTime(0.5, T(0)); g.gain.exponentialRampToValueAtTime(0.001, T(0.06));
+          n.connect(f); f.connect(g); g.connect(master); n.start(T(0)); n.stop(T(0.07));
+        } else if (id === "swoosh") {
+          const n = noise(0.42), f = ac.createBiquadFilter(), g = ac.createGain();
+          f.type = "bandpass"; f.Q.value = 1.8; f.frequency.setValueAtTime(1900, T(0)); f.frequency.exponentialRampToValueAtTime(420, T(0.4));
+          g.gain.setValueAtTime(0.001, T(0)); g.gain.exponentialRampToValueAtTime(0.32, T(0.06)); g.gain.exponentialRampToValueAtTime(0.001, T(0.42));
+          n.connect(f); f.connect(g); g.connect(master); n.start(T(0)); n.stop(T(0.43));
+        } else if (id === "boom") {
+          const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(120, T(0)); o.frequency.exponentialRampToValueAtTime(28, T(0.95));
+          o2.type = "sawtooth"; o2.frequency.setValueAtTime(60, T(0)); o2.frequency.exponentialRampToValueAtTime(24, T(0.8));
+          lp.type = "lowpass"; lp.frequency.value = 180; g.gain.setValueAtTime(0.7, T(0)); g.gain.exponentialRampToValueAtTime(0.001, T(1.05));
+          o.connect(g); o2.connect(lp); lp.connect(g); g.connect(master); o.start(T(0)); o2.start(T(0)); o.stop(T(1.06)); o2.stop(T(1.06));
+        } else if (id === "riser") {
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth";
+          o.frequency.setValueAtTime(110, T(0)); o.frequency.exponentialRampToValueAtTime(880, T(0.52));
+          g.gain.setValueAtTime(0.02, T(0)); g.gain.exponentialRampToValueAtTime(0.28, T(0.5)); g.gain.exponentialRampToValueAtTime(0.001, T(0.54));
+          o.connect(g); g.connect(master); o.start(T(0)); o.stop(T(0.56));
+          const s = ac.createOscillator(), sg = ac.createGain(); s.type = "triangle";
+          s.frequency.setValueAtTime(140, T(0.5)); s.frequency.exponentialRampToValueAtTime(34, T(1.0));
+          sg.gain.setValueAtTime(0.001, T(0)); sg.gain.setValueAtTime(0.6, T(0.5)); sg.gain.exponentialRampToValueAtTime(0.001, T(1.05));
+          s.connect(sg); sg.connect(master); s.start(T(0)); s.stop(T(1.06));
+        } else if (id === "glitch") {
+          [0, 0.08, 0.16, 0.25].forEach((off, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(); o.type = "square";
+            o.frequency.setValueAtTime([920, 420, 1480, 260][i], T(off));
+            g.gain.setValueAtTime(0.18, T(off)); g.gain.exponentialRampToValueAtTime(0.001, T(off + 0.07));
+            o.connect(g); g.connect(master); o.start(T(off)); o.stop(T(off + 0.08));
+          });
+        } else if (id === "squeak") {
+          const chirps = [
+            { t: 0.00, f1: 2150, f2: 3350, d: 0.14, v: 0.24 },
+            { t: 0.20, f1: 2950, f2: 1850, d: 0.15, v: 0.22 },
+            { t: 0.42, f1: 2300, f2: 3650, d: 0.13, v: 0.20 }
+          ];
+          chirps.forEach(c => {
+            const o = ac.createOscillator(), o2 = ac.createOscillator();
+            const bp = ac.createBiquadFilter(), g = ac.createGain();
+            o.type = "sine"; o2.type = "triangle";
+            o.frequency.setValueAtTime(c.f1, T(c.t));
+            o.frequency.exponentialRampToValueAtTime(c.f2, T(c.t + c.d));
+            o2.frequency.setValueAtTime(c.f1 * 1.03, T(c.t));
+            o2.frequency.exponentialRampToValueAtTime(c.f2 * 1.01, T(c.t + c.d));
+            bp.type = "bandpass"; bp.frequency.setValueAtTime((c.f1 + c.f2) * 0.5, T(c.t)); bp.Q.value = 6.5;
+            g.gain.setValueAtTime(0.001, T(c.t));
+            g.gain.exponentialRampToValueAtTime(c.v, T(c.t + 0.025));
+            g.gain.exponentialRampToValueAtTime(0.001, T(c.t + c.d));
+            o.connect(bp); o2.connect(bp); bp.connect(g); g.connect(master);
+            o.start(T(c.t)); o2.start(T(c.t));
+            o.stop(T(c.t + c.d + 0.02)); o2.stop(T(c.t + c.d + 0.02));
+            const n = noise(c.d), nf = ac.createBiquadFilter(), ng = ac.createGain();
+            nf.type = "highpass"; nf.frequency.value = 3200;
+            ng.gain.setValueAtTime(0.001, T(c.t));
+            ng.gain.exponentialRampToValueAtTime(0.06, T(c.t + 0.02));
+            ng.gain.exponentialRampToValueAtTime(0.001, T(c.t + c.d));
+            n.connect(nf); nf.connect(ng); ng.connect(master);
+            n.start(T(c.t)); n.stop(T(c.t + c.d + 0.01));
+          });
+        } else if (id === "nailtaps") {
+          const taps = [
+            { t: 0.00, f: 2450, v: 0.38 },
+            { t: 0.11, f: 2820, v: 0.28 },
+            { t: 0.21, f: 2600, v: 0.35 },
+            { t: 0.34, f: 3100, v: 0.42 },
+            { t: 0.44, f: 2520, v: 0.27 },
+            { t: 0.56, f: 2950, v: 0.36 },
+            { t: 0.67, f: 2700, v: 0.32 }
+          ];
+          taps.forEach(tp => {
+            const n = noise(0.024), bp = ac.createBiquadFilter(), ng = ac.createGain();
+            bp.type = "bandpass"; bp.frequency.setValueAtTime(tp.f, T(tp.t)); bp.Q.value = 4.2;
+            ng.gain.setValueAtTime(tp.v, T(tp.t));
+            ng.gain.exponentialRampToValueAtTime(0.001, T(tp.t + 0.022));
+            n.connect(bp); bp.connect(ng); ng.connect(master);
+            n.start(T(tp.t)); n.stop(T(tp.t + 0.025));
+            const o = ac.createOscillator(), og = ac.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(tp.f * 0.62, T(tp.t));
+            o.frequency.exponentialRampToValueAtTime(tp.f * 0.48, T(tp.t + 0.032));
+            og.gain.setValueAtTime(tp.v * 0.38, T(tp.t));
+            og.gain.exponentialRampToValueAtTime(0.001, T(tp.t + 0.035));
+            o.connect(og); og.connect(master);
+            o.start(T(tp.t)); o.stop(T(tp.t + 0.04));
+          });
+        } else if (id === "luxury") {
+          [261.6, 329.6, 392.0, 493.8].forEach((freq, i) => {
+            const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? "triangle" : "sine"; o.frequency.setValueAtTime(freq, T(0));
+            g.gain.setValueAtTime(0.001, T(0)); g.gain.exponentialRampToValueAtTime(0.14, T(0.08)); g.gain.exponentialRampToValueAtTime(0.001, T(1.05));
+            o.connect(g); g.connect(master); o.start(T(0)); o.stop(T(1.08));
+          });
+        }
       }
 
       function playSound(overrideId, forcePlay = false) {
@@ -1730,217 +2217,31 @@
         master.connect(ac.destination);
         if (audioDest) master.connect(audioDest);
 
-        // Play embedded real audio clip if available (routed through master + MediaStreamDestination)
-        if (REAL_SFX_DATA[id]) {
-          if (decodedSfxBuffers[id]) {
-            const src = ac.createBufferSource();
-            src.buffer = decodedSfxBuffers[id];
-            src.connect(master);
-            src.start(now);
-            return;
-          }
-          const p = preloadRealSfx(id);
-          if (p) {
-            p.then(buf => {
-              if (!buf || !audioCtx) return;
-              const src = audioCtx.createBufferSource();
-              src.buffer = buf;
-              src.connect(master);
-              src.start(audioCtx.currentTime);
-            }).catch(() => {});
-            return;
-          }
-        }
+        const audition = overrideId != null || forcePlay;
+        const lengthScale = state.sfxLength;
+        const plan = getSfxRepeatOffsets(!audition, id);
 
-        const noise = (dur) => {
-          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
-          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-          const src = ac.createBufferSource(); src.buffer = buf; return src;
+        const schedule = (whenBase) => {
+          plan.offsets.forEach((offset) => {
+            const startAt = whenBase + offset;
+            if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale);
+            else playSynthSfx(ac, id, startAt, master, lengthScale);
+          });
         };
 
-        if (id === "whoosh") {
-          const n = noise(0.85), f = ac.createBiquadFilter(), g = ac.createGain();
-          f.type = "bandpass"; f.Q.value = 2.6; f.frequency.setValueAtTime(220, now); f.frequency.exponentialRampToValueAtTime(1450, now + 0.38); f.frequency.exponentialRampToValueAtTime(300, now + 0.85);
-          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.32, now + 0.25); g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.86);
-        } else if (id === "zap") {
-          // Realistic high-voltage crackling electric arc (~1.35s):
-          // sustained sizzling AC buzz + sharp random spark crackles + subtle 60Hz sub-hum
-          const dur = 1.35;
-
-          // A) Subtle low 60Hz transformer sub-hum
-          const sub = ac.createOscillator(), subG = ac.createGain();
-          sub.type = "sine";
-          sub.frequency.setValueAtTime(58, now);
-          sub.frequency.linearRampToValueAtTime(63, now + 0.45);
-          sub.frequency.linearRampToValueAtTime(54, now + dur);
-          subG.gain.setValueAtTime(0.001, now);
-          subG.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
-          subG.gain.setValueAtTime(0.15, now + dur * 0.72);
-          subG.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          sub.connect(subG); subG.connect(master);
-          sub.start(now); sub.stop(now + dur + 0.03);
-
-          // B) Sustained sizzling electric buzz (detuned sawtooth + square through bandpass with jittery flutter)
-          const buzz1 = ac.createOscillator(), buzz2 = ac.createOscillator();
-          const buzzFilter = ac.createBiquadFilter(), buzzG = ac.createGain();
-          buzz1.type = "sawtooth"; buzz2.type = "square";
-          buzz1.frequency.setValueAtTime(118, now);
-          buzz2.frequency.setValueAtTime(241, now);
-          buzz1.frequency.linearRampToValueAtTime(132, now + 0.35);
-          buzz2.frequency.linearRampToValueAtTime(215, now + 0.75);
-          buzz1.frequency.linearRampToValueAtTime(108, now + dur);
-
-          buzzFilter.type = "bandpass";
-          buzzFilter.frequency.setValueAtTime(1450, now);
-          buzzFilter.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
-          buzzFilter.frequency.exponentialRampToValueAtTime(1150, now + dur);
-          buzzFilter.Q.value = 1.9;
-
-          buzzG.gain.setValueAtTime(0.001, now);
-          buzzG.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
-          // Rapid irregular high-voltage arc flutter
-          const steps = 28;
-          for (let i = 1; i < steps; i++) {
-            const st = now + (i / steps) * (dur - 0.12);
-            const env = i > steps * 0.78 ? 0.55 : 1.0;
-            const val = (0.045 + Math.random() * 0.12) * env;
-            buzzG.gain.linearRampToValueAtTime(val, st);
+        if (SFX_FILES[id] && !decodedSfxBuffers[id]) {
+          const p = preloadRealSfx(id);
+          if (p) {
+            p.then((buf) => {
+              if (!audioCtx) return;
+              if (buf) decodedSfxBuffers[id] = buf;
+              schedule(audioCtx.currentTime);
+              updateSfxSpan();
+            }).catch(() => schedule(ac.currentTime));
+            return;
           }
-          buzzG.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          buzz1.connect(buzzFilter); buzz2.connect(buzzFilter);
-          buzzFilter.connect(buzzG); buzzG.connect(master);
-          buzz1.start(now); buzz2.start(now);
-          buzz1.stop(now + dur + 0.03); buzz2.stop(now + dur + 0.03);
-
-          // C) High-frequency continuous sizzle bed
-          const sizzle = noise(dur), sizBP = ac.createBiquadFilter(), sizG = ac.createGain();
-          sizBP.type = "highpass"; sizBP.frequency.value = 2600;
-          sizG.gain.setValueAtTime(0.001, now);
-          sizG.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
-          sizG.gain.setValueAtTime(0.08, now + dur * 0.65);
-          sizG.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          sizzle.connect(sizBP); sizBP.connect(sizG); sizG.connect(master);
-          sizzle.start(now); sizzle.stop(now + dur + 0.02);
-
-          // D) Sharp random spark crackles across the arc
-          const crackleCount = 24;
-          for (let i = 0; i < crackleCount; i++) {
-            const ct = now + Math.random() * (dur - 0.05);
-            const cd = 0.009 + Math.random() * 0.022;
-            const pop = noise(cd), pBP = ac.createBiquadFilter(), pG = ac.createGain();
-            pBP.type = "bandpass";
-            pBP.frequency.value = 2100 + Math.random() * 3800;
-            pBP.Q.value = 1.6 + Math.random() * 2.5;
-            const amp = 0.22 + Math.random() * 0.28;
-            pG.gain.setValueAtTime(amp, ct);
-            pG.gain.exponentialRampToValueAtTime(0.001, ct + cd);
-            pop.connect(pBP); pBP.connect(pG); pG.connect(master);
-            pop.start(ct); pop.stop(ct + cd + 0.005);
-          }
-        } else if (id === "bass") {
-          const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle";
-          o.frequency.setValueAtTime(165, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.45);
-          g.gain.setValueAtTime(0.55, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-          o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.66);
-        } else if (id === "snap") {
-          const n = noise(0.06), f = ac.createBiquadFilter(), g = ac.createGain();
-          f.type = "highpass"; f.frequency.value = 1800; g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.07);
-        } else if (id === "swoosh") {
-          const n = noise(0.42), f = ac.createBiquadFilter(), g = ac.createGain();
-          f.type = "bandpass"; f.Q.value = 1.8; f.frequency.setValueAtTime(1900, now); f.frequency.exponentialRampToValueAtTime(420, now + 0.4);
-          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.32, now + 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          n.connect(f); f.connect(g); g.connect(master); n.start(now); n.stop(now + 0.43);
-        } else if (id === "boom") {
-          const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.95);
-          o2.type = "sawtooth"; o2.frequency.setValueAtTime(60, now); o2.frequency.exponentialRampToValueAtTime(24, now + 0.8);
-          lp.type = "lowpass"; lp.frequency.value = 180; g.gain.setValueAtTime(0.7, now); g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-          o.connect(g); o2.connect(lp); lp.connect(g); g.connect(master); o.start(now); o2.start(now); o.stop(now + 1.06); o2.stop(now + 1.06);
-        } else if (id === "riser") {
-          const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth";
-          o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.52);
-          g.gain.setValueAtTime(0.02, now); g.gain.exponentialRampToValueAtTime(0.28, now + 0.5); g.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
-          o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.56);
-          const s = ac.createOscillator(), sg = ac.createGain(); s.type = "triangle";
-          s.frequency.setValueAtTime(140, now + 0.5); s.frequency.exponentialRampToValueAtTime(34, now + 1.0);
-          sg.gain.setValueAtTime(0.001, now); sg.gain.setValueAtTime(0.6, now + 0.5); sg.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-          s.connect(sg); sg.connect(master); s.start(now); s.stop(now + 1.06);
-        } else if (id === "glitch") {
-          [0, 0.08, 0.16, 0.25].forEach((off, i) => {
-            const o = ac.createOscillator(), g = ac.createGain(); o.type = "square";
-            o.frequency.setValueAtTime([920, 420, 1480, 260][i], now + off);
-            g.gain.setValueAtTime(0.18, now + off); g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.07);
-            o.connect(g); g.connect(master); o.start(now + off); o.stop(now + off + 0.08);
-          });
-        } else if (id === "squeak") {
-          // Glass / window wipe squeak (3 rhythmic high-pitched friction sweeps)
-          const chirps = [
-            { t: 0.00, f1: 2150, f2: 3350, d: 0.14, v: 0.24 },
-            { t: 0.20, f1: 2950, f2: 1850, d: 0.15, v: 0.22 },
-            { t: 0.42, f1: 2300, f2: 3650, d: 0.13, v: 0.20 }
-          ];
-          chirps.forEach(c => {
-            const o = ac.createOscillator(), o2 = ac.createOscillator();
-            const bp = ac.createBiquadFilter(), g = ac.createGain();
-            o.type = "sine"; o2.type = "triangle";
-            o.frequency.setValueAtTime(c.f1, now + c.t);
-            o.frequency.exponentialRampToValueAtTime(c.f2, now + c.t + c.d);
-            o2.frequency.setValueAtTime(c.f1 * 1.03, now + c.t);
-            o2.frequency.exponentialRampToValueAtTime(c.f2 * 1.01, now + c.t + c.d);
-            bp.type = "bandpass"; bp.frequency.setValueAtTime((c.f1 + c.f2) * 0.5, now + c.t); bp.Q.value = 6.5;
-            g.gain.setValueAtTime(0.001, now + c.t);
-            g.gain.exponentialRampToValueAtTime(c.v, now + c.t + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.001, now + c.t + c.d);
-            o.connect(bp); o2.connect(bp); bp.connect(g); g.connect(master);
-            o.start(now + c.t); o2.start(now + c.t);
-            o.stop(now + c.t + c.d + 0.02); o2.stop(now + c.t + c.d + 0.02);
-            // Subtle cloth/rubber friction noise under each squeak
-            const n = noise(c.d), nf = ac.createBiquadFilter(), ng = ac.createGain();
-            nf.type = "highpass"; nf.frequency.value = 3200;
-            ng.gain.setValueAtTime(0.001, now + c.t);
-            ng.gain.exponentialRampToValueAtTime(0.06, now + c.t + 0.02);
-            ng.gain.exponentialRampToValueAtTime(0.001, now + c.t + c.d);
-            n.connect(nf); nf.connect(ng); ng.connect(master);
-            n.start(now + c.t); n.stop(now + c.t + c.d + 0.01);
-          });
-        } else if (id === "nailtaps") {
-          // Crisp ASMR acrylic nail taps on a hard glass/tabletop surface
-          const taps = [
-            { t: 0.00, f: 2450, v: 0.38 },
-            { t: 0.11, f: 2820, v: 0.28 },
-            { t: 0.21, f: 2600, v: 0.35 },
-            { t: 0.34, f: 3100, v: 0.42 },
-            { t: 0.44, f: 2520, v: 0.27 },
-            { t: 0.56, f: 2950, v: 0.36 },
-            { t: 0.67, f: 2700, v: 0.32 }
-          ];
-          taps.forEach(tp => {
-            // Dry click transient
-            const n = noise(0.024), bp = ac.createBiquadFilter(), ng = ac.createGain();
-            bp.type = "bandpass"; bp.frequency.setValueAtTime(tp.f, now + tp.t); bp.Q.value = 4.2;
-            ng.gain.setValueAtTime(tp.v, now + tp.t);
-            ng.gain.exponentialRampToValueAtTime(0.001, now + tp.t + 0.022);
-            n.connect(bp); bp.connect(ng); ng.connect(master);
-            n.start(now + tp.t); n.stop(now + tp.t + 0.025);
-            // Hollow nail/glass ping resonance
-            const o = ac.createOscillator(), og = ac.createGain();
-            o.type = "sine";
-            o.frequency.setValueAtTime(tp.f * 0.62, now + tp.t);
-            o.frequency.exponentialRampToValueAtTime(tp.f * 0.48, now + tp.t + 0.032);
-            og.gain.setValueAtTime(tp.v * 0.38, now + tp.t);
-            og.gain.exponentialRampToValueAtTime(0.001, now + tp.t + 0.035);
-            o.connect(og); og.connect(master);
-            o.start(now + tp.t); o.stop(now + tp.t + 0.04);
-          });
-        } else if (id === "luxury") {
-          [261.6, 329.6, 392.0, 493.8].forEach((freq, i) => {
-            const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? "triangle" : "sine"; o.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.14, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-            o.connect(g); g.connect(master); o.start(now); o.stop(now + 1.08);
-          });
         }
+        schedule(now);
       }
 
       // ---------- Procedural Samples (All 5 Niches) ----------
@@ -2083,7 +2384,7 @@
           const grp = document.createElement("optgroup");
           grp.label = cat;
           TRANSITIONS.filter(t => t.cat === cat).forEach(t => {
-            const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+            const unlocked = !t.pro || state.isPro || state.unlockedPro.has("t:" + t.id);
             const opt = document.createElement("option");
             opt.value = t.id;
             opt.textContent = t.pro ? (unlocked ? `${t.name} ✓` : `${t.name} 🔒`) : t.name;
@@ -2102,7 +2403,7 @@
           const grp = document.createElement("optgroup");
           grp.label = cat;
           SOUNDS.filter(s => s.cat === cat).forEach(s => {
-            const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+            const unlocked = !s.pro || state.isPro || state.unlockedPro.has("s:" + s.id);
             const opt = document.createElement("option");
             opt.value = s.id;
             opt.textContent = s.pro ? (unlocked ? `${s.name} ✓` : `${s.name} 🔒`) : s.name;
@@ -2117,7 +2418,7 @@
       function selectTransitionById(id) {
         const t = TRANSITIONS.find(x => x.id === id);
         if (!t) return;
-        const unlocked = !t.pro || state.unlockedPro.has("t:" + t.id);
+        const unlocked = !t.pro || state.isPro || state.unlockedPro.has("t:" + t.id);
         if (t.pro && !unlocked) {
           transitionSelect.value = state.preset;
           openProModal("transition", t);
@@ -2130,48 +2431,193 @@
       function selectSoundById(id) {
         const s = SOUNDS.find(x => x.id === id);
         if (!s) return;
-        const unlocked = !s.pro || state.unlockedPro.has("s:" + s.id);
+        const unlocked = !s.pro || state.isPro || state.unlockedPro.has("s:" + s.id);
         if (s.pro && !unlocked) {
           soundSelect.value = state.soundId;
           openProModal("sound", s);
           return;
         }
         state.soundId = s.id;
+        state.soundChosenByUser = true;
         renderSounds();
         setSfxTime(state.sfxTime, true);
         if (!state.soundMuted && s.id !== "silent") playSound(s.id);
         updateExportMeta();
+        updateSfxSpan();
       }
 
-      // ---------- Pricing & Mock PRO Modal ----------
+      // ---------- Pricing & Pro All-Access ----------
+      const PRO_STORAGE_KEY = "reelyquick_session_v2";
+      const AI_JOB_KEY = "reelyquick_ai_job_v1";
+      const OWNER_SECRET_KEY = "reelyquick_owner_device_v1";
+      const PRO_REVERIFY_MS = 24 * 60 * 60 * 1000;
       const proModal = document.getElementById("proModal");
       const proModalBadge = document.getElementById("proModalBadge");
       const proModalTitle = document.getElementById("proModalTitle");
       const proModalDesc = document.getElementById("proModalDesc");
       const proTryBtn = document.getElementById("proTryBtn");
-      const proUnlockBtn = document.getElementById("proUnlockBtn");
+      const proUpgradeBtn = document.getElementById("proUpgradeBtn");
+      const proManageBtn = document.getElementById("proManageBtn");
+      const proSignOutBtn = document.getElementById("proSignOutBtn");
+      const proActiveNote = document.getElementById("proActiveNote");
+      const proRestoreWrap = document.getElementById("proRestoreWrap");
+      const proRestoreToggle = document.getElementById("proRestoreToggle");
+      const proRestoreForm = document.getElementById("proRestoreForm");
+      const proRestoreEmail = document.getElementById("proRestoreEmail");
+      const proRestoreBtn = document.getElementById("proRestoreBtn");
+      const pricingBtn = document.getElementById("pricingBtn");
       let pendingPro = null;
+
+      function readProStorage() {
+        try {
+          const raw = localStorage.getItem(PRO_STORAGE_KEY);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!data || data.active !== true) return null;
+          return data;
+        } catch (e) { return null; }
+      }
+      function writeProStorage(payload) {
+        try { localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+      }
+      function clearProStorage() {
+        try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (e) {}
+      }
+      function cleanQueryParams(keys) {
+        const params = new URLSearchParams(window.location.search);
+        keys.forEach((key) => params.delete(key));
+        const next = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (next ? "?" + next : "") + window.location.hash);
+      }
+      function updateAiQuotaBadge() {
+        if (!aiQuotaBadge) return;
+        if (!state.isPro) {
+          aiQuotaBadge.textContent = "Pro AI";
+          return;
+        }
+        const limit = state.aiLimit || (state.proPlan === "plus" ? 20 : 10);
+        const remaining = Number.isFinite(state.aiRemaining) ? state.aiRemaining : Math.max(0, limit - (state.aiUsed || 0));
+        aiQuotaBadge.textContent = `${remaining} of ${limit} AI left this month`;
+      }
+      function updateProChrome() {
+        if (state.isPro) {
+          pricingBtn.textContent = "PRO";
+          pricingBtn.classList.add("is-pro");
+          pricingBtn.title = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
+        } else {
+          pricingBtn.innerHTML = "Free &middot; $0";
+          pricingBtn.classList.remove("is-pro");
+          pricingBtn.title = "Free forever · View Pro plans";
+        }
+        updateAiQuotaBadge();
+      }
+      function refreshProModal() {
+        document.querySelectorAll(".pro-plan-btn").forEach((btn) => {
+          btn.style.display = state.isPro ? "none" : "inline-flex";
+        });
+        if (state.isPro) {
+          proActiveNote.style.display = "block";
+          proActiveNote.textContent = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
+          proRestoreWrap.style.display = "none";
+          proUpgradeBtn.style.display = "none";
+          proManageBtn.style.display = state.proOwner ? "none" : "inline-flex";
+          proSignOutBtn.style.display = "inline-flex";
+          proTryBtn.style.display = "none";
+        } else {
+          proActiveNote.style.display = "none";
+          proRestoreWrap.style.display = "flex";
+          proUpgradeBtn.style.display = "inline-flex";
+          proManageBtn.style.display = "none";
+          proSignOutBtn.style.display = "none";
+          proTryBtn.style.display = pendingPro ? "inline-flex" : "none";
+        }
+      }
+      function applyProState(active, details = {}) {
+        state.isPro = !!active;
+        if (active) {
+          state.proEmail = details.email || state.proEmail || null;
+          state.proCustomerId = details.customerId || state.proCustomerId || null;
+          state.proPlan = details.plan || state.proPlan || "starter";
+          state.proOwner = !!details.owner || state.proOwner || false;
+          state.aiLimit = details.aiLimit || (state.proPlan === "plus" ? 20 : 10);
+          state.aiUsed = Number.isFinite(details.aiUsed) ? details.aiUsed : (state.aiUsed || 0);
+          state.aiRemaining = Number.isFinite(details.aiRemaining) ? details.aiRemaining : Math.max(0, state.aiLimit - state.aiUsed);
+          writeProStorage({
+            active: true,
+            sessionToken: details.sessionToken || (readProStorage() && readProStorage().sessionToken) || null,
+            plan: state.proPlan,
+            aiLimit: state.aiLimit,
+            aiUsed: state.aiUsed,
+            aiRemaining: state.aiRemaining,
+            owner: !!details.owner || state.proPlan === "owner",
+            verifiedAt: details.verifiedAt || Date.now()
+          });
+          if (state.presetIsPreview) state.presetIsPreview = false;
+        } else {
+          state.proEmail = null;
+          state.proCustomerId = null;
+          state.proPlan = null;
+          state.aiLimit = 0;
+          state.aiUsed = 0;
+          state.aiRemaining = 0;
+          clearProStorage();
+          const currentFx = TRANSITIONS.find((t) => t.id === state.preset);
+          if (currentFx && currentFx.pro) state.presetIsPreview = true;
+        }
+        updateProChrome();
+        refreshProModal();
+        renderTransitions();
+        renderSounds();
+        renderFrame(state.currentTime);
+      }
+      function readSessionToken() {
+        const stored = readProStorage();
+        return stored && stored.sessionToken ? stored.sessionToken : "";
+      }
+      async function postJson(url, payload) {
+        const headers = { "Content-Type": "application/json" };
+        const token = readSessionToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json().catch(() => ({}));
+        return { res, data };
+      }
+      function showRecoveryCode(code) {
+        if (!code) return;
+        const modal = document.getElementById("recoveryModal");
+        document.getElementById("recoveryCodeValue").textContent = code;
+        modal.classList.add("open");
+      }
 
       function openProModal(kind, item) {
         pendingPro = { kind, item };
-        proModalBadge.textContent = "PRO Pack · $4.99 single or $9.99/mo";
+        proModalBadge.textContent = "PRO Pack · Starter $10.99 or Plus $19.99";
         proModalTitle.textContent = `Unlock ${item.name}`;
-        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade only for extra PRO packs. <strong>Mock checkout only</strong> — try <em>${item.name}</em> live right now.`;
-        proTryBtn.style.display = "inline-flex";
-        proUnlockBtn.style.display = "inline-flex";
+        proModalDesc.innerHTML = `Create and export unlimited reels free forever. Upgrade to Pro to keep <em>${item.name}</em>, every other PRO pack, and AI transitions.`;
+        refreshProModal();
         proModal.classList.add("open");
       }
 
       function openPricingModal() {
         pendingPro = null;
         proModalBadge.textContent = "ReelyQuick · AI Before & After Reel Maker";
-        proModalTitle.textContent = "No credits. No login wall.";
-        proModalDesc.innerHTML = "Preview and export unlimited reels free forever. Upgrade only for optional PRO transitions &amp; sounds. <strong>Mock pricing preview</strong> — no real billing.";
-        proTryBtn.style.display = "none";
-        proUnlockBtn.style.display = "none";
+        proModalTitle.textContent = state.isPro ? (state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active") : "No credits. No login wall.";
+        proModalDesc.innerHTML = state.isPro
+          ? "Every PRO transition, sound pack, clean export, and your monthly AI transitions are unlocked on this device."
+          : "Preview and export unlimited reels free forever. Upgrade to Pro Starter or Pro Plus for AI transitions, every PRO pack, and clean exports.";
+        refreshProModal();
         proModal.classList.add("open");
       }
-      function closeProModal() { proModal.classList.remove("open"); pendingPro = null; }
+      function closeProModal() {
+        proModal.classList.remove("open");
+        pendingPro = null;
+        proRestoreForm.classList.remove("open");
+        proRestoreEmail.value = "";
+      }
       document.getElementById("proCloseBtn").addEventListener("click", closeProModal);
       proModal.addEventListener("click", (e) => { if (e.target === proModal) closeProModal(); });
 
@@ -2184,26 +2630,295 @@
           renderTransitions(); updateReusablePrompt(); restartPlayback(true);
           showToast(`Previewing PRO: ${item.name}`);
         } else {
-          state.soundId = item.id; renderSounds(); playSound(item.id, true);
+          state.soundId = item.id; state.soundChosenByUser = true; renderSounds(); playSound(item.id, true);
           setSfxTime(state.sfxTime, true); updateReusablePrompt();
           showToast(`Previewing PRO sound: ${item.name}`);
         }
       });
 
-      proUnlockBtn.addEventListener("click", () => {
-        if (!pendingPro) return;
-        const { kind, item } = pendingPro;
-        state.unlockedPro.add((kind === "transition" ? "t:" : "s:") + item.id);
-        closeProModal();
-        if (kind === "transition") {
-          state.preset = item.id; state.presetIsPreview = false;
-          renderTransitions(); restartPlayback(true);
-        } else {
-          state.soundId = item.id; renderSounds(); playSound(item.id, true);
-        }
-        updateReusablePrompt();
-        showToast(`${item.name} unlocked for this demo!`);
+      proRestoreToggle.addEventListener("click", () => {
+        proRestoreForm.classList.toggle("open");
+        if (proRestoreForm.classList.contains("open")) proRestoreEmail.focus();
       });
+
+      async function startCheckout(plan, button) {
+        const original = button ? button.textContent : "";
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Opening Checkout…";
+        }
+        try {
+          const payload = { plan: plan === "plus" ? "plus" : "starter" };
+          if (state.proEmail) payload.email = state.proEmail;
+          const { res, data } = await postJson("/.netlify/functions/create-checkout", payload);
+          if (!res.ok || !data.url) {
+            showToast(data.error || "Checkout is unavailable right now. Try again in a moment.");
+            if (button) {
+              button.disabled = false;
+              button.textContent = original;
+            }
+            return;
+          }
+          window.location.href = data.url;
+        } catch (e) {
+          showToast("Couldn't reach checkout. Check your connection and try again.");
+          if (button) {
+            button.disabled = false;
+            button.textContent = original;
+          }
+        }
+      }
+      proUpgradeBtn.addEventListener("click", () => startCheckout("starter", proUpgradeBtn));
+      document.querySelectorAll(".pro-plan-btn").forEach((btn) => {
+        btn.addEventListener("click", () => startCheckout(btn.dataset.plan, btn));
+      });
+
+      proRestoreForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const recoveryCode = (proRestoreEmail.value || "").trim().toUpperCase();
+        if (!/^RQ-[A-Z0-9]{10}$/.test(recoveryCode)) {
+          showToast("Enter the recovery code from your purchase.");
+          return;
+        }
+        proRestoreBtn.disabled = true;
+        proRestoreBtn.textContent = "Checking…";
+        try {
+          const { res, data } = await postJson("/.netlify/functions/restore-pro", { recoveryCode });
+          if (res.ok && data.active) {
+            applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, owner: data.owner, verifiedAt: Date.now() });
+            showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
+            closeProModal();
+          } else if (res.status === 503) {
+            showToast(data.error || "Stripe is not configured yet.");
+          } else {
+            showToast(data.error || "That recovery code could not restore Pro.");
+          }
+        } catch (err) {
+          showToast("Couldn't verify Pro right now. Try again in a moment.");
+        } finally {
+          proRestoreBtn.disabled = false;
+          proRestoreBtn.textContent = "Restore";
+        }
+      });
+
+      proManageBtn.addEventListener("click", async () => {
+        if (!readSessionToken()) {
+          showToast("Restore Pro with your recovery code first to manage billing.");
+          return;
+        }
+        proManageBtn.disabled = true;
+        proManageBtn.textContent = "Opening Billing…";
+        try {
+          const { res, data } = await postJson("/.netlify/functions/customer-portal", {});
+          if (!res.ok || !data.url) {
+            showToast(data.error || "Billing portal is unavailable right now.");
+            return;
+          }
+          window.location.href = data.url;
+        } catch (e) {
+          showToast("Couldn't open billing. Check your connection and try again.");
+        } finally {
+          proManageBtn.disabled = false;
+          proManageBtn.textContent = "Manage Billing";
+        }
+      });
+
+      proSignOutBtn.addEventListener("click", () => {
+        applyProState(false);
+        closeProModal();
+        showToast("Pro signed out on this device.");
+      });
+
+      async function bootProAccess() {
+        const params = new URLSearchParams(window.location.search);
+        const sessionId = params.get("pro_session");
+        const canceled = params.get("pro_canceled");
+        const stored = readProStorage();
+        if (stored) {
+          applyProState(true, {
+            sessionToken: stored.sessionToken || null,
+            plan: stored.plan || "starter",
+            aiLimit: stored.aiLimit,
+            aiUsed: stored.aiUsed,
+            aiRemaining: stored.aiRemaining,
+            owner: stored.owner,
+            verifiedAt: stored.verifiedAt || 0
+          });
+        } else {
+          updateProChrome();
+        }
+
+        if (sessionId) {
+          try {
+            const { res, data } = await postJson("/.netlify/functions/verify-pro", { sessionId });
+            if (res.ok && data.active) {
+              applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, verifiedAt: Date.now() });
+              showRecoveryCode(data.recoveryCode);
+              showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
+            } else if (!res.ok) {
+              showToast(data.error || "Couldn't confirm checkout yet. If you paid, restore with your recovery code.");
+            } else {
+              showToast("Checkout is not complete yet. If you paid, restore with your recovery code.");
+            }
+          } catch (e) {
+            showToast("Couldn't confirm checkout yet. If you paid, restore with your recovery code.");
+          }
+          cleanQueryParams(["pro_session"]);
+        } else if (canceled) {
+          showToast("Checkout canceled — you can upgrade anytime.");
+          cleanQueryParams(["pro_canceled"]);
+        }
+
+        const latest = readProStorage();
+        if (state.isPro && latest && latest.sessionToken) {
+          try {
+            const { res, data } = await postJson("/.netlify/functions/verify-pro", {});
+            if (res.status === 401 || res.status === 403 || (res.ok && data.active === false)) {
+              applyProState(false);
+            } else if (res.ok && data.active) {
+              applyProState(true, {
+                sessionToken: data.sessionToken || latest.sessionToken,
+                plan: data.plan,
+                aiLimit: data.aiLimit,
+                aiUsed: data.aiUsed,
+                aiRemaining: data.aiRemaining,
+                owner: data.owner,
+                verifiedAt: Date.now()
+              });
+            }
+          } catch (e) {}
+        }
+        resumePendingAiJob();
+        if (location.hash === "#owner") startOwnerPairing();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && ownerPairingActive) checkOwnerPairingNow();
+      });
+      window.addEventListener("pageshow", () => {
+        if (ownerPairingActive) checkOwnerPairingNow();
+      });
+
+      document.getElementById("recoverySavedBtn").addEventListener("click", () => {
+        document.getElementById("recoveryModal").classList.remove("open");
+      });
+      document.getElementById("ownerCloseBtn").addEventListener("click", () => {
+        document.getElementById("ownerModal").classList.remove("open");
+      });
+
+      function getOwnerDeviceSecret() {
+        try {
+          let secret = localStorage.getItem(OWNER_SECRET_KEY);
+          if (!secret) {
+            const bytes = new Uint8Array(32);
+            crypto.getRandomValues(bytes);
+            secret = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+            localStorage.setItem(OWNER_SECRET_KEY, secret);
+          }
+          return secret;
+        } catch (e) {
+          return "";
+        }
+      }
+      let ownerPairingActive = false;
+      let ownerPairingCode = "";
+      let ownerPairingSecret = "";
+      let ownerPairingExpiresAt = 0;
+      let ownerPairingTimer = 0;
+      function ownerAlreadySignedIn() {
+        const stored = readProStorage();
+        return !!(state.isPro && state.proOwner && stored && stored.sessionToken);
+      }
+      function finishOwnerPairing(data) {
+        ownerPairingActive = false;
+        if (ownerPairingTimer) clearTimeout(ownerPairingTimer);
+        applyProState(true, {
+          sessionToken: data.sessionToken,
+          plan: data.plan,
+          aiLimit: data.aiLimit,
+          aiUsed: data.aiUsed,
+          aiRemaining: data.aiRemaining,
+          owner: true,
+          verifiedAt: Date.now()
+        });
+        document.getElementById("ownerPairStatus").textContent = "Owner access is active on this device.";
+        showToast("Owner access unlocked.");
+      }
+      async function checkOwnerPairingNow() {
+        if (!ownerPairingActive || !ownerPairingSecret || !ownerPairingCode) return false;
+        const statusEl = document.getElementById("ownerPairStatus");
+        const poll = await postJson("/.netlify/functions/owner-pair-status", {
+          deviceSecret: ownerPairingSecret,
+          code: ownerPairingCode
+        });
+        if (poll.res.ok && poll.data.status === "approved" && poll.data.sessionToken) {
+          finishOwnerPairing(poll.data);
+          return true;
+        }
+        if (poll.res.status === 410 || poll.res.status === 404) {
+          ownerPairingActive = false;
+          statusEl.textContent = poll.data.error || "This code expired. Open Owner sign-in again.";
+          return true;
+        }
+        return false;
+      }
+      function scheduleOwnerPairingPoll() {
+        if (!ownerPairingActive) return;
+        if (Date.now() >= ownerPairingExpiresAt) {
+          ownerPairingActive = false;
+          document.getElementById("ownerPairStatus").textContent = "This code expired. Open Owner sign-in again.";
+          return;
+        }
+        ownerPairingTimer = setTimeout(async () => {
+          const done = await checkOwnerPairingNow();
+          if (!done) scheduleOwnerPairingPoll();
+        }, 2000);
+      }
+      async function startOwnerPairing() {
+        const modal = document.getElementById("ownerModal");
+        const codeEl = document.getElementById("ownerPairCode");
+        const statusEl = document.getElementById("ownerPairStatus");
+        if (ownerAlreadySignedIn()) {
+          modal.classList.add("open");
+          codeEl.textContent = "OWNER";
+          statusEl.textContent = "Owner access is already active on this device.";
+          return;
+        }
+        modal.classList.add("open");
+        const deviceSecret = getOwnerDeviceSecret();
+        if (!deviceSecret) {
+          statusEl.textContent = "This browser could not start owner sign-in.";
+          return;
+        }
+        const { res, data } = await postJson("/.netlify/functions/owner-pair-start", { deviceSecret });
+        if (!res.ok) {
+          statusEl.textContent = data.error || "Unable to start owner sign-in.";
+          return;
+        }
+        ownerPairingActive = true;
+        ownerPairingCode = data.code;
+        ownerPairingSecret = deviceSecret;
+        ownerPairingExpiresAt = Number(data.expiresAt) || (Date.now() + 15 * 60 * 1000);
+        codeEl.textContent = data.code;
+        statusEl.textContent = data.status === "approved" ? "Approval found. Unlocking owner access…" : "Waiting for approval.";
+        const claimed = await checkOwnerPairingNow();
+        if (!claimed) scheduleOwnerPairingPoll();
+      }
+      async function resumePendingAiJob() {
+        let job = null;
+        try { job = JSON.parse(localStorage.getItem(AI_JOB_KEY) || "null"); } catch (e) { job = null; }
+        if (!job || !job.requestId || !readSessionToken()) return;
+        setAiProgress(true, "Finishing your AI transition…");
+        try {
+          const videoUrl = await pollAiStatus(job.requestId);
+          await loadAiClip(videoUrl);
+          localStorage.removeItem(AI_JOB_KEY);
+          setAiProgress(false);
+          showToast("AI transition ready!");
+        } catch (err) {
+          setAiProgress(false);
+        }
+      }
 
       // ---------- Walkthrough Tour ----------
       const tourModal = document.getElementById("tourModal");
@@ -2250,6 +2965,30 @@
         ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
       }
 
+      function drawVideoFitted(video, w, h) {
+        if (!video || video.readyState < 2) return;
+        const iw = video.videoWidth || w, ih = video.videoHeight || h;
+        const cr = w / h, ir = iw / ih;
+        let dw, dh;
+        if (ir > cr) { dh = h; dw = dh * ir; } else { dw = w; dh = dw / ir; }
+        ctx.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+
+      function syncAiVideo(t, playing) {
+        if (!state.aiClipActive || !aiPreviewVideo) return;
+        const dur = aiPreviewVideo.duration;
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const target = Math.max(0, Math.min(dur - 0.04, t));
+        if (Math.abs((aiPreviewVideo.currentTime || 0) - target) > 0.08) {
+          try { aiPreviewVideo.currentTime = target; } catch (e) {}
+        }
+        if (playing) {
+          if (aiPreviewVideo.paused) aiPreviewVideo.play().catch(() => {});
+        } else if (!aiPreviewVideo.paused) {
+          aiPreviewVideo.pause();
+        }
+      }
+
       function renderFrame(t) {
         const { w, h } = getCanvasDims(), dur = state.duration;
         const { start, end, span } = getRevealWindow(dur);
@@ -2257,6 +2996,10 @@
         const eased = easeInOutCubic(p);
 
         ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, w, h);
+        if (state.aiClipActive) {
+          syncAiVideo(t, state.playing || state.exporting);
+          drawVideoFitted(aiPreviewVideo, w, h);
+        } else {
         const bZoom = 1.0 + Math.min(1, t / Math.max(0.1, end)) * 0.045;
         const aZoom = 1.05 - Math.max(0, (t - start) / Math.max(0.1, dur - start)) * 0.045;
         let sx = 0, sy = 0;
@@ -2320,6 +3063,7 @@
             }
           }
         }
+        }
 
         const vig = ctx.createLinearGradient(0, 0, 0, h);
         vig.addColorStop(0, "rgba(0,0,0,0.44)"); vig.addColorStop(0.24, "transparent"); vig.addColorStop(0.76, "transparent"); vig.addColorStop(1, "rgba(0,0,0,0.56)");
@@ -2329,7 +3073,7 @@
         ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(pad, Math.round(h * 0.032), w - pad * 2, 5);
         ctx.fillStyle = state.accent; ctx.fillRect(pad, Math.round(h * 0.032), (w - pad * 2) * (t / dur), 5);
 
-        if (state.showPhase) {
+        if (state.showPhase && !state.aiClipActive) {
           const isAfter = p >= 0.52, txt = isAfter ? "AFTER" : "BEFORE";
           ctx.save(); ctx.font = `800 ${Math.round(Math.min(w, h) * 0.031)}px Inter, system-ui, sans-serif`;
           const tw = ctx.measureText(txt).width, bh = Math.round(Math.min(w, h) * 0.06), bw = tw + 36, by = Math.round(h * 0.06);
@@ -2381,9 +3125,14 @@
           state.sfxTriggeredInCycle = true;
           playSound();
         }
-        if (state.currentTime >= state.duration) {
+        const playbackEnd = getPlaybackEndTime();
+        if (state.currentTime >= playbackEnd) {
           if (state.exporting) { state.currentTime = state.duration; renderFrame(state.currentTime); finishExportRecording(); return; }
           state.currentTime = 0; state.sfxTriggeredInCycle = false;
+        } else if (state.currentTime >= state.duration) {
+          renderFrame(state.duration);
+          state.rafId = requestAnimationFrame(tick);
+          return;
         }
         if (state.exporting) {
           const pct = Math.min(100, Math.round((state.currentTime / state.duration) * 100));
@@ -2392,10 +3141,10 @@
         renderFrame(state.currentTime);
         state.rafId = requestAnimationFrame(tick);
       }
-      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); state.rafId = requestAnimationFrame(tick); }
-      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); }
+      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); state.rafId = requestAnimationFrame(tick); }
+      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
       function togglePlayback() { if (state.exporting) return; state.playing ? pausePlayback() : startPlayback(); }
-      function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; renderFrame(0); play ? startPlayback() : pausePlayback(); }
+      function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; syncAiVideo(0, play); renderFrame(0); play ? startPlayback() : pausePlayback(); }
 
       // ---------- Sync Helpers ----------
       function setStep(stepNum) {
@@ -2411,7 +3160,8 @@
       function updateExportMeta() {
         const { w, h } = getCanvasDims();
         const sObj = SOUNDS.find(s => s.id === state.soundId);
-        exportMeta.textContent = `${w} × ${h} (${state.ratio}) · ${state.duration}s · ${state.soundMuted ? "Muted" : (sObj ? sObj.name : "SFX") + " @ " + state.sfxTime.toFixed(1) + "s"}`;
+        const repeatLabel = state.sfxRepeat === "loop" ? "loop" : `${state.sfxRepeat}×`;
+        exportMeta.textContent = `${w} × ${h} (${state.ratio}) · ${state.duration}s · ${state.soundMuted ? "Muted" : (sObj ? sObj.name : "SFX") + " @ " + state.sfxTime.toFixed(1) + "s · " + state.sfxLength.toFixed(1) + "× · " + repeatLabel}`;
       }
       function setAccent(hex, name) {
         state.accent = hex; state.accentName = name || state.accentName;
@@ -2436,7 +3186,7 @@
       }
       function updateReusablePrompt() {
         const tObj = TRANSITIONS.find(t => t.id === state.preset), sObj = SOUNDS.find(s => s.id === state.soundId);
-        const auto = `${state.ratio} ${state.platform} before-and-after reel, ${state.accentName.toLowerCase()} ${tObj ? tObj.name : state.preset}, ${state.duration}s pacing, SFX: ${state.soundMuted ? "muted" : (sObj ? sObj.name : state.soundId) + " at " + state.sfxTime.toFixed(1) + "s"}, hook "${state.hookText.trim()}", brand "${state.brandText.trim()}".`;
+        const auto = `${state.ratio} ${state.platform} before-and-after reel, ${state.accentName.toLowerCase()} ${tObj ? tObj.name : state.preset}, ${state.duration}s pacing, SFX: ${state.soundMuted ? "muted" : (sObj ? sObj.name : state.soundId) + " at " + state.sfxTime.toFixed(1) + "s, length " + state.sfxLength.toFixed(1) + "×, repeat " + (state.sfxRepeat === "loop" ? "loop" : state.sfxRepeat + "×")}, hook "${state.hookText.trim()}", brand "${state.brandText.trim()}".`;
         reusablePromptOutput.value = state.customPrompt.trim() ? `${state.customPrompt.trim()}\n\n[Settings: ${auto}]` : auto;
       }
 
@@ -2453,7 +3203,13 @@
         const oldDur = state.duration; state.duration = def.duration;
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
         setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
-        state.preset = def.preset; state.presetIsPreview = false; state.soundId = def.sound;
+        state.preset = def.preset; state.presetIsPreview = false;
+        if (!state.soundChosenByUser) {
+          state.soundId = def.sound;
+          state.soundMuted = false;
+          muteToggle.checked = false;
+          muteLabel.textContent = "Sound on";
+        }
         setAccent(def.accent, def.accentName); updateRevealMarker(); renderTransitions(); renderSounds(); updateCaption(); updateReusablePrompt(); restartPlayback(true);
         showToast(`Loaded ${def.name} starter!`);
       }
@@ -2464,6 +3220,139 @@
         promptResult.style.background = isMatch ? "rgba(16,185,129,0.1)" : "rgba(245,158,11,0.09)";
         promptResult.style.color = isMatch ? "#d1fae5" : "#fde68a";
         promptResult.innerHTML = html;
+      }
+
+      function imageSourceToElement(img) {
+        if (!img) return null;
+        if (img instanceof HTMLCanvasElement || img instanceof HTMLImageElement || img instanceof HTMLVideoElement) return img;
+        return null;
+      }
+      function compressImageForAi(img) {
+        const source = imageSourceToElement(img);
+        if (!source) return null;
+        const iw = source.naturalWidth || source.videoWidth || source.width || 0;
+        const ih = source.naturalHeight || source.videoHeight || source.height || 0;
+        if (!iw || !ih) return null;
+        const scale = Math.min(1, 1080 / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * scale));
+        const h = Math.max(1, Math.round(ih * scale));
+        const out = makeOffscreen(w, h);
+        out.getContext("2d").drawImage(source, 0, 0, w, h);
+        return out.toDataURL("image/jpeg", 0.85);
+      }
+      function setAiProgress(show, text) {
+        if (!aiProgress) return;
+        aiProgress.classList.toggle("show", !!show);
+        if (text) aiProgress.textContent = text;
+      }
+      function clearAiClip() {
+        state.aiClipActive = false;
+        if (state.aiVideoUrl && state.aiVideoUrl.startsWith("blob:")) URL.revokeObjectURL(state.aiVideoUrl);
+        state.aiVideoUrl = null;
+        if (aiPreviewVideo) {
+          aiPreviewVideo.pause();
+          aiPreviewVideo.removeAttribute("src");
+          aiPreviewVideo.load();
+        }
+        if (aiClipActions) aiClipActions.classList.remove("show");
+        if (downloadAiMp4Btn) downloadAiMp4Btn.removeAttribute("href");
+        const restore = state.aiPrevDuration || 8;
+        state.duration = restore;
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+        setSfxTime(Math.min(state.sfxTime, state.duration), true);
+        updateRevealMarker();
+        restartPlayback(false);
+        showToast("Back to Before / After mode.");
+      }
+      async function loadAiClip(videoUrl) {
+        state.aiPrevDuration = state.duration;
+        state.aiVideoUrl = videoUrl;
+        aiPreviewVideo.crossOrigin = "anonymous";
+        aiPreviewVideo.src = videoUrl;
+        if (downloadAiMp4Btn) downloadAiMp4Btn.href = videoUrl;
+        await new Promise((resolve) => {
+          const done = () => { aiPreviewVideo.removeEventListener("loadeddata", done); resolve(); };
+          aiPreviewVideo.addEventListener("loadeddata", done);
+          setTimeout(done, 4000);
+        });
+        const clipDur = Number(state.aiDuration) === 3 ? 3 : 5;
+        state.duration = clipDur;
+        document.querySelectorAll("#pacingGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
+        setSfxTime(Math.min(state.sfxTime, state.duration * 0.45), true);
+        updateRevealMarker();
+        state.aiClipActive = true;
+        if (aiClipActions) aiClipActions.classList.add("show");
+        restartPlayback(true);
+      }
+      async function pollAiStatus(requestId) {
+        for (let i = 0; i < 80; i++) {
+          const headers = {};
+          const token = readSessionToken();
+          if (token) headers.Authorization = `Bearer ${token}`;
+          const res = await fetch(`/.netlify/functions/ai-transition-status?requestId=${encodeURIComponent(requestId)}`, { headers });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Unable to check AI transition status.");
+          if (data.status === "COMPLETED") {
+            if (!data.videoUrl) throw new Error(data.error || "AI transition finished without a video.");
+            return data.videoUrl;
+          }
+          if (data.status === "FAILED" || data.status === "ERROR") {
+            throw new Error(data.error || "AI transition failed.");
+          }
+          const queue = data.queuePosition != null ? ` Queue position ${data.queuePosition}.` : "";
+          setAiProgress(true, `Generating AI transition… often 1–2 minutes.${queue}`);
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+        throw new Error("AI transition timed out. Try again in a moment.");
+      }
+      async function generateAiTransition() {
+        if (!state.isPro) {
+          openPricingModal();
+          showToast("AI Magic Transition is a Pro feature.");
+          return;
+        }
+        const prompt = (customPromptInput.value || "").trim();
+        if (prompt.length < 3) {
+          showToast("Enter a prompt of at least 3 characters.");
+          return;
+        }
+        if (!state.beforeImg || !state.afterImg) {
+          showToast("Add Before and After photos first.");
+          return;
+        }
+        generateAiBtn.disabled = true;
+        setAiProgress(true, "Generating AI transition… often 1–2 minutes");
+        try {
+          const beforeImage = compressImageForAi(state.beforeImg);
+          const afterImage = compressImageForAi(state.afterImg);
+          if (!beforeImage || !afterImage) throw new Error("Couldn't prepare Before and After images.");
+          const { res, data } = await postJson("/.netlify/functions/ai-transition-start", {
+            beforeImage,
+            afterImage,
+            prompt,
+            duration: state.aiDuration
+          });
+          if (res.status === 403) {
+            openPricingModal();
+            throw new Error(data.error || "An active Pro subscription is required.");
+          }
+          if (!res.ok) throw new Error(data.error || "Unable to start AI transition.");
+          if (Number.isFinite(data.aiUsed)) state.aiUsed = data.aiUsed;
+          if (Number.isFinite(data.aiLimit)) state.aiLimit = data.aiLimit;
+          if (Number.isFinite(data.aiRemaining)) state.aiRemaining = data.aiRemaining;
+          updateAiQuotaBadge();
+          try { localStorage.setItem(AI_JOB_KEY, JSON.stringify({ requestId: data.requestId, startedAt: Date.now() })); } catch (e) {}
+          const videoUrl = await pollAiStatus(data.requestId);
+          try { localStorage.removeItem(AI_JOB_KEY); } catch (e) {}
+          await loadAiClip(videoUrl);
+          setAiProgress(false);
+          showToast("AI transition ready!");
+        } catch (err) {
+          setAiProgress(false);
+          showToast(err.message || "AI transition failed.");
+        } finally {
+          generateAiBtn.disabled = false;
+        }
       }
 
       function applyCustomPrompt(raw) {
@@ -2480,7 +3369,7 @@
         // 1. Transition preset (Free + PRO previewable)
         const setFx = (id, label, isPro = false) => {
           state.preset = id;
-          state.presetIsPreview = isPro && !state.unlockedPro.has("t:" + id);
+          state.presetIsPreview = isPro && !state.isPro && !state.unlockedPro.has("t:" + id);
           changes.push(isPro && state.presetIsPreview ? `${label} (PRO preview)` : label);
         };
         if (/(shatter|glass|crack|break|burst|prism)/.test(lower)) setFx("shatter", "Shatter Glass Burst", true);
@@ -2517,27 +3406,6 @@
         else if (/(1\s*:\s*1|square)/.test(lower)) { setRatio("1:1"); changes.push("1:1"); }
         else if (/(16\s*:\s*9|landscape|wide|youtube)/.test(lower)) { setRatio("16:9"); changes.push("16:9"); }
 
-        // 5. Sound FX (including real embedded Wipe Squeak & ASMR Nail Taps)
-        const setSfx = (id, label) => {
-          state.soundId = id;
-          state.soundMuted = (id === "silent");
-          muteToggle.checked = state.soundMuted;
-          muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on";
-          changes.push(label);
-        };
-        if (/(silent|mute|no sound|no audio|quiet|without sound)/.test(lower)) setSfx("silent", "Muted");
-        else if (/(nail|taps|tap|asmr|acrylic)/.test(lower)) setSfx("nailtaps", "ASMR Nail Taps");
-        else if (/(squeak|squeegee|window|wipe sound|clean)/.test(lower)) setSfx("squeak", "Wipe Squeak");
-        else if (/(demonic|sub-bass|sub bass|boom|rumble)/.test(lower)) setSfx("boom", "Sub-Bass Boom");
-        else if (/(riser|cinema)/.test(lower)) setSfx("riser", "Cinema Riser");
-        else if (/(luxury|chord)/.test(lower)) setSfx("luxury", "Luxury Hit");
-        else if (/(bass|drop|thump)/.test(lower)) setSfx("bass", "Bass Drop");
-        else if (/(zap|electric|thunder|lightning)/.test(lower)) setSfx("zap", "Electric Zap");
-        else if (/(snap|camera|shutter|click)/.test(lower)) setSfx("snap", "Camera Snap");
-        else if (/(swoosh|swish)/.test(lower)) setSfx("swoosh", "Clean Swoosh");
-        else if (/(whoosh|pour)/.test(lower)) setSfx("whoosh", "Pour Whoosh");
-        renderSounds();
-        setSfxTime(state.sfxTime, true);
 
         // 6. Niche starter cues (keeps uploaded custom photos!)
         let matchedNiche = null;
@@ -2582,7 +3450,7 @@
           showToast(`Applied: ${changes.slice(0, 3).join(" · ")}`);
         } else {
           showPromptBanner(
-            `Live AI video API coming in next beta update &mdash; currently maps keywords to instant built-in presets. Try keywords like <em>liquid, shatter, lightning, zoom, gold, cyan, crimson, 5s, 10s, nail taps,</em> or <em>squeak</em>.`,
+            `No built-in preset matched. Try keywords like <em>liquid, shatter, lightning, zoom, gold, cyan, crimson, 5s, 10s, nail taps,</em> or <em>squeak</em>, or generate an AI Magic Transition.`,
             false
           );
           showToast("No preset matched — prompt saved for reuse.");
@@ -2670,6 +3538,15 @@
         exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
         recBadge.classList.add("active"); recPct.textContent = "0%";
         rec.start(); restartPlayback(true);
+        if (state.aiClipActive) {
+          setTimeout(() => {
+            try {
+              canvas.toDataURL("image/jpeg", 0.4);
+            } catch (e) {
+              showToast("This browser blocked canvas export of the AI clip. Use Download raw AI MP4.");
+            }
+          }, 250);
+        }
       }
       function finishExportRecording() { pausePlayback(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
       function exportComparisonPng() {
@@ -2692,7 +3569,7 @@
       });
       document.getElementById("tourBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openTour(); });
       document.getElementById("menuPricingBtn").addEventListener("click", () => { helpMenu.classList.remove("open"); openPricingModal(); });
-      document.getElementById("pricingBtn").addEventListener("click", openPricingModal);
+      pricingBtn.addEventListener("click", openPricingModal);
 
       let tipsEnabled = true, activeTipTrigger = null, tipPinned = false, tipHideTimer = null;
       const tipPopover = document.getElementById("tipPopover"), tipTitle = document.getElementById("tipPopoverTitle"), tipBody = document.getElementById("tipPopoverBody");
@@ -2769,6 +3646,14 @@
       showBrandToggle.addEventListener("change", (e) => { state.showBrand = e.target.checked; renderFrame(state.currentTime); });
       showPhaseToggle.addEventListener("change", (e) => { state.showPhase = e.target.checked; renderFrame(state.currentTime); });
       document.getElementById("applyPromptBtn").addEventListener("click", () => applyCustomPrompt(customPromptInput.value));
+      generateAiBtn.addEventListener("click", () => generateAiTransition());
+      document.getElementById("clearAiClipBtn").addEventListener("click", () => clearAiClip());
+      document.querySelectorAll(".ai-duration-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.aiDuration = btn.dataset.duration === "3" ? "3" : "5";
+          document.querySelectorAll(".ai-duration-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
       document.getElementById("clearPromptBtn").addEventListener("click", () => {
         customPromptInput.value = "";
         state.customPrompt = "";
@@ -2863,6 +3748,10 @@
 
       document.getElementById("feedbackBtn").addEventListener("click", openFeedbackModal);
       document.getElementById("menuFeedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("menuOwnerBtn").addEventListener("click", () => {
+        location.hash = "owner";
+        startOwnerPairing();
+      });
       document.getElementById("feedbackCloseBtn").addEventListener("click", closeFeedbackModal);
       document.getElementById("fbCancelBtn").addEventListener("click", closeFeedbackModal);
       feedbackModal.addEventListener("click", (e) => { if (e.target === feedbackModal) closeFeedbackModal(); });
@@ -2916,13 +3805,16 @@
       checkExportCompatibility();
       applyNicheStarter("auto");
       pausePlayback();
+      setSfxLength(state.sfxLength, false);
+      setSfxRepeat(state.sfxRepeat, false);
       setSfxTime(getRevealWindow(state.duration).start, true);
       state.currentTime = getRevealWindow(state.duration).start + getRevealWindow(state.duration).span * 0.56;
       renderFrame(state.currentTime);
 
       let seenTour = false;
       try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
-      if (!seenTour) openTour();
+      if (!seenTour && location.hash !== "#owner") openTour();
+      bootProAccess();
     })();
   </script>
 </body>

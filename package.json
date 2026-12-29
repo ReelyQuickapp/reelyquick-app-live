@@ -1,0 +1,11 @@
+{
+  "name": "reelyquick-app-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
