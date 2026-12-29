@@ -1854,8 +1854,8 @@
 
       // ---------- SFX Timing Marker Sync ----------
       const SFX_BASE_DURATIONS = {
-        whoosh: 1.59, zap: 1.20, bass: 1.38, snap: 0.60, swoosh: 0.68,
-        boom: 1.75, riser: 1.93, glitch: 1.20, squeak: 1.49, nailtaps: 0.91, luxury: 1.49
+        whoosh: 0.81, zap: 1.20, bass: 1.38, snap: 0.60, swoosh: 0.89,
+        boom: 1.75, riser: 1.93, glitch: 1.20, squeak: 1.10, nailtaps: 0.91, luxury: 1.49
       };
       function getSfxBaseDuration(id = state.soundId) {
         if (decodedSfxBuffers[id] && decodedSfxBuffers[id].duration) return decodedSfxBuffers[id].duration;
