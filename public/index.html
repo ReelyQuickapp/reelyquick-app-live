@@ -1174,7 +1174,7 @@
           <!-- Niche Starters -->
           <div class="field-block">
             <div class="block-label">
-              <span class="label-with-tip">Quick starter<button type="button" class="tip-btn" data-tip-title="One-Tap Starter" data-tip="Tap your craft to instantly load matching demo photos (unless you uploaded your own), transition, color, pacing, and captions. Pick the sound on the Sound page." aria-label="Starter info">?</button></span>
+              <span class="label-with-tip">Quick starter<button type="button" class="tip-btn" data-tip-title="One-Tap Starter" data-tip="Tap your craft to instantly load matching demo photos (unless you uploaded your own), transition, color, pacing, captions, and matching sound. A sound you already picked on the Sound page stays selected." aria-label="Starter info">?</button></span>
             </div>
             <div class="niche-row" id="nicheStarterRow">
               <button type="button" class="starter-pill" data-starter="tattoo">Tattoo Studio</button>
@@ -1730,6 +1730,7 @@
         preset: "liquid",
         presetIsPreview: false,
         soundId: "whoosh",
+        soundChosenByUser: false,
         soundMuted: false,
         sfxTime: 2.2,
         sfxLength: 1,
@@ -1853,8 +1854,8 @@
 
       // ---------- SFX Timing Marker Sync ----------
       const SFX_BASE_DURATIONS = {
-        whoosh: 0.95, zap: 1.05, bass: 0.70, snap: 0.18, swoosh: 1.15,
-        boom: 1.25, riser: 1.45, glitch: 0.55, squeak: 0.72, nailtaps: 0.85, luxury: 1.30
+        whoosh: 1.38, zap: 1.20, bass: 1.38, snap: 0.60, swoosh: 1.20,
+        boom: 1.75, riser: 1.93, glitch: 1.20, squeak: 1.02, nailtaps: 1.75, luxury: 1.49
       };
       function getSfxBaseDuration(id = state.soundId) {
         if (decodedSfxBuffers[id] && decodedSfxBuffers[id].duration) return decodedSfxBuffers[id].duration;
@@ -2432,6 +2433,7 @@
           return;
         }
         state.soundId = s.id;
+        state.soundChosenByUser = true;
         renderSounds();
         setSfxTime(state.sfxTime, true);
         if (!state.soundMuted && s.id !== "silent") playSound(s.id);
@@ -2623,7 +2625,7 @@
           renderTransitions(); updateReusablePrompt(); restartPlayback(true);
           showToast(`Previewing PRO: ${item.name}`);
         } else {
-          state.soundId = item.id; renderSounds(); playSound(item.id, true);
+          state.soundId = item.id; state.soundChosenByUser = true; renderSounds(); playSound(item.id, true);
           setSfxTime(state.sfxTime, true); updateReusablePrompt();
           showToast(`Previewing PRO sound: ${item.name}`);
         }
@@ -3192,6 +3194,12 @@
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
         setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
         state.preset = def.preset; state.presetIsPreview = false;
+        if (!state.soundChosenByUser) {
+          state.soundId = def.sound;
+          state.soundMuted = false;
+          muteToggle.checked = false;
+          muteLabel.textContent = "Sound on";
+        }
         setAccent(def.accent, def.accentName); updateRevealMarker(); renderTransitions(); renderSounds(); updateCaption(); updateReusablePrompt(); restartPlayback(true);
         showToast(`Loaded ${def.name} starter!`);
       }
