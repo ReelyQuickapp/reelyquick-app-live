@@ -1,13 +1,15 @@
 # Sound effect credits
 
-These transition clips were edited from CC0 / public-domain sources. Each license was checked on the source page listed below. CC0 permits commercial use and redistribution, including as standalone files in this public repository. No attribution is required in exported videos or social posts.
+Most transition clips were edited from CC0 / public-domain sources. Each of those licenses was checked on the source page listed below. CC0 permits commercial use and redistribution, including as standalone files in this public repository. No attribution is required in exported videos or social posts.
 
-Freesound original WAV downloads require a logged-in account, so the working files below are the public HQ preview encodes from those same CC0 pages, then trimmed, layered, loudness-normalized, and re-encoded at about 160 kbps. Each finished clip was then slowed to about 75% of its previous speed, with pitch held steady.
+Freesound original WAV downloads require a logged-in account, so the CC0 working files below are the public HQ preview encodes from those same pages, then trimmed, layered, loudness-normalized, and re-encoded at about 160 kbps. Those finished clips were then slowed to about 75% of their previous speed, with pitch held steady.
+
+`swoosh.mp3` and `whoosh.mp3` were recorded by the ReelyQuick owner and provided for use in the app. Those two files keep the owner's edited timing. Only leading or trailing silence was removed, with tiny fades, and loudness was matched to the other clips.
 
 | File | Sound | Author | Source page | License | Edit |
 | --- | --- | --- | --- | --- | --- |
-| `whoosh.mp3` | Squeaky clean wipe | WolffVisuals | https://freesound.org/people/WolffVisuals/sounds/399587/ | CC0 1.0 | Trimmed the squeakiest cloth-on-glass section, slowed to about 75% speed, then played twice with a short gap. Speed of each wipe is unchanged |
-| `swoosh.mp3` | Barber clipper strokes | Breviceps | https://freesound.org/people/Breviceps/sounds/457026/ | CC0 1.0 | The rising-flick stroke, slowed once from the unstretched clip to about 75% of the previous approved speed, and played twice with a short gap |
+| `whoosh.mp3` | Squeaky clean wipe | ReelyQuick owner | Owner recording, provided for use in the app | Owner recording | Used as edited by the owner. Trailing silence trimmed, tiny fades, loudness matched |
+| `swoosh.mp3` | Barber clipper | ReelyQuick owner | Owner recording, provided for use in the app | Owner recording | Used as edited by the owner. Trailing silence trimmed, tiny fades, loudness matched |
 | `zap.mp3` | Tattoo machine | nickred | https://freesound.org/people/nickred/sounds/867765/ | CC0 1.0 | Trimmed tattoo-parlour machine recording, slowed to about 75% speed |
 | `squeak.mp3` | Hammer and nail | LiezelDippenaar | https://freesound.org/people/LiezelDippenaar/sounds/707525/ | CC0 1.0 | Five short hammer hits cut from the two strikes in the same recording. Hits gently slowed and spaced farther apart |
 | `nailtaps.mp3` | Three finger snaps | OwlStorm | https://freesound.org/people/OwlStorm/sounds/151214/ | CC0 1.0 | One finger snap played three times, with wider gaps so the clip lasts about 1.33 times as long. No CC0 recording of a woman saying "girl" was found, so no voice was added |
