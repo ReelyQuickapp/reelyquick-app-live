@@ -3694,7 +3694,7 @@
           const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
           const blob = new Blob(recordedChunks, { type: chosenMime });
           if (state.exportUrl) URL.revokeObjectURL(state.exportUrl); state.exportUrl = URL.createObjectURL(blob);
-          const fn = `reelyquick-reel-${state.ratio.replace(":", "x")}-${state.duration}s.${ext}`;
+          const fn = rqExportFilename(ext);
           try { lastExportFile = new File([blob], fn, { type: chosenMime }); } catch (e) { lastExportFile = null; }
           const shareBtn = document.getElementById("shareVideoBtn");
           if (shareBtn) {
@@ -3883,8 +3883,23 @@
         const ua = navigator.userAgent || "";
         return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       }
+      function rqIsAndroid() {
+        try {
+          if (/Android/i.test(navigator.userAgent || "")) return true;
+          const platform = navigator.userAgentData && navigator.userAgentData.platform;
+          if (platform && /Android/i.test(platform)) return true;
+        } catch (e) {}
+        return false;
+      }
       function rqNeedsShareSave() {
-        return rqIsIOS() || rqIsInstalledApp();
+        // Apple requires a tap for saving. Android and desktop download automatically.
+        return rqIsIOS() && !rqIsAndroid();
+      }
+      function rqExportFilename(ext) {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        return `ReelyQuick-${stamp}.${ext === "webm" ? "webm" : "mp4"}`;
       }
       function rqTriggerDownload(href, filename) {
         const a = document.createElement("a"); a.href = href; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -3916,8 +3931,7 @@
             return;
           }
           if (result === "cancelled") {
-            lastExportText.textContent = "Share closed. Tap Save to phone if you still need the reel.";
-            rqShowSaveToPhone(true);
+            lastExportText.textContent = "Share closed.";
             return;
           }
           // User activation usually expires during a multi-second export.
@@ -3926,10 +3940,15 @@
           showToast("Tap Save to phone.");
           return;
         }
-        rqTriggerDownload(state.exportUrl, filename || (lastExportFile && lastExportFile.name) || "reelyquick-reel.mp4");
-        if (lastExportLink) lastExportLink.style.display = "inline-flex";
-        lastExportText.textContent = `Saved ${filename} (${lastExportFile ? (lastExportFile.size / (1024 * 1024)).toFixed(2) : "0.00"} MB)`;
-        showToast("Video exported!");
+        const name = filename || (lastExportFile && lastExportFile.name) || rqExportFilename("mp4");
+        rqTriggerDownload(state.exportUrl, name);
+        if (rqIsAndroid()) {
+          lastExportText.textContent = "Saved to your phone ✓ (Downloads / Gallery)";
+          showToast("Saved to your phone ✓");
+        } else {
+          lastExportText.textContent = `Saved ${name}`;
+          showToast("Video exported!");
+        }
       }
 
       const saveToPhoneBtn = document.getElementById("saveToPhoneBtn");
