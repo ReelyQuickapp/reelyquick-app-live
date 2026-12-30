@@ -959,6 +959,10 @@
     .rq-report-status { font-size: 12px; color: var(--text-muted); min-height: 16px; }
     .rq-report-status.ok { color: #6ee7b7; }
     .rq-report-status.err { color: #fca5a5; }
+    .rq-save-phone { display: none; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .rq-save-phone.show { display: flex; }
+    .rq-save-phone .btn { width: 100%; min-height: 48px; font-size: 16px; font-weight: 800; }
+    .rq-save-phone-hint { font-size: 12.5px; color: var(--text-muted); text-align: center; }
 
     /* Beta v1 Badge & Feedback Controls */
     .beta-badge {
@@ -1418,16 +1422,20 @@
             <div style="font-size:12.5px; color:var(--text-muted);" id="exportMeta">720 &times; 1280 (9:16) &bull; 8s &bull; Pour Whoosh</div>
             <div class="progress-bar" id="exportProgressBar"><div class="progress-fill" id="exportProgressFill"></div></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="exportVideoBtn" style="flex:1; min-width:160px;">Export Video (.webm)</button>
+              <button type="button" class="btn btn-primary" id="exportVideoBtn" style="flex:1; min-width:160px;">Export &amp; Save</button>
               <button type="button" class="btn" id="cancelExportBtn" style="display:none;">Cancel</button>
               <button type="button" class="btn" id="exportPngBtn">Save PNG</button>
             </div>
             <div id="lastExportWrap" style="display:none; font-size:12px; color:#6ee7b7; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <span id="lastExportText">Ready!</span>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm btn-primary" id="shareVideoBtn" style="display:none;">Share to IG / TikTok</button>
-                <a id="lastExportLink" class="btn btn-sm" style="text-decoration:none; border-color:var(--sfx); color:#6ee7b7;" download="reelyquick-reel.mp4">Download Again</a>
+                <button type="button" class="btn btn-sm" id="shareVideoBtn" style="display:none;">Share</button>
+                <a id="lastExportLink" class="btn btn-sm" style="display:none; text-decoration:none; border-color:var(--sfx); color:#6ee7b7;" download="reelyquick-reel.mp4">Download Again</a>
               </div>
+            </div>
+            <div class="rq-save-phone" id="saveToPhoneWrap">
+              <button type="button" class="btn btn-primary" id="saveToPhoneBtn">Save to phone</button>
+              <div class="rq-save-phone-hint">Tap to save your reel to Photos</div>
             </div>
           </div>
 
@@ -1797,6 +1805,7 @@
         soundChosenByUser: false,
         soundMuted: false,
         sfxTime: 2.2,
+        sfxTimeCustom: false,
         sfxLength: 1,
         sfxRepeat: "1",
         volume: 0.8,
@@ -1911,6 +1920,10 @@
       // ---------- Math & Helpers ----------
       function getCanvasDims() { const r = RATIOS[state.ratio] || RATIOS["9:16"]; return { w: r.w, h: r.h }; }
       function getRevealWindow(dur) { const start = dur * 0.28, span = Math.max(0.95, dur * 0.17); return { start, end: start + span, span }; }
+      function getRevealHitTime(dur) {
+        const { start, span } = getRevealWindow(dur);
+        return Math.round((start + span * 0.52) * 10) / 10;
+      }
       function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
       function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
       function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -1999,6 +2012,7 @@
         e.preventDefault();
         e.stopPropagation();
         draggingSfx = true;
+        state.sfxTimeCustom = true;
         sfxMarker.classList.add("dragging");
         sfxMarker.setPointerCapture(e.pointerId);
         setSfxTime(pointerToSfxTime(e.clientX));
@@ -2017,8 +2031,8 @@
       sfxMarker.addEventListener("pointerup", endSfxDrag);
       sfxMarker.addEventListener("pointercancel", endSfxDrag);
       sfxMarker.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); setSfxTime(state.sfxTime - 0.1); }
-        if (e.key === "ArrowRight") { e.preventDefault(); setSfxTime(state.sfxTime + 0.1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); state.sfxTimeCustom = true; setSfxTime(state.sfxTime - 0.1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); state.sfxTimeCustom = true; setSfxTime(state.sfxTime + 0.1); }
       });
 
       sfxLengthSlider.addEventListener("input", (e) => setSfxLength(e.target.value, false));
@@ -2044,6 +2058,9 @@
       };
       const decodedSfxBuffers = {};
       const decodingSfxPromises = {};
+      const sfxPeakOffsets = {};
+      let scheduledSfxNodes = [];
+      let exportSilenceNode = null;
 
       function b64ToArrayBuffer(b64) {
         const bin = atob(b64);
@@ -2062,6 +2079,7 @@
           return r.arrayBuffer();
         }).then(ab => audioCtx.decodeAudioData(ab)).then(buf => {
           decodedSfxBuffers[id] = buf;
+          sfxPeakOffsets[id] = measureSfxPeakOffset(buf);
           updateSfxSpan();
           return buf;
         }).catch(() => null);
@@ -2081,12 +2099,63 @@
         return audioCtx;
       }
 
-      function playBufferSfx(ac, id, start, master, lengthScale) {
+      function measureSfxPeakOffset(buf) {
+        if (!buf) return 0;
+        let peak = 0, peakIdx = 0;
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+          const data = buf.getChannelData(c);
+          for (let i = 0; i < data.length; i++) {
+            const v = Math.abs(data[i]);
+            if (v > peak) { peak = v; peakIdx = i; }
+          }
+        }
+        return peakIdx / buf.sampleRate;
+      }
+      function getSfxPeakOffset(id = state.soundId) {
+        if (sfxPeakOffsets[id] != null) return sfxPeakOffsets[id];
+        if (decodedSfxBuffers[id]) {
+          sfxPeakOffsets[id] = measureSfxPeakOffset(decodedSfxBuffers[id]);
+          return sfxPeakOffsets[id];
+        }
+        return 0.08;
+      }
+      function stopScheduledSfx() {
+        scheduledSfxNodes.forEach((node) => { try { node.stop(); } catch (e) {} });
+        scheduledSfxNodes = [];
+      }
+      function startExportSilence(ac) {
+        stopExportSilence();
+        if (!ac || !audioDest) return;
+        const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
         const src = ac.createBufferSource();
-        src.buffer = decodedSfxBuffers[id];
-        src.playbackRate.setValueAtTime(1 / lengthScale, start);
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(audioDest);
+        src.start();
+        exportSilenceNode = src;
+      }
+      function stopExportSilence() {
+        if (!exportSilenceNode) return;
+        try { exportSilenceNode.stop(); } catch (e) {}
+        exportSilenceNode = null;
+      }
+      function playBufferSfx(ac, id, start, master, lengthScale) {
+        const buf = decodedSfxBuffers[id];
+        if (!buf) return;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const now = ac.currentTime;
+        const rate = 1 / lengthScale;
+        src.playbackRate.setValueAtTime(rate, Math.max(start, now));
         src.connect(master);
-        src.start(start);
+        if (start >= now - 0.001) {
+          src.start(start);
+        } else {
+          const bufferOffset = (now - start) * rate;
+          if (bufferOffset >= buf.duration) return;
+          src.start(now, bufferOffset);
+        }
+        scheduledSfxNodes.push(src);
       }
 
       function playSynthSfx(ac, id, start, master, lengthScale) {
@@ -2275,19 +2344,36 @@
         if ((!forcePlay && state.soundMuted) || id === "silent" || state.volume <= 0.005) return;
         const ac = ensureAudio();
         if (!ac) return;
+        scheduleSfxPlan(ac, id, {
+          audition: overrideId != null || forcePlay,
+          revealAudioTime: ac.currentTime
+        });
+      }
+
+      function scheduleTimelineSfx() {
+        stopScheduledSfx();
+        if (state.soundMuted || state.soundId === "silent" || state.volume <= 0.005) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const revealAudioTime = ac.currentTime + (state.sfxTime - state.currentTime);
+        scheduleSfxPlan(ac, state.soundId, { audition: false, revealAudioTime });
+      }
+
+      function scheduleSfxPlan(ac, id, { audition, revealAudioTime }) {
         const now = ac.currentTime;
         const master = ac.createGain();
         master.gain.setValueAtTime(state.volume, now);
         master.connect(ac.destination);
         if (audioDest) master.connect(audioDest);
 
-        const audition = overrideId != null || forcePlay;
         const lengthScale = state.sfxLength;
         const plan = getSfxRepeatOffsets(!audition, id);
 
-        const schedule = (whenBase) => {
+        const schedule = () => {
+          const peakLead = audition ? 0 : getSfxPeakOffset(id) * lengthScale;
           plan.offsets.forEach((offset) => {
-            const startAt = whenBase + offset;
+            const hitAt = (audition ? now : revealAudioTime) + offset;
+            const startAt = hitAt - peakLead;
             if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale);
             else playSynthSfx(ac, id, startAt, master, lengthScale);
           });
@@ -2299,13 +2385,13 @@
             p.then((buf) => {
               if (!audioCtx) return;
               if (buf) decodedSfxBuffers[id] = buf;
-              schedule(audioCtx.currentTime);
+              schedule();
               updateSfxSpan();
-            }).catch(() => schedule(ac.currentTime));
+            }).catch(() => schedule());
             return;
           }
         }
-        schedule(now);
+        schedule();
       }
 
       // ---------- Procedural Samples (All 5 Niches) ----------
@@ -3187,7 +3273,6 @@
         const prev = state.currentTime; state.currentTime += dt;
         if (!state.sfxTriggeredInCycle && prev <= state.sfxTime && state.currentTime >= state.sfxTime) {
           state.sfxTriggeredInCycle = true;
-          playSound();
         }
         const playbackEnd = getPlaybackEndTime();
         if (state.currentTime >= playbackEnd) {
@@ -3205,8 +3290,8 @@
         renderFrame(state.currentTime);
         state.rafId = requestAnimationFrame(tick);
       }
-      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); state.rafId = requestAnimationFrame(tick); }
-      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
+      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); scheduleTimelineSfx(); state.rafId = requestAnimationFrame(tick); }
+      function pausePlayback() { state.playing = false; stopLoop(); stopScheduledSfx(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
       function togglePlayback() { if (state.exporting) return; state.playing ? pausePlayback() : startPlayback(); }
       function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; syncAiVideo(0, play); renderFrame(0); play ? startPlayback() : pausePlayback(); }
 
@@ -3266,7 +3351,7 @@
         state.niche = id;
         const oldDur = state.duration; state.duration = def.duration;
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
         state.preset = def.preset; state.presetIsPreview = false;
         if (!state.soundChosenByUser) {
           state.soundId = def.sound;
@@ -3460,7 +3545,7 @@
         else if (/\b(8\s*s|8\s*sec|standard|medium|normal|balanced)\b/.test(lower)) { state.duration = 8; changes.push("8s Std"); }
         if (state.duration !== oldDur) {
           document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-          setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+          setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
           updateRevealMarker();
         }
 
@@ -3563,14 +3648,19 @@
           const best = getSupportedMimeType() || "";
           const isMp4 = best.includes("mp4");
           compatBadge.textContent = isMp4 ? "Free · MP4 Ready" : "Free · WebM Ready";
-          exportVideoBtn.textContent = isMp4 ? "Export Video (.mp4)" : "Export Video (.webm)";
+          exportVideoBtn.textContent = "Export & Save";
         } else {
           compatBadge.textContent = "Use Save PNG here"; exportVideoBtn.disabled = true;
         }
       }
       let recordedChunks = [];
-      function startExport() {
-        if (state.exporting) return; ensureAudio();
+      async function startExport() {
+        if (state.exporting) return;
+        const ac = ensureAudio();
+        if (ac && ac.state === "suspended") { try { await ac.resume(); } catch (e) {} }
+        if (!state.soundMuted && state.soundId !== "silent" && SFX_FILES[state.soundId] && !decodedSfxBuffers[state.soundId]) {
+          try { await preloadRealSfx(state.soundId); } catch (e) {}
+        }
         const vStream = canvas.captureStream(30), tracks = [...vStream.getVideoTracks()];
         if (!state.soundMuted && state.soundId !== "silent" && audioDest && audioDest.stream.getAudioTracks().length > 0) tracks.push(...audioDest.stream.getAudioTracks());
         const mime = getSupportedMimeType(); let rec;
@@ -3578,6 +3668,7 @@
         recordedChunks = []; state.cancelExportFlag = false; state.mediaRecorder = rec; state.exporting = true;
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
         rec.onstop = () => {
+          stopExportSilence();
           state.exporting = false; recBadge.classList.remove("active"); exportProgressBar.classList.remove("active");
           exportVideoBtn.disabled = false; cancelExportBtn.style.display = "none";
           if (state.cancelExportFlag) { showToast("Export cancelled."); return; }
@@ -3595,18 +3686,12 @@
           lastExportLink.href = state.exportUrl; lastExportLink.download = fn;
           lastExportText.textContent = `Saved ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
           lastExportWrap.style.display = "flex";
-          if (rqIsInstalledApp()) {
-            // Installed app / Android TWA: blob downloads can silently fail, so offer Save / Share instead.
-            lastExportText.textContent = `Ready ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB). Tap Save video.`;
-            showToast("Video ready! Tap Save video or Share.");
-          } else {
-            const a = document.createElement("a"); a.href = state.exportUrl; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            showToast("Video exported!");
-          }
+          rqFinishExportSave(fn);
         };
         exportVideoBtn.disabled = true; cancelExportBtn.style.display = "inline-flex";
         exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
         recBadge.classList.add("active"); recPct.textContent = "0%";
+        if (!state.soundMuted && state.soundId !== "silent") startExportSilence(ac);
         rec.start(); restartPlayback(true);
         if (state.aiClipActive) {
           setTimeout(() => {
@@ -3618,7 +3703,7 @@
           }, 250);
         }
       }
-      function finishExportRecording() { pausePlayback(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
+      function finishExportRecording() { pausePlayback(); stopExportSilence(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
       function exportComparisonPng() {
         const out = makeOffscreen(1080, 1080), oc = out.getContext("2d");
         oc.fillStyle = "#08090d"; oc.fillRect(0, 0, 1080, 1080);
@@ -3700,7 +3785,7 @@
       document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.addEventListener("click", () => {
         const oldDur = state.duration; state.duration = Number(b.dataset.duration);
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(x => x.classList.toggle("active", x === b));
-        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
         updateRevealMarker(); updateReusablePrompt(); restartPlayback(true);
       }));
 
@@ -3768,7 +3853,7 @@
       exportPngBtn.addEventListener("click", exportComparisonPng);
 
 
-      // ---------- Saving exports in the installed app / Android TWA ----------
+      // ---------- Saving exports: one Export & Save action ----------
       function rqIsInstalledApp() {
         try {
           if (document.documentElement.classList.contains("rq-standalone")) return true;
@@ -3776,59 +3861,73 @@
         } catch (e) {}
         return false;
       }
+      function rqIsIOS() {
+        const ua = navigator.userAgent || "";
+        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
+      function rqNeedsShareSave() {
+        return rqIsIOS() || rqIsInstalledApp();
+      }
       function rqTriggerDownload(href, filename) {
         const a = document.createElement("a"); a.href = href; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       }
-      // true = saved/shared, false = user cancelled, null = no installed-app method worked.
-      async function rqSaveFileInstalled(file) {
-        if (!file) return null;
-        const isAndroid = /Android/i.test(navigator.userAgent || "");
-        if (!isAndroid && typeof window.showSaveFilePicker === "function") {
-          try {
-            const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
-            const handle = await window.showSaveFilePicker({ suggestedName: file.name, types: [{ description: "Video", accept: { [file.type || "video/mp4"]: ["." + ext] } }] });
-            const writable = await handle.createWritable();
-            await writable.write(file);
-            await writable.close();
-            return true;
-          } catch (err) {
-            if (err && err.name === "AbortError") return false;
-          }
+      function rqShowSaveToPhone(show) {
+        const wrap = document.getElementById("saveToPhoneWrap");
+        if (wrap) wrap.classList.toggle("show", !!show);
+      }
+      async function rqShareExportFile(file) {
+        if (!file || !navigator.share) return "unavailable";
+        try {
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) return "unavailable";
+          await navigator.share({ files: [file], title: "ReelyQuick Reel" });
+          return "shared";
+        } catch (err) {
+          if (err && err.name === "AbortError") return "cancelled";
+          if (err && err.name === "NotAllowedError") return "needs-tap";
+          return "failed";
         }
-        if (navigator.share && navigator.canShare) {
-          try {
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: "ReelyQuick Reel" });
-              return true;
-            }
-          } catch (err) {
-            if (err && err.name === "AbortError") return false;
+      }
+      async function rqFinishExportSave(filename) {
+        rqShowSaveToPhone(false);
+        if (lastExportLink) lastExportLink.style.display = "none";
+        if (rqNeedsShareSave()) {
+          const result = await rqShareExportFile(lastExportFile);
+          if (result === "shared") {
+            lastExportText.textContent = "Saved. Choose Save Video or Photos if the share sheet asks.";
+            showToast("Reel ready — save it to Photos.");
+            return;
           }
-        }
-        if (typeof window.showSaveFilePicker === "function") {
-          try {
-            const handle = await window.showSaveFilePicker({ suggestedName: file.name });
-            const writable = await handle.createWritable();
-            await writable.write(file);
-            await writable.close();
-            return true;
-          } catch (err) {
-            if (err && err.name === "AbortError") return false;
+          if (result === "cancelled") {
+            lastExportText.textContent = "Share closed. Tap Save to phone if you still need the reel.";
+            rqShowSaveToPhone(true);
+            return;
           }
+          // User activation usually expires during a multi-second export.
+          lastExportText.textContent = "Tap to save your reel to Photos";
+          rqShowSaveToPhone(true);
+          showToast("Tap Save to phone.");
+          return;
         }
-        return null;
+        rqTriggerDownload(state.exportUrl, filename || (lastExportFile && lastExportFile.name) || "reelyquick-reel.mp4");
+        if (lastExportLink) lastExportLink.style.display = "inline-flex";
+        lastExportText.textContent = `Saved ${filename} (${lastExportFile ? (lastExportFile.size / (1024 * 1024)).toFixed(2) : "0.00"} MB)`;
+        showToast("Video exported!");
       }
 
-      if (lastExportLink) {
-        lastExportLink.addEventListener("click", async (e) => {
-          if (!rqIsInstalledApp() || !lastExportFile) return;
-          e.preventDefault();
-          const result = await rqSaveFileInstalled(lastExportFile);
-          if (result === true) showToast("Saved! If you picked Share, choose Save or Files.");
-          else if (result === false) return;
-          else rqTriggerDownload(lastExportLink.href, lastExportLink.download || lastExportFile.name);
+      const saveToPhoneBtn = document.getElementById("saveToPhoneBtn");
+      if (saveToPhoneBtn) {
+        saveToPhoneBtn.addEventListener("click", async () => {
+          const result = await rqShareExportFile(lastExportFile);
+          if (result === "shared") {
+            rqShowSaveToPhone(false);
+            lastExportText.textContent = "Saved. Choose Save Video or Photos if the share sheet asks.";
+            showToast("Reel ready — save it to Photos.");
+          } else if (result === "cancelled") {
+            return;
+          } else if (state.exportUrl) {
+            rqTriggerDownload(state.exportUrl, (lastExportFile && lastExportFile.name) || lastExportLink.download);
+          }
         });
-        if (rqIsInstalledApp()) lastExportLink.textContent = "Save video";
       }
 
       // ---------- Web Share API (Mobile IG / TikTok Share) ----------
@@ -3941,8 +4040,8 @@
       pausePlayback();
       setSfxLength(state.sfxLength, false);
       setSfxRepeat(state.sfxRepeat, false);
-      setSfxTime(getRevealWindow(state.duration).start, true);
-      state.currentTime = getRevealWindow(state.duration).start + getRevealWindow(state.duration).span * 0.56;
+      setSfxTime(getRevealHitTime(state.duration), true);
+      state.currentTime = getRevealHitTime(state.duration);
       renderFrame(state.currentTime);
 
       let seenTour = false;
