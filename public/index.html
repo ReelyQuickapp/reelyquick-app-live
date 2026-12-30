@@ -16,6 +16,8 @@
   <meta property="og:description" content="AI Before &amp; After Reel Maker. Drop in your shots, time your sound effect, and export ready-to-post videos with zero credits." />
   <meta property="og:site_name" content="ReelyQuick" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
   <title>ReelyQuick — Big reveals. Zero editing.</title>
   <style>
@@ -947,6 +949,17 @@
     .tour-dot.active { width: 22px; border-radius: 999px; background: var(--accent); }
     .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
+    /* Hide beta labels when installed / running as the Android app */
+    @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+      .beta-badge { display: none !important; }
+    }
+    html.rq-standalone .beta-badge { display: none !important; }
+    .rq-legal-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; font-size: 11.5px; }
+    .rq-legal-links a { color: var(--text-muted); text-decoration: underline; }
+    .rq-report-status { font-size: 12px; color: var(--text-muted); min-height: 16px; }
+    .rq-report-status.ok { color: #6ee7b7; }
+    .rq-report-status.err { color: #fca5a5; }
+
     /* Beta v1 Badge & Feedback Controls */
     .beta-badge {
       display: inline-flex;
@@ -1058,6 +1071,16 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var standalone = window.navigator.standalone === true ||
+          (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+          (document.referrer && document.referrer.indexOf("android-app://") === 0);
+        if (standalone) document.documentElement.classList.add("rq-standalone");
+      } catch (e) {}
+    })();
+  </script>
   <div class="app">
     <!-- Minimal Header -->
     <header class="topbar">
@@ -1097,6 +1120,9 @@
             <span>Beta feedback</span>
             <span style="color:#f0abfc; font-size:11px;">Live</span>
           </button>
+          <a class="help-menu-item" id="menuPrivacyLink" role="menuitem" href="/privacy" style="text-decoration:none;">
+            <span>Privacy policy</span>
+          </a>
           <button type="button" class="help-menu-item" id="menuOwnerBtn" role="menuitem">
             <span>Owner sign-in</span>
             <span style="color:var(--text-muted); font-size:11px;">Pair</span>
@@ -1289,6 +1315,7 @@
             <div class="ai-clip-actions" id="aiClipActions">
               <button type="button" class="btn btn-sm" id="clearAiClipBtn">Clear AI Clip</button>
               <a class="btn btn-sm" id="downloadAiMp4Btn" href="#" download="reelyquick-ai-transition.mp4">Download raw AI MP4</a>
+              <button type="button" class="btn btn-sm" id="reportAiClipBtn">Report this AI clip</button>
             </div>
             <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
           </div>
@@ -1541,6 +1568,10 @@
         <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
         <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
+      <div class="rq-legal-links">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/delete-data">Delete my data</a>
+      </div>
     </div>
   </div>
 
@@ -1617,6 +1648,39 @@
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button type="button" class="btn btn-sm" id="fbCancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm" id="fbSubmitBtn">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report an AI clip (Google Play AI-generated content requirement) -->
+  <div class="modal-backdrop" id="reportAiModal" role="dialog" aria-modal="true" aria-labelledby="reportAiTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="font-size:19px; font-weight:800;" id="reportAiTitle">Report this AI clip</h2>
+        <button type="button" class="tip-popover-close" id="reportAiCloseBtn" aria-label="Close report">&times;</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:0; line-height:1.45;">Tell us what's wrong with this AI transition. Our team reviews every report.</p>
+      <form id="reportAiForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="reportAiReason" style="font-size:11px;">Reason</label>
+          <select class="select-input" id="reportAiReason" style="height:38px; font-size:13px;">
+            <option value="Offensive or inappropriate">Offensive or inappropriate</option>
+            <option value="Sexual or explicit">Sexual or explicit</option>
+            <option value="Violent or harmful">Violent or harmful</option>
+            <option value="Misleading or deceptive">Misleading or deceptive</option>
+            <option value="Uses someone without permission">Uses someone without permission</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="reportAiDetails" style="font-size:11px;">Details (optional)</label>
+          <textarea class="textarea-input" id="reportAiDetails" style="min-height:70px;" placeholder="What should we look at?"></textarea>
+        </div>
+        <div class="rq-report-status" id="reportAiStatus" role="status"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-sm" id="reportAiCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="reportAiSendBtn">Send report</button>
         </div>
       </form>
     </div>
@@ -3531,8 +3595,14 @@
           lastExportLink.href = state.exportUrl; lastExportLink.download = fn;
           lastExportText.textContent = `Saved ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
           lastExportWrap.style.display = "flex";
-          const a = document.createElement("a"); a.href = state.exportUrl; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          showToast("Video exported!");
+          if (rqIsInstalledApp()) {
+            // Installed app / Android TWA: blob downloads can silently fail, so offer Save / Share instead.
+            lastExportText.textContent = `Ready ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB). Tap Save video.`;
+            showToast("Video ready! Tap Save video or Share.");
+          } else {
+            const a = document.createElement("a"); a.href = state.exportUrl; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast("Video exported!");
+          }
         };
         exportVideoBtn.disabled = true; cancelExportBtn.style.display = "inline-flex";
         exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
@@ -3697,6 +3767,70 @@
       cancelExportBtn.addEventListener("click", () => { state.cancelExportFlag = true; finishExportRecording(); });
       exportPngBtn.addEventListener("click", exportComparisonPng);
 
+
+      // ---------- Saving exports in the installed app / Android TWA ----------
+      function rqIsInstalledApp() {
+        try {
+          if (document.documentElement.classList.contains("rq-standalone")) return true;
+          if (document.referrer && document.referrer.indexOf("android-app://") === 0) return true;
+        } catch (e) {}
+        return false;
+      }
+      function rqTriggerDownload(href, filename) {
+        const a = document.createElement("a"); a.href = href; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }
+      // true = saved/shared, false = user cancelled, null = no installed-app method worked.
+      async function rqSaveFileInstalled(file) {
+        if (!file) return null;
+        const isAndroid = /Android/i.test(navigator.userAgent || "");
+        if (!isAndroid && typeof window.showSaveFilePicker === "function") {
+          try {
+            const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+            const handle = await window.showSaveFilePicker({ suggestedName: file.name, types: [{ description: "Video", accept: { [file.type || "video/mp4"]: ["." + ext] } }] });
+            const writable = await handle.createWritable();
+            await writable.write(file);
+            await writable.close();
+            return true;
+          } catch (err) {
+            if (err && err.name === "AbortError") return false;
+          }
+        }
+        if (navigator.share && navigator.canShare) {
+          try {
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: "ReelyQuick Reel" });
+              return true;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return false;
+          }
+        }
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const handle = await window.showSaveFilePicker({ suggestedName: file.name });
+            const writable = await handle.createWritable();
+            await writable.write(file);
+            await writable.close();
+            return true;
+          } catch (err) {
+            if (err && err.name === "AbortError") return false;
+          }
+        }
+        return null;
+      }
+
+      if (lastExportLink) {
+        lastExportLink.addEventListener("click", async (e) => {
+          if (!rqIsInstalledApp() || !lastExportFile) return;
+          e.preventDefault();
+          const result = await rqSaveFileInstalled(lastExportFile);
+          if (result === true) showToast("Saved! If you picked Share, choose Save or Files.");
+          else if (result === false) return;
+          else rqTriggerDownload(lastExportLink.href, lastExportLink.download || lastExportFile.name);
+        });
+        if (rqIsInstalledApp()) lastExportLink.textContent = "Save video";
+      }
+
       // ---------- Web Share API (Mobile IG / TikTok Share) ----------
       const shareVideoBtn = document.getElementById("shareVideoBtn");
       if (shareVideoBtn) {
@@ -3815,6 +3949,121 @@
       try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
       if (!seenTour && location.hash !== "#owner") openTour();
       bootProAccess();
+
+      // ---------- Android / installed-app helpers (Phase 1) ----------
+      (function () {
+        // Service worker: app shell cache + offline page.
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          });
+        }
+
+        // Android back button closes open modals/menus instead of leaving the app.
+        var layers = [
+          { el: document.getElementById("reportAiModal"), cls: "open", close: function () { document.getElementById("reportAiModal").classList.remove("open"); } },
+          { el: document.getElementById("feedbackModal"), cls: "open", close: function () { closeFeedbackModal(); } },
+          { el: document.getElementById("ownerModal"), cls: "open", close: function () { document.getElementById("ownerModal").classList.remove("open"); } },
+          { el: document.getElementById("recoveryModal"), cls: "open", close: function () { document.getElementById("recoveryModal").classList.remove("open"); } },
+          { el: document.getElementById("proModal"), cls: "open", close: function () { closeProModal(); } },
+          { el: document.getElementById("tourModal"), cls: "open", close: function () { closeTour(); } },
+          { el: document.getElementById("helpMenu"), cls: "open", close: function () { helpMenu.classList.remove("open"); helpMenuBtn.classList.remove("active"); } },
+          { el: document.getElementById("tipPopover"), cls: "visible", close: function () { hideTip(true); } }
+        ].filter(function (l) { return !!l.el; });
+        function isOpen(l) { return l.el.classList.contains(l.cls); }
+        function openCount() { return layers.filter(isOpen).length; }
+        var depth = 0;        // history entries we added for open layers
+        var pendingBacks = 0; // programmatic history.go() calls whose popstate we should ignore
+        var syncQueued = false;
+
+        function syncHistory() {
+          syncQueued = false;
+          var n = openCount();
+          if (n > depth) {
+            while (depth < n) {
+              depth++;
+              try { history.pushState({ rqLayer: depth }, ""); } catch (e) { depth--; break; }
+            }
+          } else if (n < depth) {
+            var diff = depth - n;
+            depth = n;
+            pendingBacks += 1; // history.go() fires a single popstate, even for several steps
+            history.go(-diff);
+          }
+        }
+        function queueSync() {
+          if (syncQueued) return;
+          syncQueued = true;
+          setTimeout(syncHistory, 0);
+        }
+        var observer = new MutationObserver(queueSync);
+        layers.forEach(function (l) { observer.observe(l.el, { attributes: true, attributeFilter: ["class"] }); });
+        queueSync(); // catch layers already open before this ran (e.g. the first-visit tour)
+
+        window.addEventListener("popstate", function () {
+          if (pendingBacks > 0) { pendingBacks--; return; }
+          if (depth > 0) {
+            depth--;
+            var open = layers.filter(isOpen);
+            if (open.length) open[0].close();
+            queueSync();
+          }
+        });
+
+        // Report this AI clip -> existing Formspree feedback path.
+        var reportBtn = document.getElementById("reportAiClipBtn");
+        var reportModal = document.getElementById("reportAiModal");
+        var reportForm = document.getElementById("reportAiForm");
+        var reportStatus = document.getElementById("reportAiStatus");
+        var reportSend = document.getElementById("reportAiSendBtn");
+        function openReport() {
+          reportStatus.className = "rq-report-status";
+          reportStatus.textContent = "";
+          reportSend.disabled = false;
+          reportSend.textContent = "Send report";
+          reportModal.classList.add("open");
+        }
+        function closeReport() { reportModal.classList.remove("open"); }
+        if (reportBtn) reportBtn.addEventListener("click", openReport);
+        document.getElementById("reportAiCloseBtn").addEventListener("click", closeReport);
+        document.getElementById("reportAiCancelBtn").addEventListener("click", closeReport);
+        reportModal.addEventListener("click", function (e) { if (e.target === reportModal) closeReport(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeReport(); });
+        reportForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          reportSend.disabled = true;
+          reportSend.textContent = "Sending...";
+          var reason = document.getElementById("reportAiReason").value;
+          var details = document.getElementById("reportAiDetails").value.trim();
+          var payload = {
+            source: "reelyquickapp-ai-clip-report",
+            _subject: "ReelyQuick: Report this AI clip",
+            timestamp: new Date().toISOString(),
+            topic: "Report AI clip",
+            reason: reason,
+            message: details || "(no details)",
+            aiClipLength: (Number(state.aiDuration) === 3 ? "3s" : "5s"),
+            context: state.ratio + " | AI clip | " + state.soundId + " @ " + state.sfxTime.toFixed(1) + "s"
+          };
+          try {
+            var res = await fetch(FORMSPREE_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error("bad status");
+            reportStatus.className = "rq-report-status ok";
+            reportStatus.textContent = "Thanks, your report was sent.";
+            document.getElementById("reportAiDetails").value = "";
+            setTimeout(closeReport, 1600);
+          } catch (err) {
+            reportStatus.className = "rq-report-status err";
+            reportStatus.textContent = "Couldn't send right now. Check your connection and try again.";
+            reportSend.disabled = false;
+            reportSend.textContent = "Send report";
+          }
+        });
+      })();
     })();
   </script>
 </body>

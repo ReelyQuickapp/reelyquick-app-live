@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="How to delete your ReelyQuick data." />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <title>Delete my data — ReelyQuick</title>
+  <style>
+    :root { color-scheme: dark; --bg:#08090d; --surface:#11131a; --border:#252938; --text:#f4f6fb; --muted:#8f98ac; --accent:#06b6d4; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased; }
+    .wrap { max-width:720px; margin:0 auto; padding:24px 18px 48px; }
+    header { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+    header img { width:40px; height:40px; border-radius:10px; }
+    .brand { font-weight:800; font-size:18px; }
+    h1 { font-size:24px; margin:8px 0 4px; }
+    h2 { font-size:17px; margin:26px 0 6px; }
+    p, li { font-size:15px; color:#d6dce8; }
+    .muted { color:var(--muted); font-size:13px; }
+    a { color:var(--accent); }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 18px; margin-top:16px; }
+    .btn { display:inline-block; margin-top:14px; padding:11px 16px; border-radius:10px; background:linear-gradient(135deg,#d946ef,#8b5cf6 52%,#06b6d4); color:#fff; font-weight:750; text-decoration:none; border:0; font-size:15px; cursor:pointer; }
+    footer { margin-top:32px; font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><img src="/icons/icon-192.png" alt="" /><span class="brand">ReelyQuick</span></header>
+    <h1>Delete my data</h1>
+    <p>ReelyQuick has no accounts, so there's nothing to log in to or close. Here's how to remove your data.</p>
+
+    <div class="card">
+      <h2 style="margin-top:0;">1. Clear what's saved on your phone</h2>
+      <ul>
+        <li>In ReelyQuick, open the Pro screen and tap <strong>Sign out Pro on this device</strong> to remove your saved Pro session.</li>
+        <li>To clear everything ReelyQuick saved, clear this site's data in your browser settings (in Chrome: tap the icon next to the address, then Site settings, then Delete data). If you use the Android app, you can also clear the app's storage in Android Settings &rsaquo; Apps &rsaquo; ReelyQuick &rsaquo; Storage.</li>
+        <li>Videos and images you exported are saved in your phone's gallery or downloads. Delete them there if you want.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">2. Ask us to delete what's on our server</h2>
+      <p>Our server keeps a record of Pro purchases (linked to Stripe), a scrambled copy of your recovery code, and your AI transition count. To have this deleted, email <a href="mailto:reelyquickapp@gmail.com?subject=Delete%20my%20ReelyQuick%20data">reelyquickapp@gmail.com</a> with the subject "Delete my ReelyQuick data". If you have one, include your recovery code (RQ-) or the email you used at checkout so we can find your record.</p>
+      <p>We'll reply and delete your record within 30 days. Payment records that Stripe must keep for tax or legal reasons stay with Stripe.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">3. Subscriptions</h2>
+      <p>Deleting data does not cancel a subscription. To stop future charges, cancel in Stripe's billing page (Pro screen &rsaquo; Manage Billing) or, if you subscribed in the Android app, in Google Play &rsaquo; Payments &amp; subscriptions.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">AI photos</h2>
+      <p>Photos sent to fal.ai for an AI transition are set to be deleted by fal.ai after about 1 hour, so there's normally nothing left to remove.</p>
+    </div>
+    <footer>
+      <a href="/">Back to ReelyQuick</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/delete-data">Delete my data</a><br />
+      ReelyQuick is made by Kolor Me Badd LLC.
+    </footer>
+  </div>
+</body>
+</html>
