@@ -4,7 +4,7 @@
    - Static assets are stale-while-revalidate.
    - Netlify Functions, cross-origin requests (Stripe, fal.ai, Formspree) and non-GET
      requests are never cached or intercepted. */
-const CACHE_VERSION = "rq-shell-v2";
+const CACHE_VERSION = "rq-shell-v3";
 const OFFLINE_URL = "/offline.html";
 const SHELL = [
   "/",

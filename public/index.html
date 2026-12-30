@@ -1371,7 +1371,7 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
               <label class="switch-label">
-                <input type="checkbox" class="sr-only" id="muteToggle" />
+                <input type="checkbox" class="sr-only" id="muteToggle" checked />
                 <span class="switch"></span>
                 <span id="muteLabel">Sound on</span>
               </label>
@@ -1920,9 +1920,21 @@
       // ---------- Math & Helpers ----------
       function getCanvasDims() { const r = RATIOS[state.ratio] || RATIOS["9:16"]; return { w: r.w, h: r.h }; }
       function getRevealWindow(dur) { const start = dur * 0.28, span = Math.max(0.95, dur * 0.17); return { start, end: start + span, span }; }
-      function getRevealHitTime(dur) {
+      const REVEAL_HIT_P = {
+        liquid: 0.56, slice: 0.56, fade: 0.56, electric: 0.56, shimmer: 0.56,
+        zoom: 0.42, ink: 0.42, glitch: 0.49, shatter: 0.49
+      };
+      function getRevealHitTime(dur, preset = state.preset) {
         const { start, span } = getRevealWindow(dur);
-        return Math.round((start + span * 0.52) * 10) / 10;
+        const p = REVEAL_HIT_P[preset] != null ? REVEAL_HIT_P[preset] : 0.52;
+        return Math.round((start + span * p) * 10) / 10;
+      }
+      function syncSfxToReveal() {
+        if (!state.sfxTimeCustom) setSfxTime(getRevealHitTime(state.duration, state.preset), true);
+      }
+      function syncMuteUi() {
+        muteToggle.checked = !state.soundMuted;
+        muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on";
       }
       function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
       function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
@@ -2058,7 +2070,7 @@
       };
       const decodedSfxBuffers = {};
       const decodingSfxPromises = {};
-      const sfxPeakOffsets = {};
+      const sfxOnsetOffsets = {};
       let scheduledSfxNodes = [];
       let exportSilenceNode = null;
 
@@ -2079,7 +2091,7 @@
           return r.arrayBuffer();
         }).then(ab => audioCtx.decodeAudioData(ab)).then(buf => {
           decodedSfxBuffers[id] = buf;
-          sfxPeakOffsets[id] = measureSfxPeakOffset(buf);
+          sfxOnsetOffsets[id] = measureSfxOnsetOffset(buf);
           updateSfxSpan();
           return buf;
         }).catch(() => null);
@@ -2099,25 +2111,30 @@
         return audioCtx;
       }
 
-      function measureSfxPeakOffset(buf) {
+      function measureSfxOnsetOffset(buf) {
         if (!buf) return 0;
-        let peak = 0, peakIdx = 0;
+        const threshold = 0.02;
+        let onsetIdx = buf.length;
         for (let c = 0; c < buf.numberOfChannels; c++) {
           const data = buf.getChannelData(c);
           for (let i = 0; i < data.length; i++) {
-            const v = Math.abs(data[i]);
-            if (v > peak) { peak = v; peakIdx = i; }
+            if (Math.abs(data[i]) >= threshold) {
+              if (i < onsetIdx) onsetIdx = i;
+              break;
+            }
           }
         }
-        return peakIdx / buf.sampleRate;
+        if (onsetIdx >= buf.length) return 0;
+        const preroll = Math.floor(buf.sampleRate * 0.004);
+        return Math.max(0, onsetIdx - preroll) / buf.sampleRate;
       }
-      function getSfxPeakOffset(id = state.soundId) {
-        if (sfxPeakOffsets[id] != null) return sfxPeakOffsets[id];
+      function getSfxOnsetOffset(id = state.soundId) {
+        if (sfxOnsetOffsets[id] != null) return sfxOnsetOffsets[id];
         if (decodedSfxBuffers[id]) {
-          sfxPeakOffsets[id] = measureSfxPeakOffset(decodedSfxBuffers[id]);
-          return sfxPeakOffsets[id];
+          sfxOnsetOffsets[id] = measureSfxOnsetOffset(decodedSfxBuffers[id]);
+          return sfxOnsetOffsets[id];
         }
-        return 0.08;
+        return 0;
       }
       function stopScheduledSfx() {
         scheduledSfxNodes.forEach((node) => { try { node.stop(); } catch (e) {} });
@@ -2139,19 +2156,20 @@
         try { exportSilenceNode.stop(); } catch (e) {}
         exportSilenceNode = null;
       }
-      function playBufferSfx(ac, id, start, master, lengthScale) {
+      function playBufferSfx(ac, id, start, master, lengthScale, onsetOffset = 0) {
         const buf = decodedSfxBuffers[id];
         if (!buf) return;
         const src = ac.createBufferSource();
         src.buffer = buf;
         const now = ac.currentTime;
         const rate = 1 / lengthScale;
+        const skip = Math.max(0, Math.min(buf.duration - 0.001, onsetOffset || 0));
         src.playbackRate.setValueAtTime(rate, Math.max(start, now));
         src.connect(master);
         if (start >= now - 0.001) {
-          src.start(start);
+          src.start(start, skip);
         } else {
-          const bufferOffset = (now - start) * rate;
+          const bufferOffset = skip + (now - start) * rate;
           if (bufferOffset >= buf.duration) return;
           src.start(now, bufferOffset);
         }
@@ -2370,11 +2388,10 @@
         const plan = getSfxRepeatOffsets(!audition, id);
 
         const schedule = () => {
-          const peakLead = audition ? 0 : getSfxPeakOffset(id) * lengthScale;
+          const onset = audition ? 0 : getSfxOnsetOffset(id);
           plan.offsets.forEach((offset) => {
-            const hitAt = (audition ? now : revealAudioTime) + offset;
-            const startAt = hitAt - peakLead;
-            if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale);
+            const startAt = (audition ? now : revealAudioTime) + offset;
+            if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale, onset);
             else playSynthSfx(ac, id, startAt, master, lengthScale);
           });
         };
@@ -2575,6 +2592,7 @@
           return;
         }
         state.preset = t.id; state.presetIsPreview = false;
+        syncSfxToReveal();
         renderTransitions(); updateReusablePrompt(); restartPlayback(true);
       }
 
@@ -2777,6 +2795,7 @@
         closeProModal();
         if (kind === "transition") {
           state.preset = item.id; state.presetIsPreview = true;
+          syncSfxToReveal();
           renderTransitions(); updateReusablePrompt(); restartPlayback(true);
           showToast(`Previewing PRO: ${item.name}`);
         } else {
@@ -3351,13 +3370,12 @@
         state.niche = id;
         const oldDur = state.duration; state.duration = def.duration;
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
         state.preset = def.preset; state.presetIsPreview = false;
+        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration, def.preset), true);
         if (!state.soundChosenByUser) {
           state.soundId = def.sound;
           state.soundMuted = false;
-          muteToggle.checked = false;
-          muteLabel.textContent = "Sound on";
+          syncMuteUi();
         }
         setAccent(def.accent, def.accentName); updateRevealMarker(); renderTransitions(); renderSounds(); updateCaption(); updateReusablePrompt(); restartPlayback(true);
         showToast(`Loaded ${def.name} starter!`);
@@ -3545,7 +3563,7 @@
         else if (/\b(8\s*s|8\s*sec|standard|medium|normal|balanced)\b/.test(lower)) { state.duration = 8; changes.push("8s Std"); }
         if (state.duration !== oldDur) {
           document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-          setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
+          setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration, state.preset), true);
           updateRevealMarker();
         }
 
@@ -3792,7 +3810,7 @@
       soundSelect.addEventListener("change", (e) => selectSoundById(e.target.value));
       document.getElementById("auditionSoundBtn").addEventListener("click", () => { playSound(state.soundId, true); showToast("Playing sound."); });
       document.getElementById("playSyncedBtn").addEventListener("click", () => { restartPlayback(true); showToast(`Playing with SFX at ${state.sfxTime.toFixed(1)}s`); });
-      muteToggle.addEventListener("change", (e) => { state.soundMuted = e.target.checked; muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on"; setSfxTime(state.sfxTime, true); updateExportMeta(); });
+      muteToggle.addEventListener("change", (e) => { state.soundMuted = !e.target.checked; syncMuteUi(); setSfxTime(state.sfxTime, true); updateExportMeta(); if (state.soundMuted) stopScheduledSfx(); });
       volumeSlider.addEventListener("input", (e) => { state.volume = Number(e.target.value) / 100; volumeReadout.textContent = `${e.target.value}%`; });
 
       hookInput.addEventListener("input", (e) => { state.hookText = e.target.value; renderFrame(state.currentTime); updateCaption(); updateReusablePrompt(); });
@@ -4038,6 +4056,7 @@
       checkExportCompatibility();
       applyNicheStarter("auto");
       pausePlayback();
+      syncMuteUi();
       setSfxLength(state.sfxLength, false);
       setSfxRepeat(state.sfxRepeat, false);
       setSfxTime(getRevealHitTime(state.duration), true);
