@@ -1,0 +1,50 @@
+{
+  "packageId": "com.reelyquickapp.app",
+  "host": "app.reelyquickapp.com",
+  "name": "ReelyQuick",
+  "launcherName": "ReelyQuick",
+  "display": "standalone",
+  "themeColor": "#090B10",
+  "themeColorDark": "#090B10",
+  "navigationColor": "#090B10",
+  "navigationColorDark": "#090B10",
+  "navigationDividerColor": "#090B10",
+  "navigationDividerColorDark": "#090B10",
+  "backgroundColor": "#090B10",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://app.reelyquickapp.com/icons/icon-512.png",
+  "maskableIconUrl": "https://app.reelyquickapp.com/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "reelyquick"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://app.reelyquickapp.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://app.reelyquickapp.com/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": []
+}

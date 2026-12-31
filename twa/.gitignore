@@ -1,0 +1,11 @@
+# Never commit signing keys
+*.keystore
+*.jks
+app/
+build/
+.gradle/
+*.apk
+*.aab
+*.idsig
+manifest-checksum.txt
+store_icon.png

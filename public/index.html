@@ -16,6 +16,8 @@
   <meta property="og:description" content="AI Before &amp; After Reel Maker. Drop in your shots, time your sound effect, and export ready-to-post videos with zero credits." />
   <meta property="og:site_name" content="ReelyQuick" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23090b10'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='url(%23g)' opacity='0.22' stroke='url(%23g)' stroke-width='5'/%3E%3Cpath d='M48 30L94 64L48 98V30Z' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M69 38L52 66H64L59 90L77 61H65L69 38Z' fill='%2306b6d4'/%3E%3C/svg%3E" />
   <title>ReelyQuick — Big reveals. Zero editing.</title>
   <style>
@@ -947,6 +949,21 @@
     .tour-dot.active { width: 22px; border-radius: 999px; background: var(--accent); }
     .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
+    /* Hide beta labels when installed / running as the Android app */
+    @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+      .beta-badge { display: none !important; }
+    }
+    html.rq-standalone .beta-badge { display: none !important; }
+    .rq-legal-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; font-size: 11.5px; }
+    .rq-legal-links a { color: var(--text-muted); text-decoration: underline; }
+    .rq-report-status { font-size: 12px; color: var(--text-muted); min-height: 16px; }
+    .rq-report-status.ok { color: #6ee7b7; }
+    .rq-report-status.err { color: #fca5a5; }
+    .rq-save-phone { display: none; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .rq-save-phone.show { display: flex; }
+    .rq-save-phone .btn { width: 100%; min-height: 48px; font-size: 16px; font-weight: 800; }
+    .rq-save-phone-hint { font-size: 12.5px; color: var(--text-muted); text-align: center; }
+
     /* Beta v1 Badge & Feedback Controls */
     .beta-badge {
       display: inline-flex;
@@ -1058,6 +1075,16 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var standalone = window.navigator.standalone === true ||
+          (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+          (document.referrer && document.referrer.indexOf("android-app://") === 0);
+        if (standalone) document.documentElement.classList.add("rq-standalone");
+      } catch (e) {}
+    })();
+  </script>
   <div class="app">
     <!-- Minimal Header -->
     <header class="topbar">
@@ -1097,6 +1124,9 @@
             <span>Beta feedback</span>
             <span style="color:#f0abfc; font-size:11px;">Live</span>
           </button>
+          <a class="help-menu-item" id="menuPrivacyLink" role="menuitem" href="/privacy" style="text-decoration:none;">
+            <span>Privacy policy</span>
+          </a>
           <button type="button" class="help-menu-item" id="menuOwnerBtn" role="menuitem">
             <span>Owner sign-in</span>
             <span style="color:var(--text-muted); font-size:11px;">Pair</span>
@@ -1289,6 +1319,7 @@
             <div class="ai-clip-actions" id="aiClipActions">
               <button type="button" class="btn btn-sm" id="clearAiClipBtn">Clear AI Clip</button>
               <a class="btn btn-sm" id="downloadAiMp4Btn" href="#" download="reelyquick-ai-transition.mp4">Download raw AI MP4</a>
+              <button type="button" class="btn btn-sm" id="reportAiClipBtn">Report this AI clip</button>
             </div>
             <div id="promptResult" style="display:none; padding:9px 11px; border-radius:10px; font-size:12px; line-height:1.45; border:1px solid var(--border); background:var(--surface);"></div>
           </div>
@@ -1340,7 +1371,7 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
               <label class="switch-label">
-                <input type="checkbox" class="sr-only" id="muteToggle" />
+                <input type="checkbox" class="sr-only" id="muteToggle" checked />
                 <span class="switch"></span>
                 <span id="muteLabel">Sound on</span>
               </label>
@@ -1391,16 +1422,20 @@
             <div style="font-size:12.5px; color:var(--text-muted);" id="exportMeta">720 &times; 1280 (9:16) &bull; 8s &bull; Pour Whoosh</div>
             <div class="progress-bar" id="exportProgressBar"><div class="progress-fill" id="exportProgressFill"></div></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="exportVideoBtn" style="flex:1; min-width:160px;">Export Video (.webm)</button>
+              <button type="button" class="btn btn-primary" id="exportVideoBtn" style="flex:1; min-width:160px;">Export &amp; Save</button>
               <button type="button" class="btn" id="cancelExportBtn" style="display:none;">Cancel</button>
               <button type="button" class="btn" id="exportPngBtn">Save PNG</button>
             </div>
             <div id="lastExportWrap" style="display:none; font-size:12px; color:#6ee7b7; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <span id="lastExportText">Ready!</span>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm btn-primary" id="shareVideoBtn" style="display:none;">Share to IG / TikTok</button>
-                <a id="lastExportLink" class="btn btn-sm" style="text-decoration:none; border-color:var(--sfx); color:#6ee7b7;" download="reelyquick-reel.mp4">Download Again</a>
+                <button type="button" class="btn btn-sm" id="shareVideoBtn" style="display:none;">Share</button>
+                <a id="lastExportLink" class="btn btn-sm" style="display:none; text-decoration:none; border-color:var(--sfx); color:#6ee7b7;" download="reelyquick-reel.mp4">Download Again</a>
               </div>
+            </div>
+            <div class="rq-save-phone" id="saveToPhoneWrap">
+              <button type="button" class="btn btn-primary" id="saveToPhoneBtn">Save to phone</button>
+              <div class="rq-save-phone-hint">Tap to save your reel to Photos</div>
             </div>
           </div>
 
@@ -1541,6 +1576,10 @@
         <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
         <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
+      <div class="rq-legal-links">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/delete-data">Delete my data</a>
+      </div>
     </div>
   </div>
 
@@ -1617,6 +1656,39 @@
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button type="button" class="btn btn-sm" id="fbCancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm" id="fbSubmitBtn">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report an AI clip (Google Play AI-generated content requirement) -->
+  <div class="modal-backdrop" id="reportAiModal" role="dialog" aria-modal="true" aria-labelledby="reportAiTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="font-size:19px; font-weight:800;" id="reportAiTitle">Report this AI clip</h2>
+        <button type="button" class="tip-popover-close" id="reportAiCloseBtn" aria-label="Close report">&times;</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:0; line-height:1.45;">Tell us what's wrong with this AI transition. Our team reviews every report.</p>
+      <form id="reportAiForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="reportAiReason" style="font-size:11px;">Reason</label>
+          <select class="select-input" id="reportAiReason" style="height:38px; font-size:13px;">
+            <option value="Offensive or inappropriate">Offensive or inappropriate</option>
+            <option value="Sexual or explicit">Sexual or explicit</option>
+            <option value="Violent or harmful">Violent or harmful</option>
+            <option value="Misleading or deceptive">Misleading or deceptive</option>
+            <option value="Uses someone without permission">Uses someone without permission</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-block" style="gap:6px;">
+          <label class="block-label" for="reportAiDetails" style="font-size:11px;">Details (optional)</label>
+          <textarea class="textarea-input" id="reportAiDetails" style="min-height:70px;" placeholder="What should we look at?"></textarea>
+        </div>
+        <div class="rq-report-status" id="reportAiStatus" role="status"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-sm" id="reportAiCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="reportAiSendBtn">Send report</button>
         </div>
       </form>
     </div>
@@ -1733,6 +1805,7 @@
         soundChosenByUser: false,
         soundMuted: false,
         sfxTime: 2.2,
+        sfxTimeCustom: false,
         sfxLength: 1,
         sfxRepeat: "1",
         volume: 0.8,
@@ -1847,6 +1920,22 @@
       // ---------- Math & Helpers ----------
       function getCanvasDims() { const r = RATIOS[state.ratio] || RATIOS["9:16"]; return { w: r.w, h: r.h }; }
       function getRevealWindow(dur) { const start = dur * 0.28, span = Math.max(0.95, dur * 0.17); return { start, end: start + span, span }; }
+      const REVEAL_HIT_P = {
+        liquid: 0.56, slice: 0.56, fade: 0.56, electric: 0.56, shimmer: 0.56,
+        zoom: 0.42, ink: 0.42, glitch: 0.49, shatter: 0.49
+      };
+      function getRevealHitTime(dur, preset = state.preset) {
+        const { start, span } = getRevealWindow(dur);
+        const p = REVEAL_HIT_P[preset] != null ? REVEAL_HIT_P[preset] : 0.52;
+        return Math.round((start + span * p) * 10) / 10;
+      }
+      function syncSfxToReveal() {
+        if (!state.sfxTimeCustom) setSfxTime(getRevealHitTime(state.duration, state.preset), true);
+      }
+      function syncMuteUi() {
+        muteToggle.checked = !state.soundMuted;
+        muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on";
+      }
       function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
       function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
       function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -1935,6 +2024,7 @@
         e.preventDefault();
         e.stopPropagation();
         draggingSfx = true;
+        state.sfxTimeCustom = true;
         sfxMarker.classList.add("dragging");
         sfxMarker.setPointerCapture(e.pointerId);
         setSfxTime(pointerToSfxTime(e.clientX));
@@ -1953,8 +2043,8 @@
       sfxMarker.addEventListener("pointerup", endSfxDrag);
       sfxMarker.addEventListener("pointercancel", endSfxDrag);
       sfxMarker.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); setSfxTime(state.sfxTime - 0.1); }
-        if (e.key === "ArrowRight") { e.preventDefault(); setSfxTime(state.sfxTime + 0.1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); state.sfxTimeCustom = true; setSfxTime(state.sfxTime - 0.1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); state.sfxTimeCustom = true; setSfxTime(state.sfxTime + 0.1); }
       });
 
       sfxLengthSlider.addEventListener("input", (e) => setSfxLength(e.target.value, false));
@@ -1980,6 +2070,9 @@
       };
       const decodedSfxBuffers = {};
       const decodingSfxPromises = {};
+      const sfxOnsetOffsets = {};
+      let scheduledSfxNodes = [];
+      let exportSilenceNode = null;
 
       function b64ToArrayBuffer(b64) {
         const bin = atob(b64);
@@ -1998,6 +2091,7 @@
           return r.arrayBuffer();
         }).then(ab => audioCtx.decodeAudioData(ab)).then(buf => {
           decodedSfxBuffers[id] = buf;
+          sfxOnsetOffsets[id] = measureSfxOnsetOffset(buf);
           updateSfxSpan();
           return buf;
         }).catch(() => null);
@@ -2017,12 +2111,69 @@
         return audioCtx;
       }
 
-      function playBufferSfx(ac, id, start, master, lengthScale) {
+      function measureSfxOnsetOffset(buf) {
+        if (!buf) return 0;
+        const threshold = 0.02;
+        let onsetIdx = buf.length;
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+          const data = buf.getChannelData(c);
+          for (let i = 0; i < data.length; i++) {
+            if (Math.abs(data[i]) >= threshold) {
+              if (i < onsetIdx) onsetIdx = i;
+              break;
+            }
+          }
+        }
+        if (onsetIdx >= buf.length) return 0;
+        const preroll = Math.floor(buf.sampleRate * 0.004);
+        return Math.max(0, onsetIdx - preroll) / buf.sampleRate;
+      }
+      function getSfxOnsetOffset(id = state.soundId) {
+        if (sfxOnsetOffsets[id] != null) return sfxOnsetOffsets[id];
+        if (decodedSfxBuffers[id]) {
+          sfxOnsetOffsets[id] = measureSfxOnsetOffset(decodedSfxBuffers[id]);
+          return sfxOnsetOffsets[id];
+        }
+        return 0;
+      }
+      function stopScheduledSfx() {
+        scheduledSfxNodes.forEach((node) => { try { node.stop(); } catch (e) {} });
+        scheduledSfxNodes = [];
+      }
+      function startExportSilence(ac) {
+        stopExportSilence();
+        if (!ac || !audioDest) return;
+        const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
         const src = ac.createBufferSource();
-        src.buffer = decodedSfxBuffers[id];
-        src.playbackRate.setValueAtTime(1 / lengthScale, start);
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(audioDest);
+        src.start();
+        exportSilenceNode = src;
+      }
+      function stopExportSilence() {
+        if (!exportSilenceNode) return;
+        try { exportSilenceNode.stop(); } catch (e) {}
+        exportSilenceNode = null;
+      }
+      function playBufferSfx(ac, id, start, master, lengthScale, onsetOffset = 0) {
+        const buf = decodedSfxBuffers[id];
+        if (!buf) return;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const now = ac.currentTime;
+        const rate = 1 / lengthScale;
+        const skip = Math.max(0, Math.min(buf.duration - 0.001, onsetOffset || 0));
+        src.playbackRate.setValueAtTime(rate, Math.max(start, now));
         src.connect(master);
-        src.start(start);
+        if (start >= now - 0.001) {
+          src.start(start, skip);
+        } else {
+          const bufferOffset = skip + (now - start) * rate;
+          if (bufferOffset >= buf.duration) return;
+          src.start(now, bufferOffset);
+        }
+        scheduledSfxNodes.push(src);
       }
 
       function playSynthSfx(ac, id, start, master, lengthScale) {
@@ -2211,20 +2362,36 @@
         if ((!forcePlay && state.soundMuted) || id === "silent" || state.volume <= 0.005) return;
         const ac = ensureAudio();
         if (!ac) return;
+        scheduleSfxPlan(ac, id, {
+          audition: overrideId != null || forcePlay,
+          revealAudioTime: ac.currentTime
+        });
+      }
+
+      function scheduleTimelineSfx() {
+        stopScheduledSfx();
+        if (state.soundMuted || state.soundId === "silent" || state.volume <= 0.005) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const revealAudioTime = ac.currentTime + (state.sfxTime - state.currentTime);
+        scheduleSfxPlan(ac, state.soundId, { audition: false, revealAudioTime });
+      }
+
+      function scheduleSfxPlan(ac, id, { audition, revealAudioTime }) {
         const now = ac.currentTime;
         const master = ac.createGain();
         master.gain.setValueAtTime(state.volume, now);
         master.connect(ac.destination);
         if (audioDest) master.connect(audioDest);
 
-        const audition = overrideId != null || forcePlay;
         const lengthScale = state.sfxLength;
         const plan = getSfxRepeatOffsets(!audition, id);
 
-        const schedule = (whenBase) => {
+        const schedule = () => {
+          const onset = audition ? 0 : getSfxOnsetOffset(id);
           plan.offsets.forEach((offset) => {
-            const startAt = whenBase + offset;
-            if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale);
+            const startAt = (audition ? now : revealAudioTime) + offset;
+            if (decodedSfxBuffers[id]) playBufferSfx(ac, id, startAt, master, lengthScale, onset);
             else playSynthSfx(ac, id, startAt, master, lengthScale);
           });
         };
@@ -2235,13 +2402,13 @@
             p.then((buf) => {
               if (!audioCtx) return;
               if (buf) decodedSfxBuffers[id] = buf;
-              schedule(audioCtx.currentTime);
+              schedule();
               updateSfxSpan();
-            }).catch(() => schedule(ac.currentTime));
+            }).catch(() => schedule());
             return;
           }
         }
-        schedule(now);
+        schedule();
       }
 
       // ---------- Procedural Samples (All 5 Niches) ----------
@@ -2425,6 +2592,7 @@
           return;
         }
         state.preset = t.id; state.presetIsPreview = false;
+        syncSfxToReveal();
         renderTransitions(); updateReusablePrompt(); restartPlayback(true);
       }
 
@@ -2627,6 +2795,7 @@
         closeProModal();
         if (kind === "transition") {
           state.preset = item.id; state.presetIsPreview = true;
+          syncSfxToReveal();
           renderTransitions(); updateReusablePrompt(); restartPlayback(true);
           showToast(`Previewing PRO: ${item.name}`);
         } else {
@@ -3123,7 +3292,6 @@
         const prev = state.currentTime; state.currentTime += dt;
         if (!state.sfxTriggeredInCycle && prev <= state.sfxTime && state.currentTime >= state.sfxTime) {
           state.sfxTriggeredInCycle = true;
-          playSound();
         }
         const playbackEnd = getPlaybackEndTime();
         if (state.currentTime >= playbackEnd) {
@@ -3141,8 +3309,8 @@
         renderFrame(state.currentTime);
         state.rafId = requestAnimationFrame(tick);
       }
-      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); state.rafId = requestAnimationFrame(tick); }
-      function pausePlayback() { state.playing = false; stopLoop(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
+      function startPlayback() { ensureAudio(); stopLoop(); state.playing = true; state.lastTs = 0; updatePlayButtons(); syncAiVideo(state.currentTime, true); scheduleTimelineSfx(); state.rafId = requestAnimationFrame(tick); }
+      function pausePlayback() { state.playing = false; stopLoop(); stopScheduledSfx(); updatePlayButtons(); syncAiVideo(state.currentTime, false); }
       function togglePlayback() { if (state.exporting) return; state.playing ? pausePlayback() : startPlayback(); }
       function restartPlayback(play = true) { state.currentTime = 0; state.sfxTriggeredInCycle = false; syncAiVideo(0, play); renderFrame(0); play ? startPlayback() : pausePlayback(); }
 
@@ -3202,13 +3370,12 @@
         state.niche = id;
         const oldDur = state.duration; state.duration = def.duration;
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
         state.preset = def.preset; state.presetIsPreview = false;
+        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration, def.preset), true);
         if (!state.soundChosenByUser) {
           state.soundId = def.sound;
           state.soundMuted = false;
-          muteToggle.checked = false;
-          muteLabel.textContent = "Sound on";
+          syncMuteUi();
         }
         setAccent(def.accent, def.accentName); updateRevealMarker(); renderTransitions(); renderSounds(); updateCaption(); updateReusablePrompt(); restartPlayback(true);
         showToast(`Loaded ${def.name} starter!`);
@@ -3396,7 +3563,7 @@
         else if (/\b(8\s*s|8\s*sec|standard|medium|normal|balanced)\b/.test(lower)) { state.duration = 8; changes.push("8s Std"); }
         if (state.duration !== oldDur) {
           document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.duration) === state.duration));
-          setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+          setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration, state.preset), true);
           updateRevealMarker();
         }
 
@@ -3499,14 +3666,19 @@
           const best = getSupportedMimeType() || "";
           const isMp4 = best.includes("mp4");
           compatBadge.textContent = isMp4 ? "Free · MP4 Ready" : "Free · WebM Ready";
-          exportVideoBtn.textContent = isMp4 ? "Export Video (.mp4)" : "Export Video (.webm)";
+          exportVideoBtn.textContent = "Export & Save";
         } else {
           compatBadge.textContent = "Use Save PNG here"; exportVideoBtn.disabled = true;
         }
       }
       let recordedChunks = [];
-      function startExport() {
-        if (state.exporting) return; ensureAudio();
+      async function startExport() {
+        if (state.exporting) return;
+        const ac = ensureAudio();
+        if (ac && ac.state === "suspended") { try { await ac.resume(); } catch (e) {} }
+        if (!state.soundMuted && state.soundId !== "silent" && SFX_FILES[state.soundId] && !decodedSfxBuffers[state.soundId]) {
+          try { await preloadRealSfx(state.soundId); } catch (e) {}
+        }
         const vStream = canvas.captureStream(30), tracks = [...vStream.getVideoTracks()];
         if (!state.soundMuted && state.soundId !== "silent" && audioDest && audioDest.stream.getAudioTracks().length > 0) tracks.push(...audioDest.stream.getAudioTracks());
         const mime = getSupportedMimeType(); let rec;
@@ -3514,6 +3686,7 @@
         recordedChunks = []; state.cancelExportFlag = false; state.mediaRecorder = rec; state.exporting = true;
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
         rec.onstop = () => {
+          stopExportSilence();
           state.exporting = false; recBadge.classList.remove("active"); exportProgressBar.classList.remove("active");
           exportVideoBtn.disabled = false; cancelExportBtn.style.display = "none";
           if (state.cancelExportFlag) { showToast("Export cancelled."); return; }
@@ -3521,7 +3694,7 @@
           const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
           const blob = new Blob(recordedChunks, { type: chosenMime });
           if (state.exportUrl) URL.revokeObjectURL(state.exportUrl); state.exportUrl = URL.createObjectURL(blob);
-          const fn = `reelyquick-reel-${state.ratio.replace(":", "x")}-${state.duration}s.${ext}`;
+          const fn = rqExportFilename(ext);
           try { lastExportFile = new File([blob], fn, { type: chosenMime }); } catch (e) { lastExportFile = null; }
           const shareBtn = document.getElementById("shareVideoBtn");
           if (shareBtn) {
@@ -3531,12 +3704,12 @@
           lastExportLink.href = state.exportUrl; lastExportLink.download = fn;
           lastExportText.textContent = `Saved ${fn} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
           lastExportWrap.style.display = "flex";
-          const a = document.createElement("a"); a.href = state.exportUrl; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          showToast("Video exported!");
+          rqFinishExportSave(fn);
         };
         exportVideoBtn.disabled = true; cancelExportBtn.style.display = "inline-flex";
         exportProgressBar.classList.add("active"); exportProgressFill.style.width = "0%";
         recBadge.classList.add("active"); recPct.textContent = "0%";
+        if (!state.soundMuted && state.soundId !== "silent") startExportSilence(ac);
         rec.start(); restartPlayback(true);
         if (state.aiClipActive) {
           setTimeout(() => {
@@ -3548,7 +3721,7 @@
           }, 250);
         }
       }
-      function finishExportRecording() { pausePlayback(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
+      function finishExportRecording() { pausePlayback(); stopExportSilence(); if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop(); }
       function exportComparisonPng() {
         const out = makeOffscreen(1080, 1080), oc = out.getContext("2d");
         oc.fillStyle = "#08090d"; oc.fillRect(0, 0, 1080, 1080);
@@ -3630,14 +3803,14 @@
       document.querySelectorAll("#pacingGroup .seg-btn").forEach(b => b.addEventListener("click", () => {
         const oldDur = state.duration; state.duration = Number(b.dataset.duration);
         document.querySelectorAll("#pacingGroup .seg-btn").forEach(x => x.classList.toggle("active", x === b));
-        setSfxTime((state.sfxTime / Math.max(1, oldDur)) * state.duration, true);
+        setSfxTime(state.sfxTimeCustom ? (state.sfxTime / Math.max(1, oldDur)) * state.duration : getRevealHitTime(state.duration), true);
         updateRevealMarker(); updateReusablePrompt(); restartPlayback(true);
       }));
 
       soundSelect.addEventListener("change", (e) => selectSoundById(e.target.value));
       document.getElementById("auditionSoundBtn").addEventListener("click", () => { playSound(state.soundId, true); showToast("Playing sound."); });
       document.getElementById("playSyncedBtn").addEventListener("click", () => { restartPlayback(true); showToast(`Playing with SFX at ${state.sfxTime.toFixed(1)}s`); });
-      muteToggle.addEventListener("change", (e) => { state.soundMuted = e.target.checked; muteLabel.textContent = state.soundMuted ? "Muted" : "Sound on"; setSfxTime(state.sfxTime, true); updateExportMeta(); });
+      muteToggle.addEventListener("change", (e) => { state.soundMuted = !e.target.checked; syncMuteUi(); setSfxTime(state.sfxTime, true); updateExportMeta(); if (state.soundMuted) stopScheduledSfx(); });
       volumeSlider.addEventListener("input", (e) => { state.volume = Number(e.target.value) / 100; volumeReadout.textContent = `${e.target.value}%`; });
 
       hookInput.addEventListener("input", (e) => { state.hookText = e.target.value; renderFrame(state.currentTime); updateCaption(); updateReusablePrompt(); });
@@ -3696,6 +3869,103 @@
       exportVideoBtn.addEventListener("click", startExport);
       cancelExportBtn.addEventListener("click", () => { state.cancelExportFlag = true; finishExportRecording(); });
       exportPngBtn.addEventListener("click", exportComparisonPng);
+
+
+      // ---------- Saving exports: one Export & Save action ----------
+      function rqIsInstalledApp() {
+        try {
+          if (document.documentElement.classList.contains("rq-standalone")) return true;
+          if (document.referrer && document.referrer.indexOf("android-app://") === 0) return true;
+        } catch (e) {}
+        return false;
+      }
+      function rqIsIOS() {
+        const ua = navigator.userAgent || "";
+        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
+      function rqIsAndroid() {
+        try {
+          if (/Android/i.test(navigator.userAgent || "")) return true;
+          const platform = navigator.userAgentData && navigator.userAgentData.platform;
+          if (platform && /Android/i.test(platform)) return true;
+        } catch (e) {}
+        return false;
+      }
+      function rqNeedsShareSave() {
+        // Apple requires a tap for saving. Android and desktop download automatically.
+        return rqIsIOS() && !rqIsAndroid();
+      }
+      function rqExportFilename(ext) {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        return `ReelyQuick-${stamp}.${ext === "webm" ? "webm" : "mp4"}`;
+      }
+      function rqTriggerDownload(href, filename) {
+        const a = document.createElement("a"); a.href = href; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }
+      function rqShowSaveToPhone(show) {
+        const wrap = document.getElementById("saveToPhoneWrap");
+        if (wrap) wrap.classList.toggle("show", !!show);
+      }
+      async function rqShareExportFile(file) {
+        if (!file || !navigator.share) return "unavailable";
+        try {
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) return "unavailable";
+          await navigator.share({ files: [file], title: "ReelyQuick Reel" });
+          return "shared";
+        } catch (err) {
+          if (err && err.name === "AbortError") return "cancelled";
+          if (err && err.name === "NotAllowedError") return "needs-tap";
+          return "failed";
+        }
+      }
+      async function rqFinishExportSave(filename) {
+        rqShowSaveToPhone(false);
+        if (lastExportLink) lastExportLink.style.display = "none";
+        if (rqNeedsShareSave()) {
+          const result = await rqShareExportFile(lastExportFile);
+          if (result === "shared") {
+            lastExportText.textContent = "Saved. Choose Save Video or Photos if the share sheet asks.";
+            showToast("Reel ready — save it to Photos.");
+            return;
+          }
+          if (result === "cancelled") {
+            lastExportText.textContent = "Share closed.";
+            return;
+          }
+          // User activation usually expires during a multi-second export.
+          lastExportText.textContent = "Tap to save your reel to Photos";
+          rqShowSaveToPhone(true);
+          showToast("Tap Save to phone.");
+          return;
+        }
+        const name = filename || (lastExportFile && lastExportFile.name) || rqExportFilename("mp4");
+        rqTriggerDownload(state.exportUrl, name);
+        if (rqIsAndroid()) {
+          lastExportText.textContent = "Saved to your phone ✓ (Downloads / Gallery)";
+          showToast("Saved to your phone ✓");
+        } else {
+          lastExportText.textContent = `Saved ${name}`;
+          showToast("Video exported!");
+        }
+      }
+
+      const saveToPhoneBtn = document.getElementById("saveToPhoneBtn");
+      if (saveToPhoneBtn) {
+        saveToPhoneBtn.addEventListener("click", async () => {
+          const result = await rqShareExportFile(lastExportFile);
+          if (result === "shared") {
+            rqShowSaveToPhone(false);
+            lastExportText.textContent = "Saved. Choose Save Video or Photos if the share sheet asks.";
+            showToast("Reel ready — save it to Photos.");
+          } else if (result === "cancelled") {
+            return;
+          } else if (state.exportUrl) {
+            rqTriggerDownload(state.exportUrl, (lastExportFile && lastExportFile.name) || lastExportLink.download);
+          }
+        });
+      }
 
       // ---------- Web Share API (Mobile IG / TikTok Share) ----------
       const shareVideoBtn = document.getElementById("shareVideoBtn");
@@ -3805,16 +4075,132 @@
       checkExportCompatibility();
       applyNicheStarter("auto");
       pausePlayback();
+      syncMuteUi();
       setSfxLength(state.sfxLength, false);
       setSfxRepeat(state.sfxRepeat, false);
-      setSfxTime(getRevealWindow(state.duration).start, true);
-      state.currentTime = getRevealWindow(state.duration).start + getRevealWindow(state.duration).span * 0.56;
+      setSfxTime(getRevealHitTime(state.duration), true);
+      state.currentTime = getRevealHitTime(state.duration);
       renderFrame(state.currentTime);
 
       let seenTour = false;
       try { seenTour = localStorage.getItem("fprs_tour_v2") === "1"; } catch (e) {}
       if (!seenTour && location.hash !== "#owner") openTour();
       bootProAccess();
+
+      // ---------- Android / installed-app helpers (Phase 1) ----------
+      (function () {
+        // Service worker: app shell cache + offline page.
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          });
+        }
+
+        // Android back button closes open modals/menus instead of leaving the app.
+        var layers = [
+          { el: document.getElementById("reportAiModal"), cls: "open", close: function () { document.getElementById("reportAiModal").classList.remove("open"); } },
+          { el: document.getElementById("feedbackModal"), cls: "open", close: function () { closeFeedbackModal(); } },
+          { el: document.getElementById("ownerModal"), cls: "open", close: function () { document.getElementById("ownerModal").classList.remove("open"); } },
+          { el: document.getElementById("recoveryModal"), cls: "open", close: function () { document.getElementById("recoveryModal").classList.remove("open"); } },
+          { el: document.getElementById("proModal"), cls: "open", close: function () { closeProModal(); } },
+          { el: document.getElementById("tourModal"), cls: "open", close: function () { closeTour(); } },
+          { el: document.getElementById("helpMenu"), cls: "open", close: function () { helpMenu.classList.remove("open"); helpMenuBtn.classList.remove("active"); } },
+          { el: document.getElementById("tipPopover"), cls: "visible", close: function () { hideTip(true); } }
+        ].filter(function (l) { return !!l.el; });
+        function isOpen(l) { return l.el.classList.contains(l.cls); }
+        function openCount() { return layers.filter(isOpen).length; }
+        var depth = 0;        // history entries we added for open layers
+        var pendingBacks = 0; // programmatic history.go() calls whose popstate we should ignore
+        var syncQueued = false;
+
+        function syncHistory() {
+          syncQueued = false;
+          var n = openCount();
+          if (n > depth) {
+            while (depth < n) {
+              depth++;
+              try { history.pushState({ rqLayer: depth }, ""); } catch (e) { depth--; break; }
+            }
+          } else if (n < depth) {
+            var diff = depth - n;
+            depth = n;
+            pendingBacks += 1; // history.go() fires a single popstate, even for several steps
+            history.go(-diff);
+          }
+        }
+        function queueSync() {
+          if (syncQueued) return;
+          syncQueued = true;
+          setTimeout(syncHistory, 0);
+        }
+        var observer = new MutationObserver(queueSync);
+        layers.forEach(function (l) { observer.observe(l.el, { attributes: true, attributeFilter: ["class"] }); });
+        queueSync(); // catch layers already open before this ran (e.g. the first-visit tour)
+
+        window.addEventListener("popstate", function () {
+          if (pendingBacks > 0) { pendingBacks--; return; }
+          if (depth > 0) {
+            depth--;
+            var open = layers.filter(isOpen);
+            if (open.length) open[0].close();
+            queueSync();
+          }
+        });
+
+        // Report this AI clip -> existing Formspree feedback path.
+        var reportBtn = document.getElementById("reportAiClipBtn");
+        var reportModal = document.getElementById("reportAiModal");
+        var reportForm = document.getElementById("reportAiForm");
+        var reportStatus = document.getElementById("reportAiStatus");
+        var reportSend = document.getElementById("reportAiSendBtn");
+        function openReport() {
+          reportStatus.className = "rq-report-status";
+          reportStatus.textContent = "";
+          reportSend.disabled = false;
+          reportSend.textContent = "Send report";
+          reportModal.classList.add("open");
+        }
+        function closeReport() { reportModal.classList.remove("open"); }
+        if (reportBtn) reportBtn.addEventListener("click", openReport);
+        document.getElementById("reportAiCloseBtn").addEventListener("click", closeReport);
+        document.getElementById("reportAiCancelBtn").addEventListener("click", closeReport);
+        reportModal.addEventListener("click", function (e) { if (e.target === reportModal) closeReport(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeReport(); });
+        reportForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          reportSend.disabled = true;
+          reportSend.textContent = "Sending...";
+          var reason = document.getElementById("reportAiReason").value;
+          var details = document.getElementById("reportAiDetails").value.trim();
+          var payload = {
+            source: "reelyquickapp-ai-clip-report",
+            _subject: "ReelyQuick: Report this AI clip",
+            timestamp: new Date().toISOString(),
+            topic: "Report AI clip",
+            reason: reason,
+            message: details || "(no details)",
+            aiClipLength: (Number(state.aiDuration) === 3 ? "3s" : "5s"),
+            context: state.ratio + " | AI clip | " + state.soundId + " @ " + state.sfxTime.toFixed(1) + "s"
+          };
+          try {
+            var res = await fetch(FORMSPREE_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error("bad status");
+            reportStatus.className = "rq-report-status ok";
+            reportStatus.textContent = "Thanks, your report was sent.";
+            document.getElementById("reportAiDetails").value = "";
+            setTimeout(closeReport, 1600);
+          } catch (err) {
+            reportStatus.className = "rq-report-status err";
+            reportStatus.textContent = "Couldn't send right now. Check your connection and try again.";
+            reportSend.disabled = false;
+            reportSend.textContent = "Send report";
+          }
+        });
+      })();
     })();
   </script>
 </body>
