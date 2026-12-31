@@ -1,6 +1,9 @@
 import { casJSON, getAuthStore, readJSON } from "./store.mjs";
 
 export function quotaKey(ownerId, periodStart) {
+  if (typeof ownerId === "string" && ownerId.startsWith("play/")) {
+    return `${ownerId}/${periodStart || "none"}`;
+  }
   return `quota/${ownerId}/${periodStart || "none"}`;
 }
 

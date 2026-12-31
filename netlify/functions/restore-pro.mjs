@@ -1,4 +1,5 @@
 import { issueAccessToken, lookupRecovery, publicAccessPayload, resolveRequestAccess } from "../lib/access.mjs";
+import { loadPlayPurchase, playConfigured, resolvePlaySubscription } from "../lib/play-billing.mjs";
 import { envGet, json, requireSessionSecret } from "../lib/runtime.mjs";
 import { resolvePaidActiveCustomer } from "../lib/stripe-pro.mjs";
 
@@ -20,6 +21,25 @@ export default async (req) => {
 
   const record = await lookupRecovery(body.recoveryCode);
   if (!record?.customerId) return json({ error: "That recovery code is not valid." }, 401);
+
+  if (record.kind === "play" || String(record.customerId).startsWith("play:")) {
+    if (!playConfigured()) return json({ error: "Play billing not configured" }, 503);
+    const tokenHash = record.purchaseTokenHash || String(record.customerId).slice(5);
+    const stored = await loadPlayPurchase(tokenHash);
+    if (!stored?.purchaseToken) return json({ active: false, error: "No active Pro subscription found." }, 403);
+    const play = await resolvePlaySubscription(stored.purchaseToken, { sku: stored.sku || record.sku, skipCache: true });
+    if (play.error) return json({ active: false, error: play.error }, play.status || 502);
+    const sessionToken = issueAccessToken({
+      kind: "play",
+      customerId: play.active.tokenHash,
+      periodStart: play.active.periodStart,
+    });
+    const resolved = await resolveRequestAccess(new Request("https://app.reelyquickapp.com", {
+      headers: { authorization: `Bearer ${sessionToken}` },
+    }));
+    if (resolved.error) return resolved.error;
+    return json(publicAccessPayload(resolved.access, { sessionToken, sku: play.active.sku }));
+  }
 
   const secretKey = envGet("STRIPE_SECRET_KEY");
   if (!secretKey) return json({ error: "Stripe is not configured yet." }, 503);

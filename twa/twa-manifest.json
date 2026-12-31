@@ -28,7 +28,7 @@
   "fallbackType": "customtabs",
   "features": {
     "playBilling": {
-      "enabled": false
+      "enabled": true
     }
   },
   "alphaDependencies": {

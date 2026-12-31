@@ -2,6 +2,7 @@ import { readQuota } from "./quota.mjs";
 import { getAuthStore, readJSON } from "./store.mjs";
 import { envGet, json, readBearer, requireSessionSecret, sha256, signSession, verifySessionToken } from "./runtime.mjs";
 import { resolvePaidActiveCustomer } from "./stripe-pro.mjs";
+import { loadPlayPurchase, playConfigured, resolvePlaySubscription } from "./play-billing.mjs";
 
 const PRO_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const OWNER_TTL_MS = 180 * 24 * 60 * 60 * 1000;
@@ -52,6 +53,29 @@ export async function resolveRequestAccess(req) {
     };
   }
 
+  if (payload.k === "play" && payload.id) {
+    if (!playConfigured()) return { error: json({ error: "Play billing not configured" }, 503) };
+    const stored = await loadPlayPurchase(payload.id);
+    if (!stored?.purchaseToken) return { error: json({ error: "No active Pro subscription found." }, 403) };
+    const play = await resolvePlaySubscription(stored.purchaseToken, { sku: stored.sku });
+    if (play.error) return { error: json({ error: play.error }, play.status || 502) };
+    const active = play.active;
+    const quota = await readQuota(active.ownerId, active.periodStart, active.aiLimit);
+    return {
+      access: {
+        kind: "play",
+        ownerId: active.ownerId,
+        customerId: active.tokenHash,
+        plan: active.plan,
+        aiLimit: active.aiLimit,
+        periodStart: active.periodStart,
+        currentPeriodEnd: active.currentPeriodEnd,
+        sku: active.sku,
+        ...quota,
+      },
+    };
+  }
+
   if (payload.k !== "pro" || !payload.id) {
     return { error: json({ error: "Invalid session." }, 401) };
   }
@@ -87,14 +111,16 @@ export function publicAccessPayload(access, extra = {}) {
     aiRemaining: access.remaining,
     currentPeriodEnd: access.currentPeriodEnd || null,
     owner: access.kind === "owner",
+    ...(access.sku ? { sku: access.sku } : {}),
     ...extra,
   };
 }
 
-export async function saveRecoveryCode(customerId) {
+export async function saveRecoveryCode(customerId, extra = {}) {
   const code = `RQ-${randomRecovery()}`;
   const store = await getAuthStore();
-  await store.setJSON(`recovery/${sha256(code)}`, { customerId, createdAt: Date.now() });
+  const record = { customerId, createdAt: Date.now(), ...extra };
+  await store.setJSON(`recovery/${sha256(code)}`, record);
   await store.setJSON(`recovery-owner/${customerId}`, { hash: sha256(code), createdAt: Date.now() });
   return code;
 }
