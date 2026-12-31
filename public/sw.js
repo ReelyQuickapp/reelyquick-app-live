@@ -98,6 +98,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/.netlify/")) return;
   if (url.pathname.startsWith("/.well-known/")) return;
+  if (url.pathname === "/google99dde99961c4ed3e.html") return;
   if (request.headers.has("range")) return;
 
   if (isPage(request, url)) {
