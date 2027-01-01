@@ -58,6 +58,10 @@ appear if the phone is offline. The optional "offline-first" launcher from
 https://developer.chrome.com/docs/android/trusted-web-activity/offline-first can be added
 later if needed.
 
+## Google Play reviewer access
+
+Play reviewers can unlock Pro without a purchase by entering a reviewer access code in the app's Restore Pro flow. Generate the code locally, store only `REVIEW_ACCESS_CODE_HASH` in Netlify, and revoke access by removing that variable. Full steps are in [`PLAY_REVIEW_ACCESS.md`](PLAY_REVIEW_ACCESS.md). Do not put the code or hash in git.
+
 ## Requirements to keep in mind
 
 - New apps must target Android 16 (API 36) — Bubblewrap 1.25.0+ does this.
