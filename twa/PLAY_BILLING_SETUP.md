@@ -30,10 +30,12 @@ You can finish the store listing later. Billing products can be created as soon 
 
 Use these exact product IDs. The app looks for these IDs and will not find a product with a different ID.
 
-| Plan | Product ID | Price | AI clips each month |
-| --- | --- | --- | --- |
-| Pro Starter | `reelyquick_starter_monthly` | $10.99 USD | 10 |
-| Pro Plus | `reelyquick_plus_monthly` | $19.99 USD | 20 |
+| Plan | Product ID | Base plan ID | Price | AI clips each month |
+| --- | --- | --- | --- | --- |
+| Pro Starter | `reelyquick_starter_monthly` | `monthly` | $10.99 USD | 10 |
+| Pro Plus | `reelyquick_plus_monthly` | `monthly` | $19.99 USD | 20 |
+
+The Android app asks Google Play for those product IDs. The base plan ID `monthly` is the monthly plan under each subscription.
 
 For each subscription:
 
@@ -42,7 +44,7 @@ For each subscription:
 3. Click **Create subscription**.
 4. Enter the product ID from the table. Do not add extra words or change spelling.
 5. Name it `Pro Starter` or `Pro Plus`.
-6. Add a monthly base plan.
+6. Add a monthly base plan with base plan ID `monthly`.
 7. Set the price to $10.99 or $19.99. Play will convert that for other countries.
 8. Activate the base plan, then activate the subscription.
 

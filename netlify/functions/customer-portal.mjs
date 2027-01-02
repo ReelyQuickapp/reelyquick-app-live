@@ -13,6 +13,9 @@ export default async (req) => {
 
   const resolved = await resolveRequestAccess(req);
   if (resolved.error) return resolved.error;
+  if (resolved.access.kind === "review") {
+    return json({ error: "Billing portal is not available for reviewer access." }, 403);
+  }
   if (resolved.access.kind !== "pro" || !resolved.access.customerId) {
     return json({ error: "Billing portal is only available for paid Pro subscriptions." }, 403);
   }

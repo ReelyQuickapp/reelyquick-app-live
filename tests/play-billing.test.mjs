@@ -9,8 +9,10 @@ import { default as playRtdn } from "../netlify/functions/play-rtdn.mjs";
 import { issueAccessToken, resolveRequestAccess } from "../netlify/lib/access.mjs";
 import { verifySessionToken } from "../netlify/lib/runtime.mjs";
 import {
+  PLAY_BASE_PLAN_ID,
   PLAY_SKUS,
   hashPurchaseToken,
+  itemMatchesConfiguredPlan,
   planFromSku,
   playQuotaOwnerId,
   resetPlayRuntimeCache,
@@ -41,11 +43,13 @@ function playPurchase(overrides = {}) {
     lineItems: [{
       productId: overrides.sku || STARTER_SKU,
       expiryTime: expiry,
+      offerDetails: { basePlanId: PLAY_BASE_PLAN_ID },
     }],
     ...overrides,
     lineItems: overrides.lineItems || [{
       productId: overrides.sku || STARTER_SKU,
       expiryTime: expiry,
+      offerDetails: { basePlanId: PLAY_BASE_PLAN_ID },
     }],
   };
 }
@@ -78,6 +82,10 @@ test("SKU mapping assigns starter and plus plans and quotas", () => {
   assert.deepEqual(planFromSku(PLUS_SKU), { plan: "plus", aiLimit: 20, sku: PLUS_SKU });
   assert.equal(planFromSku("unknown_sku"), null);
   assert.equal(planFromSku(""), null);
+  assert.equal(PLAY_BASE_PLAN_ID, "monthly");
+  assert.equal(itemMatchesConfiguredPlan({ productId: STARTER_SKU, offerDetails: { basePlanId: "monthly" } }), true);
+  assert.equal(itemMatchesConfiguredPlan({ productId: PLUS_SKU, offerDetails: { basePlanId: "yearly" } }), false);
+  assert.equal(itemMatchesConfiguredPlan({ productId: STARTER_SKU }), true);
 });
 
 test("play tokens issue and validate", () => {

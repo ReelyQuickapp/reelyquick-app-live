@@ -8,6 +8,7 @@ export const PLAY_SKUS = Object.freeze({
   starter: "reelyquick_starter_monthly",
   plus: "reelyquick_plus_monthly",
 });
+export const PLAY_BASE_PLAN_ID = "monthly";
 
 const PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const PLAY_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -155,10 +156,21 @@ export async function acknowledgeSubscription(sku, purchaseToken) {
   );
 }
 
+export function basePlanIdFromItem(item) {
+  const value = item?.offerDetails?.basePlanId;
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function itemMatchesConfiguredPlan(item) {
+  if (!item?.productId || !planFromSku(item.productId)) return false;
+  const basePlanId = basePlanIdFromItem(item);
+  return !basePlanId || basePlanId === PLAY_BASE_PLAN_ID;
+}
+
 export function productIdFromPurchase(purchase) {
   const items = Array.isArray(purchase?.lineItems) ? purchase.lineItems : [];
   for (const item of items) {
-    if (item?.productId && planFromSku(item.productId)) return item.productId;
+    if (itemMatchesConfiguredPlan(item)) return item.productId;
   }
   return items[0]?.productId || "";
 }
@@ -178,7 +190,8 @@ export function isEntitledPurchase(purchase) {
   if (!ENTITLED_STATES.has(purchase.subscriptionState)) return false;
   const expiry = expiryFromPurchase(purchase);
   if (expiry && expiry <= Date.now()) return false;
-  return !!planFromSku(productIdFromPurchase(purchase));
+  const items = Array.isArray(purchase?.lineItems) ? purchase.lineItems : [];
+  return items.some((item) => itemMatchesConfiguredPlan(item));
 }
 
 export function summarizePurchase(purchase, purchaseToken) {

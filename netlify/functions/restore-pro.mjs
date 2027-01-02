@@ -1,4 +1,4 @@
-import { issueAccessToken, lookupRecovery, publicAccessPayload, resolveRequestAccess } from "../lib/access.mjs";
+import { currentOwnerPeriod, issueAccessToken, lookupRecovery, matchesReviewAccessCode, publicAccessPayload, resolveRequestAccess } from "../lib/access.mjs";
 import { loadPlayPurchase, playConfigured, resolvePlaySubscription } from "../lib/play-billing.mjs";
 import { envGet, json, requireSessionSecret } from "../lib/runtime.mjs";
 import { resolvePaidActiveCustomer } from "../lib/stripe-pro.mjs";
@@ -17,6 +17,15 @@ export default async (req) => {
 
   if (body.email || body.customerId) {
     return json({ error: "Email or customer ID is not enough to restore Pro." }, 401);
+  }
+
+  if (matchesReviewAccessCode(body.recoveryCode)) {
+    const sessionToken = issueAccessToken({ kind: "review", periodStart: currentOwnerPeriod() });
+    const resolved = await resolveRequestAccess(new Request("https://app.reelyquickapp.com", {
+      headers: { authorization: `Bearer ${sessionToken}` },
+    }));
+    if (resolved.error) return resolved.error;
+    return json(publicAccessPayload(resolved.access, { sessionToken }));
   }
 
   const record = await lookupRecovery(body.recoveryCode);
