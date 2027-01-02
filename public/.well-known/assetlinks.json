@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.reelyquickapp.app",
+      "sha256_cert_fingerprints": [
+        "3C:8F:4D:B6:96:72:8F:28:4C:15:E1:5F:FE:5A:42:AD:A8:4B:89:34:8B:6F:A7:C5:20:1B:9B:5F:C4:D4:30:8E",
+        "1D:25:0D:EB:4B:27:3B:E3:74:40:CE:21:15:AB:A4:4C:51:3B:81:EC:5B:E2:F2:7D:64:DA:DF:D7:74:4B:B7:55"
+      ]
+    }
+  }
+]

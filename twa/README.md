@@ -12,8 +12,8 @@ automatically without a new Play upload.
   - host: `app.reelyquickapp.com`, start URL `/`, display `standalone`, portrait
   - icons from `https://app.reelyquickapp.com/icons/` (192, 512, maskable 512)
   - `enableNotifications: true` lets the web app show notifications later (Android 13+ asks the user for permission)
-  - `playBilling` is **off** for now. Phase 2 turns it on for Google Play Billing.
-- `assetlinks.template.json` — template for Digital Asset Links. **Do not publish it with the placeholder values.**
+  - `playBilling` is **on** so the packaged app can use Google Play Billing.
+- `assetlinks.template.json` — template for Digital Asset Links. **Do not publish it with the placeholder values.** The live file is `public/.well-known/assetlinks.json`.
 
 ## Build (after the web changes are live on app.reelyquickapp.com)
 
@@ -29,24 +29,18 @@ If you prefer to regenerate from the live manifest:
 bubblewrap init --manifest https://app.reelyquickapp.com/manifest.webmanifest
 ```
 
-Keep the keystore (`android.keystore`) and its passwords somewhere safe and **out of git**.
+Keep the upload keystore (`reelyquick-upload.jks`, alias `reelyquick`) and its passwords somewhere safe and **out of git**.
 
 ## Digital Asset Links (removes the browser address bar)
 
 The app only opens full-screen if `https://app.reelyquickapp.com/.well-known/assetlinks.json`
-lists the certificate that signed the installed app. That file is intentionally **not**
-in `public/` yet, because the fingerprints don't exist until the Play signing key exists.
+lists the certificate that signed the installed app. That file is published from
+`public/.well-known/assetlinks.json` with the Play app signing key first, then the upload key.
 
-1. Upload the first `.aab` to Play Console (internal testing is fine).
-2. In Play Console go to **Test and release → Setup → App signing** and copy the
-   **App signing key certificate** SHA-256 fingerprint.
-3. Also copy the **Upload key certificate** SHA-256 (or run
-   `keytool -list -v -keystore android.keystore -alias reelyquick`).
-4. Fill both into `assetlinks.template.json` and save it as
-   `public/.well-known/assetlinks.json` in the repo, then ship it through the normal
-   preview → approval → merge flow.
-5. Check it: `https://app.reelyquickapp.com/.well-known/assetlinks.json` should return JSON.
+1. After merge, check it: `https://app.reelyquickapp.com/.well-known/assetlinks.json` should return JSON.
    `netlify.toml` already sets its content type to `application/json`.
+2. If the fingerprints ever change, update both `public/.well-known/assetlinks.json` and
+   `twa/twa-manifest.json`, then ship through the normal preview → approval → merge flow.
 
 If verification fails, the app still works but shows a browser address bar at the top.
 
