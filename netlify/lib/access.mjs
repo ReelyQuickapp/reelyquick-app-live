@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { readQuota } from "./quota.mjs";
 import { getAuthStore, readJSON } from "./store.mjs";
 import { envGet, json, readBearer, requireSessionSecret, sha256, signSession, verifySessionToken } from "./runtime.mjs";
@@ -5,18 +6,49 @@ import { resolvePaidActiveCustomer } from "./stripe-pro.mjs";
 
 const PRO_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const OWNER_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+const REVIEW_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const REVIEW_AI_LIMIT = 5;
 
 export function issueAccessToken({ kind, customerId, periodStart }) {
   const secret = requireSessionSecret();
   if (!secret) return null;
   const now = Date.now();
+  const ttl = kind === "owner" ? OWNER_TTL_MS : kind === "review" ? REVIEW_TTL_MS : PRO_TTL_MS;
+  const id = kind === "owner" || kind === "review" ? kind : customerId;
   return signSession({
     k: kind,
-    id: kind === "owner" ? "owner" : customerId,
+    id,
     p: periodStart || 0,
     iat: now,
-    exp: now + (kind === "owner" ? OWNER_TTL_MS : PRO_TTL_MS),
+    exp: now + ttl,
   }, secret);
+}
+
+function hashesEqual(left, right) {
+  const a = Buffer.from(String(left || ""), "utf8");
+  const b = Buffer.from(String(right || ""), "utf8");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
+export function reviewAccessHash() {
+  const value = envGet("REVIEW_ACCESS_CODE_HASH");
+  if (typeof value !== "string") return "";
+  return value.trim().toLowerCase();
+}
+
+export function matchesReviewAccessCode(code) {
+  const expected = reviewAccessHash();
+  if (!expected || typeof code !== "string") return false;
+  const normalized = code.trim().toUpperCase();
+  return hashesEqual(sha256(normalized), expected);
+}
+
+function reviewNotBefore() {
+  const raw = envGet("REVIEW_ACCESS_NOT_BEFORE");
+  if (raw == null || raw === "") return 0;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : 0;
 }
 
 export async function ownerRevoked(iat) {
@@ -47,6 +79,31 @@ export async function resolveRequestAccess(req) {
         plan: "plus",
         aiLimit: 20,
         periodStart: currentOwnerPeriod(),
+        ...quota,
+      },
+    };
+  }
+
+  if (payload.k === "review") {
+    if (!reviewAccessHash()) {
+      return { error: json({ error: "Reviewer access was revoked." }, 401) };
+    }
+    const notBefore = reviewNotBefore();
+    if (notBefore && Number(payload.iat || 0) <= notBefore) {
+      return { error: json({ error: "Reviewer access was revoked." }, 401) };
+    }
+    if (payload.id !== "review") {
+      return { error: json({ error: "Invalid session." }, 401) };
+    }
+    const periodStart = currentOwnerPeriod();
+    const quota = await readQuota("review", periodStart, REVIEW_AI_LIMIT);
+    return {
+      access: {
+        kind: "review",
+        ownerId: "review",
+        plan: "starter",
+        aiLimit: REVIEW_AI_LIMIT,
+        periodStart,
         ...quota,
       },
     };
