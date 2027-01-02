@@ -12,7 +12,7 @@ automatically without a new Play upload.
   - host: `app.reelyquickapp.com`, start URL `/`, display `standalone`, portrait
   - icons from `https://app.reelyquickapp.com/icons/` (192, 512, maskable 512)
   - `enableNotifications: true` lets the web app show notifications later (Android 13+ asks the user for permission)
-  - `playBilling` is **on** so the packaged app can use Google Play Billing.
+  - `playBilling` is **on** so the Android app can use Google Play Billing. See `PLAY_BILLING_SETUP.md`.
 - `assetlinks.template.json` — template for Digital Asset Links. **Do not publish it with the placeholder values.** The live file is `public/.well-known/assetlinks.json`.
 
 ## Build (after the web changes are live on app.reelyquickapp.com)
@@ -59,4 +59,4 @@ Play reviewers can unlock Pro without a purchase by entering a reviewer access c
 ## Requirements to keep in mind
 
 - New apps must target Android 16 (API 36) — Bubblewrap 1.25.0+ does this.
-- Play Billing (Phase 2) needs a payments profile and subscription products in Play Console.
+- Play Billing needs a payments profile and subscription products in Play Console. Follow `PLAY_BILLING_SETUP.md`.

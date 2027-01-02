@@ -211,6 +211,7 @@
       cursor: pointer;
       transition: all 0.14s ease;
       user-select: none;
+      text-decoration: none;
     }
     .btn:hover { background: var(--surface-3); border-color: #3a4158; }
     .btn:active { transform: translateY(1px); }
@@ -1539,7 +1540,7 @@
         </div>
         <div class="price-card featured">
           <div class="price-tier">Pro Starter</div>
-          <div class="price-val">$10.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-val" id="starterPriceVal">$10.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
           <div class="price-sub">10 AI transitions/mo</div>
           <ul class="price-list">
             <li>10 AI transitions/month</li>
@@ -1552,7 +1553,7 @@
         <div class="price-card popular">
           <span class="price-badge">Most Popular</span>
           <div class="price-tier">Pro Plus</div>
-          <div class="price-val">$19.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-val" id="plusPriceVal">$19.99<span style="font-size:12px; font-weight:600;">/mo</span></div>
           <div class="price-sub">20 AI transitions/mo</div>
           <ul class="price-list">
             <li>20 AI transitions/month</li>
@@ -1569,11 +1570,13 @@
           <input type="text" class="text-input" id="proRestoreEmail" placeholder="RQ-XXXXXXXXXX" autocomplete="off" spellcheck="false" />
           <button type="submit" class="btn btn-sm" id="proRestoreBtn">Restore</button>
         </form>
+        <button type="button" class="pro-restore-toggle" id="playRestorePurchasesBtn" style="display:none;">Restore purchases</button>
       </div>
       <div class="pro-modal-actions">
         <button type="button" class="btn" id="proTryBtn">Try Preview</button>
         <button type="button" class="btn btn-primary" id="proUpgradeBtn">Upgrade to Pro Starter — $10.99/mo</button>
         <button type="button" class="btn btn-primary" id="proManageBtn" style="display:none;">Manage Billing</button>
+        <a class="btn btn-primary" id="playManageLink" href="https://play.google.com/store/account/subscriptions?package=com.reelyquickapp.app" target="_blank" rel="noopener noreferrer" style="display:none;">Manage subscription</a>
         <button type="button" class="pro-signout-link" id="proSignOutBtn" style="display:none;">Sign out Pro on this device</button>
       </div>
       <div class="rq-legal-links">
@@ -2619,6 +2622,17 @@
       const AI_JOB_KEY = "reelyquick_ai_job_v1";
       const OWNER_SECRET_KEY = "reelyquick_owner_device_v1";
       const PRO_REVERIFY_MS = 24 * 60 * 60 * 1000;
+      const PLAY_BILLING = {
+        method: "https://play.google.com/billing",
+        packageName: "com.reelyquickapp.app",
+        skus: {
+          starter: "reelyquick_starter_monthly",
+          plus: "reelyquick_plus_monthly"
+        }
+      };
+      let playBillingService = null;
+      let playBillingDetails = {};
+      let playBillingDetectPromise = null;
       const proModal = document.getElementById("proModal");
       const proModalBadge = document.getElementById("proModalBadge");
       const proModalTitle = document.getElementById("proModalTitle");
@@ -2626,6 +2640,10 @@
       const proTryBtn = document.getElementById("proTryBtn");
       const proUpgradeBtn = document.getElementById("proUpgradeBtn");
       const proManageBtn = document.getElementById("proManageBtn");
+      const playManageLink = document.getElementById("playManageLink");
+      const playRestorePurchasesBtn = document.getElementById("playRestorePurchasesBtn");
+      const starterPriceVal = document.getElementById("starterPriceVal");
+      const plusPriceVal = document.getElementById("plusPriceVal");
       const proSignOutBtn = document.getElementById("proSignOutBtn");
       const proActiveNote = document.getElementById("proActiveNote");
       const proRestoreWrap = document.getElementById("proRestoreWrap");
@@ -2688,7 +2706,13 @@
           proActiveNote.textContent = state.proPlan === "plus" ? "Pro Plus is active" : "Pro Starter is active";
           proRestoreWrap.style.display = "none";
           proUpgradeBtn.style.display = "none";
-          proManageBtn.style.display = state.proOwner ? "none" : "inline-flex";
+          const playReady = !!playBillingService;
+          proManageBtn.style.display = (!playReady && !state.proOwner) ? "inline-flex" : "none";
+          if (playManageLink) {
+            playManageLink.style.display = (playReady && !state.proOwner) ? "inline-flex" : "none";
+            playManageLink.href = playManageUrl(state.proSku);
+          }
+          if (playRestorePurchasesBtn) playRestorePurchasesBtn.style.display = "none";
           proSignOutBtn.style.display = "inline-flex";
           proTryBtn.style.display = "none";
         } else {
@@ -2696,6 +2720,8 @@
           proRestoreWrap.style.display = "flex";
           proUpgradeBtn.style.display = "inline-flex";
           proManageBtn.style.display = "none";
+          if (playManageLink) playManageLink.style.display = "none";
+          if (playRestorePurchasesBtn) playRestorePurchasesBtn.style.display = playBillingService ? "inline-flex" : "none";
           proSignOutBtn.style.display = "none";
           proTryBtn.style.display = pendingPro ? "inline-flex" : "none";
         }
@@ -2706,6 +2732,7 @@
           state.proEmail = details.email || state.proEmail || null;
           state.proCustomerId = details.customerId || state.proCustomerId || null;
           state.proPlan = details.plan || state.proPlan || "starter";
+          state.proSku = details.sku || state.proSku || skuForPlan(state.proPlan);
           state.proOwner = !!details.owner || state.proOwner || false;
           state.aiLimit = details.aiLimit || (state.proPlan === "plus" ? 20 : 10);
           state.aiUsed = Number.isFinite(details.aiUsed) ? details.aiUsed : (state.aiUsed || 0);
@@ -2714,6 +2741,7 @@
             active: true,
             sessionToken: details.sessionToken || (readProStorage() && readProStorage().sessionToken) || null,
             plan: state.proPlan,
+            sku: state.proSku || null,
             aiLimit: state.aiLimit,
             aiUsed: state.aiUsed,
             aiRemaining: state.aiRemaining,
@@ -2725,6 +2753,7 @@
           state.proEmail = null;
           state.proCustomerId = null;
           state.proPlan = null;
+          state.proSku = null;
           state.aiLimit = 0;
           state.aiUsed = 0;
           state.aiRemaining = 0;
@@ -2810,7 +2839,156 @@
         if (proRestoreForm.classList.contains("open")) proRestoreEmail.focus();
       });
 
+      function skuForPlan(plan) {
+        return plan === "plus" ? PLAY_BILLING.skus.plus : PLAY_BILLING.skus.starter;
+      }
+      function planForSku(sku) {
+        if (sku === PLAY_BILLING.skus.plus) return "plus";
+        if (sku === PLAY_BILLING.skus.starter) return "starter";
+        return "";
+      }
+      function playManageUrl(sku) {
+        const chosen = sku || state.proSku || skuForPlan(state.proPlan);
+        return `https://play.google.com/store/account/subscriptions?package=${encodeURIComponent(PLAY_BILLING.packageName)}&sku=${encodeURIComponent(chosen)}`;
+      }
+      function formatPlayPrice(item) {
+        if (!item || !item.price || !item.price.currency) return "";
+        try {
+          return new Intl.NumberFormat(navigator.language, { style: "currency", currency: item.price.currency }).format(item.price.value);
+        } catch (e) {
+          return `${item.price.value} ${item.price.currency}`;
+        }
+      }
+      function applyPlayPrices() {
+        const starter = playBillingDetails[PLAY_BILLING.skus.starter];
+        const plus = playBillingDetails[PLAY_BILLING.skus.plus];
+        const starterPrice = formatPlayPrice(starter);
+        const plusPrice = formatPlayPrice(plus);
+        if (starterPrice && starterPriceVal) {
+          starterPriceVal.innerHTML = `${starterPrice}<span style="font-size:12px; font-weight:600;">/mo</span>`;
+        }
+        if (plusPrice && plusPriceVal) {
+          plusPriceVal.innerHTML = `${plusPrice}<span style="font-size:12px; font-weight:600;">/mo</span>`;
+        }
+        if (starterPrice) proUpgradeBtn.textContent = `Upgrade to Pro Starter — ${starterPrice}/mo`;
+      }
+      async function detectPlayBilling() {
+        if (playBillingDetectPromise) return playBillingDetectPromise;
+        playBillingDetectPromise = (async () => {
+          if (!("getDigitalGoodsService" in window)) return null;
+          try {
+            const service = await window.getDigitalGoodsService(PLAY_BILLING.method);
+            playBillingService = service;
+            try {
+              const details = await service.getDetails([PLAY_BILLING.skus.starter, PLAY_BILLING.skus.plus]);
+              playBillingDetails = {};
+              (details || []).forEach((item) => {
+                if (item && item.itemId) playBillingDetails[item.itemId] = item;
+              });
+              applyPlayPrices();
+            } catch (e) {}
+            refreshProModal();
+            return service;
+          } catch (e) {
+            playBillingService = null;
+            return null;
+          }
+        })();
+        return playBillingDetectPromise;
+      }
+      async function verifyPlayPurchase(purchaseToken, sku) {
+        const { res, data } = await postJson("/.netlify/functions/play-verify", { purchaseToken, sku });
+        if (res.ok && data.active) {
+          applyProState(true, {
+            sessionToken: data.sessionToken,
+            plan: data.plan,
+            sku: data.sku || sku,
+            aiLimit: data.aiLimit,
+            aiUsed: data.aiUsed,
+            aiRemaining: data.aiRemaining,
+            verifiedAt: Date.now()
+          });
+          if (data.recoveryCode) showRecoveryCode(data.recoveryCode);
+          showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
+          closeProModal();
+          return true;
+        }
+        showToast(data.error || "Couldn't confirm the Google Play purchase yet.");
+        return false;
+      }
+      async function startPlayPurchase(plan, button) {
+        const sku = skuForPlan(plan);
+        const original = button ? button.textContent : "";
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Opening Google Play…";
+        }
+        try {
+          const detail = playBillingDetails[sku];
+          const paymentMethods = [{ supportedMethods: PLAY_BILLING.method, data: { sku } }];
+          const paymentDetails = {
+            total: {
+              label: "Total",
+              amount: {
+                currency: (detail && detail.price && detail.price.currency) || "USD",
+                value: (detail && detail.price && String(detail.price.value)) || "0"
+              }
+            }
+          };
+          const request = new PaymentRequest(paymentMethods, paymentDetails);
+          const response = await request.show();
+          const purchaseToken = response && response.details && response.details.purchaseToken;
+          if (!purchaseToken) {
+            await response.complete("fail");
+            showToast("Google Play did not return a purchase.");
+            return;
+          }
+          const ok = await verifyPlayPurchase(purchaseToken, sku);
+          await response.complete(ok ? "success" : "fail");
+        } catch (e) {
+          if (!e || e.name !== "AbortError") {
+            showToast("Couldn't complete the Google Play purchase. Try again in a moment.");
+          }
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.textContent = original;
+            refreshProModal();
+          }
+        }
+      }
+      async function restorePlayPurchases() {
+        if (!playBillingService) {
+          showToast("Google Play Billing is not available on this device.");
+          return;
+        }
+        playRestorePurchasesBtn.disabled = true;
+        playRestorePurchasesBtn.textContent = "Checking purchases…";
+        try {
+          const purchases = await playBillingService.listPurchases();
+          const owned = (purchases || []).filter((item) => planForSku(item && item.itemId) && item.purchaseToken);
+          if (!owned.length) {
+            showToast("No Google Play subscription found for this account.");
+            return;
+          }
+          owned.sort((a, b) => (a.itemId === PLAY_BILLING.skus.plus ? -1 : 1));
+          let restored = false;
+          for (const purchase of owned) {
+            restored = await verifyPlayPurchase(purchase.purchaseToken, purchase.itemId);
+            if (restored) break;
+          }
+          if (!restored) showToast("Couldn't restore a Google Play subscription.");
+        } catch (e) {
+          showToast("Couldn't restore Google Play purchases right now.");
+        } finally {
+          playRestorePurchasesBtn.disabled = false;
+          playRestorePurchasesBtn.textContent = "Restore purchases";
+        }
+      }
+
       async function startCheckout(plan, button) {
+        await detectPlayBilling();
+        if (playBillingService) return startPlayPurchase(plan, button);
         const original = button ? button.textContent : "";
         if (button) {
           button.disabled = true;
@@ -2854,7 +3032,7 @@
         try {
           const { res, data } = await postJson("/.netlify/functions/restore-pro", { recoveryCode });
           if (res.ok && data.active) {
-            applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, owner: data.owner, verifiedAt: Date.now() });
+              applyProState(true, { sessionToken: data.sessionToken, plan: data.plan, sku: data.sku, aiLimit: data.aiLimit, aiUsed: data.aiUsed, aiRemaining: data.aiRemaining, owner: data.owner, verifiedAt: Date.now() });
             showToast(data.plan === "plus" ? "Pro Plus unlocked!" : "Pro Starter unlocked!");
             closeProModal();
           } else if (res.status === 503) {
@@ -2870,7 +3048,12 @@
         }
       });
 
+      if (playRestorePurchasesBtn) {
+        playRestorePurchasesBtn.addEventListener("click", () => restorePlayPurchases());
+      }
+
       proManageBtn.addEventListener("click", async () => {
+        if (playBillingService) return;
         if (!readSessionToken()) {
           showToast("Restore Pro with your recovery code first to manage billing.");
           return;
@@ -2899,6 +3082,7 @@
       });
 
       async function bootProAccess() {
+        await detectPlayBilling();
         const params = new URLSearchParams(window.location.search);
         const sessionId = params.get("pro_session");
         const canceled = params.get("pro_canceled");
@@ -2907,6 +3091,7 @@
           applyProState(true, {
             sessionToken: stored.sessionToken || null,
             plan: stored.plan || "starter",
+            sku: stored.sku || null,
             aiLimit: stored.aiLimit,
             aiUsed: stored.aiUsed,
             aiRemaining: stored.aiRemaining,
@@ -2948,6 +3133,7 @@
               applyProState(true, {
                 sessionToken: data.sessionToken || latest.sessionToken,
                 plan: data.plan,
+                sku: data.sku,
                 aiLimit: data.aiLimit,
                 aiUsed: data.aiUsed,
                 aiRemaining: data.aiRemaining,

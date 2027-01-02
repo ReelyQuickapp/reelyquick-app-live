@@ -10,6 +10,8 @@ export function installTestEnv() {
   process.env.STRIPE_PRO_STARTER_PRICE_ID = STARTER_PRICE;
   process.env.STRIPE_PRO_PLUS_PRICE_ID = PLUS_PRICE;
   process.env.FAL_KEY = "fal_test_dummy";
+  delete process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON;
+  delete process.env.GOOGLE_PLAY_RTDN_AUDIENCE;
   delete process.env.REVIEW_ACCESS_CODE_HASH;
   delete process.env.REVIEW_ACCESS_NOT_BEFORE;
   globalThis.Netlify = { env: { get: (key) => process.env[key] } };
